@@ -5,6 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
+using MS.Access.MCP.Server.Utilities;
 
 namespace MS.Access.MCP.Server.Tools;
 
@@ -33,69 +34,28 @@ public static class IndexTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
-            if (string.IsNullOrWhiteSpace(indexName))
+            if (!ValidationHelper.ValidateRequired(indexName, "Index name", out var indexError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Index name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", indexError!);
             }
 
             // Check if table exists
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Parse columns JSON
@@ -105,52 +65,28 @@ public static class IndexTools
                 columns = JsonSerializer.Deserialize<List<string>>(columnsJson);
                 if (columns == null || columns.Count == 0)
                 {
-                    return new CallToolResult
-                    {
-                        IsError = true,
-                        Content =
-                        [
-                            new TextContentBlock
-                            {
-                                Text = "Error: At least one column is required for an index",
-                                Type = "text"
-                            }
-                        ]
-                    };
+                    return CallToolResultFactory.Error(
+                        "InvalidSchema",
+                        "At least one column is required for an index");
                 }
             }
             catch (JsonException ex)
             {
                 logger.LogError(ex, "Failed to parse columns JSON for index {IndexName}", indexName);
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid JSON format for columns\n\nDetails: {ex.Message}\n\n💡 Tip: Provide columns as JSON array of strings",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    "Invalid JSON format for columns",
+                    ex,
+                    "Provide columns as JSON array of strings");
             }
 
             // Validate primary key constraint
             if ((primary ?? false) && (unique ?? false) == false)
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Primary key indexes must be unique\n\n💡 Tip: Set unique=true for primary key indexes",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    "Primary key indexes must be unique",
+                    helpText: "Set unique=true for primary key indexes");
             }
 
             // Create index definition
@@ -171,77 +107,43 @@ public static class IndexTools
                 indexName, tableName, columns.Count);
 
             // Format success response
-            var indexJson = JsonSerializer.Serialize(
-                new
-                {
-                    indexDef.IndexName,
-                    tableName,
-                    Columns = columns,
-                    indexDef.IsUnique,
-                    indexDef.IsPrimaryKey,
-                    indexDef.IgnoreNulls
-                },
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
+            var indexData = new
             {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully created index\n\n{indexJson}\n\n💡 Use get_indexes to see all indexes on this table",
-                        Type = "text"
-                    }
-                ]
+                indexDef.IndexName,
+                tableName,
+                Columns = columns,
+                indexDef.IsUnique,
+                indexDef.IsPrimaryKey,
+                indexDef.IgnoreNulls
             };
+
+            return CallToolResultFactory.Success(
+                "Successfully created index",
+                indexData);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Index creation not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Index creation not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to create index {IndexName} on table {TableName}", indexName, tableName);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error creating index: {ex.Message}\n\n💡 Tip: Ensure all specified columns exist in the table",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "InvalidSchema",
+                "Error creating index",
+                ex,
+                "Ensure all specified columns exist in the table");
         }
     }
 
@@ -260,69 +162,28 @@ public static class IndexTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
-            if (string.IsNullOrWhiteSpace(indexName))
+            if (!ValidationHelper.ValidateRequired(indexName, "Index name", out var indexError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Index name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", indexError!);
             }
 
             // Check if table exists
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Drop index via service
@@ -332,64 +193,32 @@ public static class IndexTools
                 "Successfully dropped index {IndexName} from table {TableName}",
                 indexName, tableName);
 
-            return new CallToolResult
-            {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully dropped index '{indexName}' from table '{tableName}'\n\n⚠️ Warning: Queries using this index may perform slower",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Success(
+                $"Successfully dropped index '{indexName}' from table '{tableName}'. Warning: Queries using this index may perform slower");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Index deletion not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Index deletion not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to drop index {IndexName} from table {TableName}", indexName, tableName);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error dropping index: {ex.Message}\n\n💡 Tip: Cannot drop primary key indexes or indexes used by relationships",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConstraintViolation",
+                "Error dropping index",
+                ex,
+                "Cannot drop primary key indexes or indexes used by relationships");
         }
     }
 
@@ -407,53 +236,23 @@ public static class IndexTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
             // Check if table exists
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Analyze via service
@@ -463,70 +262,32 @@ public static class IndexTools
                 "Analyzed index usage for table {TableName} on connection {Key}",
                 tableName, key);
 
-            // Format analysis results
-            var analysisJson = JsonSerializer.Serialize(
-                analysis,
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
-            {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Index Analysis for table '{tableName}':\n\n{analysisJson}",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Success(
+                $"Index Analysis for table '{tableName}'",
+                analysis);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Index analysis not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Index analysis not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to analyze indexes for table {TableName}", tableName);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error analyzing indexes: {ex.Message}",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "QueryFailed",
+                "Error analyzing indexes",
+                ex);
         }
     }
 }

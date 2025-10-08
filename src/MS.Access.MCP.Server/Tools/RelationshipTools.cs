@@ -5,6 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
+using MS.Access.MCP.Server.Utilities;
 
 namespace MS.Access.MCP.Server.Tools;
 
@@ -35,53 +36,22 @@ public static class RelationshipTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(relationshipName))
+            if (!ValidationHelper.ValidateRequired(relationshipName, "Relationship name", out var nameError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Relationship name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", nameError!);
             }
 
             if (string.IsNullOrWhiteSpace(tableName) || string.IsNullOrWhiteSpace(columnName) ||
                 string.IsNullOrWhiteSpace(referencedTable) || string.IsNullOrWhiteSpace(referencedColumn))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table names and column names cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    "Table names and column names cannot be empty");
             }
 
             // Validate cascade rules
@@ -91,67 +61,35 @@ public static class RelationshipTools
 
             if (!validRules.Contains(update))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid update rule '{update}'\n\n💡 Valid options: None, Cascade, SetNull, SetDefault",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    $"Invalid update rule '{update}'",
+                    helpText: "Valid options: None, Cascade, SetNull, SetDefault");
             }
 
             if (!validRules.Contains(delete))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid delete rule '{delete}'\n\n💡 Valid options: None, Cascade, SetNull, SetDefault",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    $"Invalid delete rule '{delete}'",
+                    helpText: "Valid options: None, Cascade, SetNull, SetDefault");
             }
 
             // Check if both tables exist
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             if (!oleDbService.TableExists(key, referencedTable))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Referenced table '{referencedTable}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Referenced table '{referencedTable}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Create relationship definition
@@ -175,77 +113,43 @@ public static class RelationshipTools
                 relationshipName, tableName, columnName, referencedTable, referencedColumn);
 
             // Format success response
-            var relationshipJson = JsonSerializer.Serialize(
-                new
-                {
-                    relationshipDef.RelationshipName,
-                    Foreign = $"{relationshipDef.TableName}.{relationshipDef.ColumnName}",
-                    Primary = $"{relationshipDef.ReferencedTable}.{relationshipDef.ReferencedColumn}",
-                    relationshipDef.UpdateRule,
-                    relationshipDef.DeleteRule,
-                    relationshipDef.EnforceReferentialIntegrity
-                },
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
+            var relationshipData = new
             {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully created foreign key relationship\n\n{relationshipJson}\n\n💡 Use get_relationships to see all database relationships",
-                        Type = "text"
-                    }
-                ]
+                relationshipDef.RelationshipName,
+                Foreign = $"{relationshipDef.TableName}.{relationshipDef.ColumnName}",
+                Primary = $"{relationshipDef.ReferencedTable}.{relationshipDef.ReferencedColumn}",
+                relationshipDef.UpdateRule,
+                relationshipDef.DeleteRule,
+                relationshipDef.EnforceReferentialIntegrity
             };
+
+            return CallToolResultFactory.Success(
+                "Successfully created foreign key relationship",
+                relationshipData);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Relationship creation not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Relationship creation not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to create relationship {Name} on connection {Key}", relationshipName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error creating relationship: {ex.Message}\n\n💡 Tip: Ensure referenced column has a unique index or is a primary key",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConstraintViolation",
+                "Error creating relationship",
+                ex,
+                "Ensure referenced column has a unique index or is a primary key");
         }
     }
 
@@ -263,36 +167,14 @@ public static class RelationshipTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(relationshipName))
+            if (!ValidationHelper.ValidateRequired(relationshipName, "Relationship name", out var nameError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Relationship name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", nameError!);
             }
 
             // Drop relationship via service
@@ -302,64 +184,32 @@ public static class RelationshipTools
                 "Successfully dropped relationship {Name} from connection {Key}",
                 relationshipName, key);
 
-            return new CallToolResult
-            {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully dropped relationship '{relationshipName}'\n\n💡 This does not delete any data, only removes the foreign key constraint",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Success(
+                $"Successfully dropped relationship '{relationshipName}'. This does not delete any data, only removes the foreign key constraint");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Relationship deletion not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Relationship deletion not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to drop relationship {Name} on connection {Key}", relationshipName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error dropping relationship: {ex.Message}\n\n💡 Tip: Verify the relationship name is correct using get_relationships",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConstraintViolation",
+                "Error dropping relationship",
+                ex,
+                "Verify the relationship name is correct using get_relationships");
         }
     }
 
@@ -377,36 +227,14 @@ public static class RelationshipTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(relationshipName))
+            if (!ValidationHelper.ValidateRequired(relationshipName, "Relationship name", out var nameError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Relationship name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", nameError!);
             }
 
             // Get relationship details via service
@@ -414,18 +242,10 @@ public static class RelationshipTools
 
             if (relationship == null)
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Relationship '{relationshipName}' not found\n\n💡 Tip: Use get_relationships to see all relationships",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Relationship '{relationshipName}' not found",
+                    helpText: "Use get_relationships to see all relationships");
             }
 
             logger.LogInformation(
@@ -433,76 +253,41 @@ public static class RelationshipTools
                 relationshipName, key);
 
             // Format response
-            var relationshipJson = JsonSerializer.Serialize(
-                new
-                {
-                    relationship.RelationshipName,
-                    ForeignKey = $"{relationship.TableName}.{relationship.ColumnName}",
-                    PrimaryKey = $"{relationship.ReferencedTable}.{relationship.ReferencedColumn}",
-                    relationship.CascadeUpdate,
-                    relationship.CascadeDelete
-                },
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
+            var relationshipData = new
             {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Relationship Details:\n\n{relationshipJson}",
-                        Type = "text"
-                    }
-                ]
+                relationship.RelationshipName,
+                ForeignKey = $"{relationship.TableName}.{relationship.ColumnName}",
+                PrimaryKey = $"{relationship.ReferencedTable}.{relationship.ReferencedColumn}",
+                relationship.CascadeUpdate,
+                relationship.CascadeDelete
             };
+
+            return CallToolResultFactory.Success(
+                "Relationship Details",
+                relationshipData);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Relationship details not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Relationship details not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to get relationship details for {Name} on connection {Key}", relationshipName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error getting relationship details: {ex.Message}",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "QueryFailed",
+                "Error getting relationship details",
+                ex);
         }
     }
 }
