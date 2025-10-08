@@ -5,6 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
+using MS.Access.MCP.Server.Utilities;
 
 namespace MS.Access.MCP.Server.Tools;
 
@@ -29,52 +30,22 @@ public static class TableManagementTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
-            if (string.IsNullOrWhiteSpace(columnsJson))
+            if (!ValidationHelper.ValidateRequired(columnsJson, "Columns definition", out var columnsError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Columns definition cannot be empty\n\n💡 Tip: Provide column definitions as JSON array",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    columnsError!,
+                    helpText: "Provide column definitions as JSON array");
             }
 
             // Parse columns JSON
@@ -84,52 +55,28 @@ public static class TableManagementTools
                 columns = JsonSerializer.Deserialize<List<ColumnDefinition>>(columnsJson);
                 if (columns == null || columns.Count == 0)
                 {
-                    return new CallToolResult
-                    {
-                        IsError = true,
-                        Content =
-                        [
-                            new TextContentBlock
-                            {
-                                Text = "Error: At least one column definition is required",
-                                Type = "text"
-                            }
-                        ]
-                    };
+                    return CallToolResultFactory.Error(
+                        "InvalidSchema",
+                        "At least one column definition is required");
                 }
             }
             catch (JsonException ex)
             {
                 logger.LogError(ex, "Failed to parse columns JSON for table {TableName}", tableName);
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid JSON format for columns\n\nDetails: {ex.Message}\n\n💡 Tip: Ensure JSON is properly formatted array of column definitions",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    "Invalid JSON format for columns",
+                    ex,
+                    "Ensure JSON is properly formatted array of column definitions");
             }
 
             // Check if table already exists
             if (oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' already exists\n\n💡 Tip: Use a different table name or drop the existing table first",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    $"Table '{tableName}' already exists",
+                    helpText: "Use a different table name or drop the existing table first");
             }
 
             // Create table definition
@@ -145,77 +92,43 @@ public static class TableManagementTools
             logger.LogInformation("Successfully created table {TableName} on connection {Key}", tableName, key);
 
             // Format success response
-            var columnsJsonFormatted = JsonSerializer.Serialize(
-                columns.Select(c => new
-                {
-                    c.Name,
-                    c.DataType,
-                    c.Size,
-                    c.IsNullable,
-                    c.IsPrimaryKey,
-                    c.IsAutoIncrement
-                }),
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
+            var columnsData = columns.Select(c => new
             {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully created table '{tableName}'\n\nColumns ({columns.Count}):\n{columnsJsonFormatted}\n\n💡 Use get_table_schema to verify the table structure",
-                        Type = "text"
-                    }
-                ]
-            };
+                c.Name,
+                c.DataType,
+                c.Size,
+                c.IsNullable,
+                c.IsPrimaryKey,
+                c.IsAutoIncrement
+            });
+
+            return CallToolResultFactory.Success(
+                $"Successfully created table '{tableName}' with {columns.Count} column(s)",
+                columnsData);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Table creation not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Table creation not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to create table {TableName} on connection {Key}", tableName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error creating table: {ex.Message}\n\n💡 Tip: Verify column data types and sizes are valid for Access",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "InvalidSchema",
+                "Error creating table",
+                ex,
+                "Verify column data types and sizes are valid for Access");
         }
     }
 
@@ -234,53 +147,23 @@ public static class TableManagementTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
             // Check if table exists
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Parse modifications JSON
@@ -290,35 +173,18 @@ public static class TableManagementTools
                 modifications = JsonSerializer.Deserialize<TableModification[]>(modificationsJson);
                 if (modifications == null || modifications.Length == 0)
                 {
-                    return new CallToolResult
-                    {
-                        IsError = true,
-                        Content =
-                        [
-                            new TextContentBlock
-                            {
-                                Text = "Error: At least one modification is required",
-                                Type = "text"
-                            }
-                        ]
-                    };
+                    return CallToolResultFactory.Error(
+                        "InvalidSchema",
+                        "At least one modification is required");
                 }
             }
             catch (JsonException ex)
             {
                 logger.LogError(ex, "Failed to parse modifications JSON for table {TableName}", tableName);
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid JSON format for modifications\n\nDetails: {ex.Message}",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    "Invalid JSON format for modifications",
+                    ex);
             }
 
             // Alter table via service
@@ -329,73 +195,39 @@ public static class TableManagementTools
                 tableName, key, modifications.Length);
 
             // Format success response
-            var modificationsFormatted = JsonSerializer.Serialize(
-                modifications.Select(m => new
-                {
-                    Type = m.OperationType,
-                    m.ColumnName
-                }),
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            return new CallToolResult
+            var modificationsData = modifications.Select(m => new
             {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully altered table '{tableName}'\n\nModifications ({modifications.Length}):\n{modificationsFormatted}\n\n💡 Use get_table_schema to verify the updated structure",
-                        Type = "text"
-                    }
-                ]
-            };
+                Type = m.OperationType,
+                m.ColumnName
+            });
+
+            return CallToolResultFactory.Success(
+                $"Successfully altered table '{tableName}' with {modifications.Length} modification(s)",
+                modificationsData);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Table alteration not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Table alteration not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to alter table {TableName} on connection {Key}", tableName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error altering table: {ex.Message}\n\n💡 Tip: Some modifications may not be allowed on tables with data",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "InvalidSchema",
+                "Error altering table",
+                ex,
+                "Some modifications may not be allowed on tables with data");
         }
     }
 
@@ -413,53 +245,23 @@ public static class TableManagementTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(tableName))
+            if (!ValidationHelper.ValidateTableName(tableName, out var tableError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", tableError!);
             }
 
             // Check if table exists
             if (!oleDbService.TableExists(key, tableName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{tableName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Get record count before deletion
@@ -472,64 +274,32 @@ public static class TableManagementTools
                 "Successfully dropped table {TableName} from connection {Key} (had {Count} records)",
                 tableName, key, recordCount);
 
-            return new CallToolResult
-            {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully dropped table '{tableName}'\n\nDeleted {recordCount:N0} record(s)\n\n⚠️ Warning: This operation cannot be undone",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Success(
+                $"Successfully dropped table '{tableName}'. Deleted {recordCount:N0} record(s). Warning: This operation cannot be undone");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Table deletion not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Table deletion not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to drop table {TableName} on connection {Key}", tableName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error dropping table: {ex.Message}\n\n💡 Tip: Table may have foreign key relationships preventing deletion",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "QueryFailed",
+                "Error dropping table",
+                ex,
+                "Table may have foreign key relationships preventing deletion");
         }
     }
 
@@ -548,86 +318,37 @@ public static class TableManagementTools
         try
         {
             // Parameter validation
-            if (string.IsNullOrWhiteSpace(key))
+            if (!ValidationHelper.ValidateRequired(key, "Connection key", out var keyError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Connection key cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("ConnectionNotFound", keyError!);
             }
 
-            if (string.IsNullOrWhiteSpace(oldName))
+            if (!ValidationHelper.ValidateTableName(oldName, out var oldNameError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: Old table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", $"Old table name: {oldNameError}");
             }
 
-            if (string.IsNullOrWhiteSpace(newName))
+            if (!ValidationHelper.ValidateTableName(newName, out var newNameError))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: New table name cannot be empty",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error("InvalidSchema", $"New table name: {newNameError}");
             }
 
             // Check if old table exists
             if (!oleDbService.TableExists(key, oldName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{oldName}' not found\n\n💡 Tip: Use get_tables to see available tables",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "TableNotFound",
+                    $"Table '{oldName}' not found",
+                    helpText: "Use get_tables to see available tables");
             }
 
             // Check if new table name already exists
             if (oleDbService.TableExists(key, newName))
             {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{newName}' already exists\n\n💡 Tip: Choose a different name or drop the existing table first",
-                            Type = "text"
-                        }
-                    ]
-                };
+                return CallToolResultFactory.Error(
+                    "InvalidSchema",
+                    $"Table '{newName}' already exists",
+                    helpText: "Choose a different name or drop the existing table first");
             }
 
             // Rename table via service
@@ -637,64 +358,31 @@ public static class TableManagementTools
                 "Successfully renamed table from {OldName} to {NewName} on connection {Key}",
                 oldName, newName, key);
 
-            return new CallToolResult
-            {
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"✓ Successfully renamed table\n\nOld name: {oldName}\nNew name: {newName}\n\n💡 Update any queries or relationships that reference this table",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Success(
+                $"Successfully renamed table from '{oldName}' to '{newName}'. Update any queries or relationships that reference this table");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
             logger.LogWarning(ex, "Connection not found: {Key}", key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error: Connection '{key}' not found\n\n💡 Tip: Use list_connections to see active connections",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "ConnectionNotFound",
+                $"Connection '{key}' not found",
+                helpText: "Use list_connections to see active connections");
         }
         catch (NotImplementedException)
         {
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = "Error: Table rename not yet implemented\n\n💡 This feature requires ADOX integration (Phase 2 in progress)",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "FeatureNotEnabled",
+                "Table rename not yet implemented",
+                helpText: "This feature requires ADOX integration (Phase 2 in progress)");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to rename table from {OldName} to {NewName} on connection {Key}", oldName, newName, key);
-            return new CallToolResult
-            {
-                IsError = true,
-                Content =
-                [
-                    new TextContentBlock
-                    {
-                        Text = $"Error renaming table: {ex.Message}",
-                        Type = "text"
-                    }
-                ]
-            };
+            return CallToolResultFactory.Error(
+                "QueryFailed",
+                "Error renaming table",
+                ex);
         }
     }
 }
