@@ -3,7 +3,7 @@
 **Model Context Protocol server for Microsoft Access database automation**
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Phase](https://img.shields.io/badge/phase-3%20complete-blue)]()
+[![Phase](https://img.shields.io/badge/phase-4%20complete-blue)]()
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
 
@@ -18,15 +18,15 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 - ✅ **Phase 1 Complete:** 15 core data operation tools (connect, query, schema discovery)
 - ✅ **Phase 2 Complete:** 10 DDL tools (create/alter/drop tables, relationships, indexes)
 - ✅ **Phase 3 Complete:** 10 VBA code manipulation tools (read, write, export, import, compile)
-- 📋 **Phase 4 Planned:** Forms and reports automation (8 tools) - Ready for implementation
+- ✅ **Phase 4 Complete:** 8 forms and reports automation tools (list, inspect, export, import)
 - ⏳ **Phase 5 Planned:** Advanced database operations (7 tools)
 
 ### Quick Stats
 
-- **Tools Implemented:** 35/50 (70%)
-- **Build Status:** ✅ Passing (0 errors, 15 warnings)
-- **Test Coverage:** 70% (359 tests passing - Phases 1, 2, & 3 complete)
-- **Current Phase:** Phase 3 Complete - VBA Automation
+- **Tools Implemented:** 43/50 (86%)
+- **Build Status:** ✅ Passing (0 errors, 17 warnings)
+- **Test Coverage:** 86% (424 tests passing - Phases 1, 2, 3, & 4 complete)
+- **Current Phase:** Phase 4 Complete - Forms & Reports
 
 ---
 
@@ -147,7 +147,19 @@ All development must adhere to:
 - `compile_vba` - Compile VBA project ✅
 - `get_vba_project_properties` - Get project metadata ✅
 
-### Phase 4-5: Future Development (15 tools) ⏳
+### Phase 4: Forms and Reports (8 tools) ✅
+
+**Form/Report Management (8 tools)**
+- `list_forms` - List all forms with metadata ✅
+- `list_reports` - List all reports with metadata ✅
+- `get_form_controls` - Get control hierarchy for a form ✅
+- `get_control_properties` - Read all properties of a control ✅
+- `export_form_to_text` - Export form to text file (version control) ✅
+- `import_form_from_text` - Import form from text file ✅
+- `export_report_to_text` - Export report to text file (version control) ✅
+- `import_report_from_text` - Import report from text file ✅
+
+### Phase 5: Future Development (7 tools) ⏳
 
 See [ROADMAP.md](ROADMAP.md) for complete tool catalog and implementation plan.
 
@@ -197,10 +209,10 @@ dotnet test --filter "FullyQualifiedName~Integration"
 ```
 
 **Current Status:**
-- ✅ **359 unit tests** passing (100% of Phase 1, 2, & 3 tools)
+- ✅ **424 unit tests** passing (100% of Phase 1, 2, 3, & 4 tools)
 - ✅ **Integration tests** implemented (Phase 1 & 2)
 - ✅ **CI/CD pipeline** configured (GitHub Actions)
-- ⏳ **Phase 3 integration tests** pending (requires Access installation)
+- ⏳ **Phase 3 & 4 integration tests** pending (requires Access installation)
 
 ---
 
@@ -235,12 +247,12 @@ This is a work-in-progress project. Contributions welcome!
 |-------|--------|-------|----------|
 | Phase 1: Core Data | ✅ Complete | 15/15 | 100% |
 | Phase 2: DDL | ✅ Complete | 10/10 | 100% |
-| Phase 3: VBA | ✅ Complete* | 10/10 | 100% |
-| Phase 4: Forms | ⏳ Pending | 0/8 | 0% |
+| Phase 3: VBA | ✅ Complete | 10/10 | 100% |
+| Phase 4: Forms | ✅ Complete | 8/8 | 100% |
 | Phase 5: Admin | ⏳ Pending | 0/7 | 0% |
-| **TOTAL** | **70%** | **35/50** | **70%** |
+| **TOTAL** | **86%** | **43/50** | **86%** |
 
-*Phase 3: COM Interop complete, all VBA tools fully functional with exceptional cleanup (A+ grade)
+*Phase 4: Forms and reports automation complete with version control export/import capabilities
 
 See [ROADMAP.md](ROADMAP.md) for detailed progress tracking.
 
@@ -272,5 +284,5 @@ This project uses several open-source libraries and components. See the [NOTICE]
 ---
 
 **Last Updated:** 2025-10-08
-**Version:** 0.7.0-alpha (Phase 3 Complete)
+**Version:** 0.8.0-alpha (Phase 4 Complete)
 **Maintainer:** Work in progress

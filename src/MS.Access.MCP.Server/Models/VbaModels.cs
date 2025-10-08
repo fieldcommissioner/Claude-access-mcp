@@ -73,6 +73,30 @@ public class VbaProjectInfo
 }
 
 /// <summary>
+/// Represents information about an Access form
+/// </summary>
+public class FormInfo
+{
+    public string Name { get; set; } = string.Empty;
+    public bool IsLoaded { get; set; }
+    public DateTime DateCreated { get; set; }
+    public DateTime DateModified { get; set; }
+    public string Type { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Represents information about an Access report
+/// </summary>
+public class ReportInfo
+{
+    public string Name { get; set; } = string.Empty;
+    public bool IsLoaded { get; set; }
+    public DateTime DateCreated { get; set; }
+    public DateTime DateModified { get; set; }
+    public string Type { get; set; } = string.Empty;
+}
+
+/// <summary>
 /// Represents information about a form or report control
 /// </summary>
 public class ControlInfo

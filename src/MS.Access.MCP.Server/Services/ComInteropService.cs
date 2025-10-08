@@ -598,44 +598,546 @@ public class ComInteropService : IComInteropService, IDisposable
 
     // ========== FORMS AND REPORTS (Phase 4) ==========
 
-    public IEnumerable<string> ListForms(string databasePath)
+    // Access object type constants
+    private const int acForm = 2;
+    private const int acReport = 3;
+    private const int acDesign = 1;
+    private const int acFormEdit = 0;
+    private const int acHidden = 1;
+    private const int acSaveNo = 2;
+
+    /// <summary>
+    /// Get list of all forms in the database.
+    /// </summary>
+    public IEnumerable<FormInfo> ListForms(string databasePath)
     {
-        throw new NotImplementedException("Forms functionality will be implemented in Phase 4");
+        _logger.LogInformation("Listing forms in database: {Path}", databasePath);
+
+        var forms = new List<FormInfo>();
+        dynamic? app = null;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+            dynamic currentProject = app.CurrentProject;
+            dynamic allForms = currentProject.AllForms;
+
+            foreach (dynamic formObj in allForms)
+            {
+                try
+                {
+                    var formInfo = new FormInfo
+                    {
+                        Name = formObj.Name,
+                        IsLoaded = formObj.IsLoaded,
+                        DateCreated = formObj.DateCreated,
+                        DateModified = formObj.DateModified,
+                        Type = "Form"
+                    };
+
+                    forms.Add(formInfo);
+                    _logger.LogDebug("Found form: {Name} (Loaded: {IsLoaded}, Modified: {Modified})",
+                        formInfo.Name, formInfo.IsLoaded, formInfo.DateModified);
+                }
+                finally
+                {
+                    if (formObj != null)
+                        Marshal.ReleaseComObject(formObj);
+                }
+            }
+
+            if (allForms != null)
+                Marshal.ReleaseComObject(allForms);
+            if (currentProject != null)
+                Marshal.ReleaseComObject(currentProject);
+
+            _logger.LogInformation("Found {Count} forms", forms.Count);
+            return forms;
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error listing forms");
+            throw new InvalidOperationException($"Failed to list forms: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error listing forms");
+            throw new InvalidOperationException($"Failed to list forms: {ex.Message}", ex);
+        }
     }
 
-    public IEnumerable<string> ListReports(string databasePath)
+    /// <summary>
+    /// Get list of all reports in the database.
+    /// </summary>
+    public IEnumerable<ReportInfo> ListReports(string databasePath)
     {
-        throw new NotImplementedException("Reports functionality will be implemented in Phase 4");
+        _logger.LogInformation("Listing reports in database: {Path}", databasePath);
+
+        var reports = new List<ReportInfo>();
+        dynamic? app = null;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+            dynamic currentProject = app.CurrentProject;
+            dynamic allReports = currentProject.AllReports;
+
+            foreach (dynamic reportObj in allReports)
+            {
+                try
+                {
+                    var reportInfo = new ReportInfo
+                    {
+                        Name = reportObj.Name,
+                        IsLoaded = reportObj.IsLoaded,
+                        DateCreated = reportObj.DateCreated,
+                        DateModified = reportObj.DateModified,
+                        Type = "Report"
+                    };
+
+                    reports.Add(reportInfo);
+                    _logger.LogDebug("Found report: {Name} (Loaded: {IsLoaded}, Modified: {Modified})",
+                        reportInfo.Name, reportInfo.IsLoaded, reportInfo.DateModified);
+                }
+                finally
+                {
+                    if (reportObj != null)
+                        Marshal.ReleaseComObject(reportObj);
+                }
+            }
+
+            if (allReports != null)
+                Marshal.ReleaseComObject(allReports);
+            if (currentProject != null)
+                Marshal.ReleaseComObject(currentProject);
+
+            _logger.LogInformation("Found {Count} reports", reports.Count);
+            return reports;
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error listing reports");
+            throw new InvalidOperationException($"Failed to list reports: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error listing reports");
+            throw new InvalidOperationException($"Failed to list reports: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Get all controls on a form.
+    /// </summary>
     public IEnumerable<ControlInfo> GetFormControls(string databasePath, string formName)
     {
-        throw new NotImplementedException("Forms functionality will be implemented in Phase 4");
+        _logger.LogInformation("Getting controls for form: {FormName} in database: {Path}",
+            formName, databasePath);
+
+        var controls = new List<ControlInfo>();
+        dynamic? app = null;
+        dynamic? doCmd = null;
+        bool formOpened = false;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+            doCmd = app.DoCmd;
+
+            // Open form in design view (hidden)
+            doCmd.OpenForm(formName, acDesign, Type.Missing, Type.Missing, acFormEdit, acHidden);
+            formOpened = true;
+
+            dynamic forms = app.Forms;
+            dynamic form = forms[formName];
+            dynamic formControls = form.Controls;
+
+            foreach (dynamic control in formControls)
+            {
+                try
+                {
+                    var controlInfo = new ControlInfo
+                    {
+                        Name = control.Name,
+                        ControlType = GetControlTypeName(control.ControlType),
+                        Left = control.Left,
+                        Top = control.Top,
+                        Width = control.Width,
+                        Height = control.Height,
+                        Visible = true,
+                        Enabled = true
+                    };
+
+                    // Try to get caption (not all controls have this property)
+                    try
+                    {
+                        controlInfo.Caption = control.Properties["Caption"].Value?.ToString() ?? string.Empty;
+                    }
+                    catch
+                    {
+                        controlInfo.Caption = string.Empty;
+                    }
+
+                    // Try to get visible property
+                    try
+                    {
+                        controlInfo.Visible = control.Properties["Visible"].Value;
+                    }
+                    catch
+                    {
+                        // Use default
+                    }
+
+                    // Try to get enabled property
+                    try
+                    {
+                        controlInfo.Enabled = control.Properties["Enabled"].Value;
+                    }
+                    catch
+                    {
+                        // Use default
+                    }
+
+                    controls.Add(controlInfo);
+                    _logger.LogDebug("Found control: {Name} (Type: {Type})",
+                        controlInfo.Name, controlInfo.ControlType);
+                }
+                finally
+                {
+                    if (control != null)
+                        Marshal.ReleaseComObject(control);
+                }
+            }
+
+            if (formControls != null)
+                Marshal.ReleaseComObject(formControls);
+            if (form != null)
+                Marshal.ReleaseComObject(form);
+            if (forms != null)
+                Marshal.ReleaseComObject(forms);
+
+            _logger.LogInformation("Found {Count} controls on form {FormName}", controls.Count, formName);
+            return controls;
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error getting form controls");
+            throw new InvalidOperationException($"Failed to get form controls: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting form controls");
+            throw new InvalidOperationException($"Failed to get form controls: {ex.Message}", ex);
+        }
+        finally
+        {
+            // Close form without saving
+            if (formOpened && doCmd != null)
+            {
+                try
+                {
+                    doCmd.Close(acForm, formName, acSaveNo);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to close form {FormName}", formName);
+                }
+            }
+
+            if (doCmd != null)
+                Marshal.ReleaseComObject(doCmd);
+        }
     }
 
+    /// <summary>
+    /// Helper method to get control type name from Access control type constant.
+    /// </summary>
+    private string GetControlTypeName(int controlType)
+    {
+        return controlType switch
+        {
+            100 => "Label",
+            104 => "Rectangle",
+            106 => "Line",
+            107 => "Image",
+            108 => "CommandButton",
+            109 => "TextBox",
+            110 => "OptionGroup",
+            111 => "ComboBox",
+            112 => "ListBox",
+            113 => "SubForm",
+            114 => "BoundObjectFrame",
+            122 => "PageBreak",
+            123 => "TabControl",
+            124 => "Page",
+            125 => "ToggleButton",
+            126 => "CheckBox",
+            127 => "OptionButton",
+            128 => "CustomControl",
+            129 => "WebBrowser",
+            130 => "NavigationControl",
+            131 => "NavigationButton",
+            _ => $"Unknown ({controlType})"
+        };
+    }
+
+    /// <summary>
+    /// Get properties of a specific control on a form.
+    /// </summary>
     public Dictionary<string, object> GetControlProperties(string databasePath, string formName, string controlName)
     {
-        throw new NotImplementedException("Forms functionality will be implemented in Phase 4");
+        _logger.LogInformation("Getting properties for control: {ControlName} on form: {FormName} in database: {Path}",
+            controlName, formName, databasePath);
+
+        var properties = new Dictionary<string, object>();
+        dynamic? app = null;
+        dynamic? doCmd = null;
+        bool formOpened = false;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+            doCmd = app.DoCmd;
+
+            // Open form in design view (hidden)
+            doCmd.OpenForm(formName, acDesign, Type.Missing, Type.Missing, acFormEdit, acHidden);
+            formOpened = true;
+
+            dynamic forms = app.Forms;
+            dynamic form = forms[formName];
+            dynamic formControls = form.Controls;
+            dynamic control = formControls[controlName];
+            dynamic controlProperties = control.Properties;
+
+            foreach (dynamic prop in controlProperties)
+            {
+                try
+                {
+                    string propName = prop.Name;
+                    object? propValue = prop.Value;
+
+                    // Skip complex object types that can't be serialized
+                    if (propValue != null && !IsSerializableType(propValue))
+                    {
+                        properties[propName] = propValue.ToString() ?? string.Empty;
+                    }
+                    else
+                    {
+                        properties[propName] = propValue ?? string.Empty;
+                    }
+
+                    _logger.LogDebug("Property: {Name} = {Value}", propName, propValue);
+                }
+                catch (Exception ex)
+                {
+                    // Some properties may not be readable - skip them
+                    _logger.LogDebug("Skipped property (not readable): {Error}", ex.Message);
+                }
+                finally
+                {
+                    if (prop != null)
+                        Marshal.ReleaseComObject(prop);
+                }
+            }
+
+            if (controlProperties != null)
+                Marshal.ReleaseComObject(controlProperties);
+            if (control != null)
+                Marshal.ReleaseComObject(control);
+            if (formControls != null)
+                Marshal.ReleaseComObject(formControls);
+            if (form != null)
+                Marshal.ReleaseComObject(form);
+            if (forms != null)
+                Marshal.ReleaseComObject(forms);
+
+            _logger.LogInformation("Retrieved {Count} properties for control {ControlName}", properties.Count, controlName);
+            return properties;
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error getting control properties");
+            throw new InvalidOperationException($"Failed to get control properties: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting control properties");
+            throw new InvalidOperationException($"Failed to get control properties: {ex.Message}", ex);
+        }
+        finally
+        {
+            // Close form without saving
+            if (formOpened && doCmd != null)
+            {
+                try
+                {
+                    doCmd.Close(acForm, formName, acSaveNo);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to close form {FormName}", formName);
+                }
+            }
+
+            if (doCmd != null)
+                Marshal.ReleaseComObject(doCmd);
+        }
     }
 
+    /// <summary>
+    /// Helper method to check if a type is serializable for JSON output.
+    /// </summary>
+    private bool IsSerializableType(object value)
+    {
+        var type = value.GetType();
+        return type.IsPrimitive || type == typeof(string) || type == typeof(DateTime) ||
+               type == typeof(decimal) || type == typeof(Guid);
+    }
+
+    /// <summary>
+    /// Export a form to text file for version control.
+    /// </summary>
     public void ExportFormToText(string databasePath, string formName, string exportPath)
     {
-        throw new NotImplementedException("Forms functionality will be implemented in Phase 4");
+        _logger.LogInformation("Exporting form: {FormName} to {ExportPath}", formName, exportPath);
+
+        dynamic? app = null;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+
+            // Ensure export directory exists
+            var directory = Path.GetDirectoryName(exportPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            // Export form using SaveAsText
+            app.SaveAsText(acForm, formName, exportPath);
+
+            var fileInfo = new FileInfo(exportPath);
+            _logger.LogInformation("Form {FormName} exported successfully ({Size} bytes)", formName, fileInfo.Length);
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error exporting form");
+            throw new InvalidOperationException($"Failed to export form: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error exporting form");
+            throw new InvalidOperationException($"Failed to export form: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Import a form from text file.
+    /// </summary>
     public void ImportFormFromText(string databasePath, string formName, string importPath)
     {
-        throw new NotImplementedException("Forms functionality will be implemented in Phase 4");
+        _logger.LogInformation("Importing form: {FormName} from {ImportPath}", formName, importPath);
+
+        dynamic? app = null;
+
+        try
+        {
+            if (!File.Exists(importPath))
+            {
+                throw new FileNotFoundException($"Import file not found: {importPath}");
+            }
+
+            app = GetOrCreateApplication(databasePath);
+
+            // Import form using LoadFromText
+            app.LoadFromText(acForm, formName, importPath);
+
+            _logger.LogInformation("Form {FormName} imported successfully", formName);
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error importing form");
+            throw new InvalidOperationException($"Failed to import form: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error importing form");
+            throw new InvalidOperationException($"Failed to import form: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Export a report to text file for version control.
+    /// </summary>
     public void ExportReportToText(string databasePath, string reportName, string exportPath)
     {
-        throw new NotImplementedException("Reports functionality will be implemented in Phase 4");
+        _logger.LogInformation("Exporting report: {ReportName} to {ExportPath}", reportName, exportPath);
+
+        dynamic? app = null;
+
+        try
+        {
+            app = GetOrCreateApplication(databasePath);
+
+            // Ensure export directory exists
+            var directory = Path.GetDirectoryName(exportPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            // Export report using SaveAsText
+            app.SaveAsText(acReport, reportName, exportPath);
+
+            var fileInfo = new FileInfo(exportPath);
+            _logger.LogInformation("Report {ReportName} exported successfully ({Size} bytes)", reportName, fileInfo.Length);
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error exporting report");
+            throw new InvalidOperationException($"Failed to export report: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error exporting report");
+            throw new InvalidOperationException($"Failed to export report: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Import a report from text file.
+    /// </summary>
     public void ImportReportFromText(string databasePath, string reportName, string importPath)
     {
-        throw new NotImplementedException("Reports functionality will be implemented in Phase 4");
+        _logger.LogInformation("Importing report: {ReportName} from {ImportPath}", reportName, importPath);
+
+        dynamic? app = null;
+
+        try
+        {
+            if (!File.Exists(importPath))
+            {
+                throw new FileNotFoundException($"Import file not found: {importPath}");
+            }
+
+            app = GetOrCreateApplication(databasePath);
+
+            // Import report using LoadFromText
+            app.LoadFromText(acReport, reportName, importPath);
+
+            _logger.LogInformation("Report {ReportName} imported successfully", reportName);
+        }
+        catch (COMException ex)
+        {
+            _logger.LogError(ex, "COM error importing report");
+            throw new InvalidOperationException($"Failed to import report: {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error importing report");
+            throw new InvalidOperationException($"Failed to import report: {ex.Message}", ex);
+        }
     }
 
     // ========== ADVANCED OPERATIONS (Phase 5) ==========

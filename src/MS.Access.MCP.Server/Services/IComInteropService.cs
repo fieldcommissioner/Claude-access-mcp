@@ -94,15 +94,15 @@ public interface IComInteropService
     /// Get list of all forms in the database.
     /// </summary>
     /// <param name="databasePath">Path to Access database</param>
-    /// <returns>List of form names</returns>
-    IEnumerable<string> ListForms(string databasePath);
+    /// <returns>List of form information</returns>
+    IEnumerable<FormInfo> ListForms(string databasePath);
 
     /// <summary>
     /// Get list of all reports in the database.
     /// </summary>
     /// <param name="databasePath">Path to Access database</param>
-    /// <returns>List of report names</returns>
-    IEnumerable<string> ListReports(string databasePath);
+    /// <returns>List of report information</returns>
+    IEnumerable<ReportInfo> ListReports(string databasePath);
 
     /// <summary>
     /// Get controls on a form.
