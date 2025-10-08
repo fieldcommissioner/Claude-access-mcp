@@ -49,15 +49,16 @@ All implementation **MUST** adhere to:
 
 | Phase | Status | Tools Complete | Service Methods | Tests |
 |-------|--------|----------------|-----------------|-------|
-| **Phase 1: Core Data** | ✅ **100%** | 15/15 | 15/15 | ⏳ Pending |
-| **Phase 2: DDL** | ✅ **100%** | 10/10 | 10/10 | ⏳ Pending |
-| **Phase 3: VBA** | ⏳ **0%** | 0/10 | 0/10 | ⏳ Pending |
-| **Phase 4: Forms** | ⏳ **0%** | 0/8 | 0/8 | ⏳ Pending |
-| **Phase 5: Admin** | ⏳ **0%** | 0/7 | 0/7 | ⏳ Pending |
-| **TOTAL** | **50%** | **25/50** | **25/50** | **0/50** |
+| **Phase 1: Core Data** | ✅ **100%** | 15/15 | 15/15 | 🔄 **67%** (10/15) |
+| **Phase 2: DDL** | ✅ **100%** | 10/10 | 10/10 | ⏳ **0%** (0/10) |
+| **Phase 3: VBA** | ⏳ **0%** | 0/10 | 0/10 | ⏳ **0%** (0/10) |
+| **Phase 4: Forms** | ⏳ **0%** | 0/8 | 0/8 | ⏳ **0%** (0/8) |
+| **Phase 5: Admin** | ⏳ **0%** | 0/7 | 0/7 | ⏳ **0%** (0/7) |
+| **TOTAL** | **50%** | **25/50** | **25/50** | **20%** (10/50) |
 
 ### Recent Milestones
 
+- **2025-10-08:** 🧪 **Testing Infrastructure** - 104 tests passing (Utilities + ConnectionTools + SchemaDiscoveryTools)
 - **2025-10-08:** 🎉 **Phase 2 COMPLETE** - ADOX integration finished, all 10 DDL tools fully functional
 - **2025-10-08:** ✅ Phase 2 refactoring complete - removed all emojis, standardized responses
 - **2025-10-08:** ✅ Documentation consolidated - ROADMAP.md + README.md created
@@ -70,7 +71,7 @@ All implementation **MUST** adhere to:
 - **Compiler Errors:** 0
 - **Compiler Warnings:** 15 (nullable refs in dynamic COM - acceptable)
 - **Code Smells:** Fixed (emoji violations, response standardization)
-- **Test Coverage:** 0% (tests not yet written)
+- **Test Coverage:** 20% (104 tests passing - utilities + 10/25 tools)
 - **Documentation:** 95% (ROADMAP + README complete)
 
 ---
@@ -85,33 +86,39 @@ All implementation **MUST** adhere to:
 
 #### Connection Management (4/4 tools) ✅
 
-| Tool | Status | Service Method | Notes |
-|------|--------|----------------|-------|
-| `connect_database` | ✅ Complete | `Connect()` | OleDb connection pooling |
-| `disconnect_database` | ✅ Complete | `Disconnect()` | Proper cleanup |
-| `list_connections` | ✅ Complete | `GetActiveConnections()` | Registry integration |
-| `is_connected` | ✅ Complete | `IsConnected()` | Status check |
+| Tool | Status | Service Method | Tests | Notes |
+|------|--------|----------------|-------|-------|
+| `connect_database` | ✅ Complete | `Connect()` | ✅ 6 tests | OleDb connection pooling |
+| `disconnect_database` | ✅ Complete | `Disconnect()` | ✅ 3 tests | Proper cleanup |
+| `list_connections` | ✅ Complete | `GetActiveConnections()` | ✅ 3 tests | Registry integration |
+| `is_connected` | ✅ Complete | `IsConnected()` | ✅ 4 tests | Status check |
+
+**Testing:** 23 tests total (all passing) - ConnectionToolsTests.cs
 
 #### Schema Discovery (6/6 tools) ✅
 
-| Tool | Status | Service Method | Notes |
-|------|--------|----------------|-------|
-| `get_tables` | ✅ Complete | `GetTables()` | Uses GetOleDbSchemaTable |
-| `get_table_schema` | ✅ Complete | `GetTableSchema()` | Full column metadata |
-| `get_indexes` | ✅ Complete | `GetIndexes()` | Index definitions |
-| `get_relationships` | ✅ Complete | `GetRelationships()` | FK relationships |
-| `get_queries` | ✅ Complete | `GetQueries()` | Saved queries list |
-| `get_query_definition` | ✅ Complete | `GetQueryDefinition()` | Query SQL |
+| Tool | Status | Service Method | Tests | Notes |
+|------|--------|----------------|-------|-------|
+| `get_tables` | ✅ Complete | `GetTables()` | ✅ 5 tests | Uses GetOleDbSchemaTable |
+| `get_table_schema` | ✅ Complete | `GetTableSchema()` | ✅ 4 tests | Full column metadata |
+| `get_indexes` | ✅ Complete | `GetIndexes()` | ✅ 5 tests | Index definitions |
+| `get_relationships` | ✅ Complete | `GetRelationships()` | ✅ 3 tests | FK relationships |
+| `get_queries` | ✅ Complete | `GetQueries()` | ✅ 3 tests | Saved queries list |
+| `get_query_definition` | ✅ Complete | `GetQueryDefinition()` | ✅ 3 tests | Query SQL |
+
+**Testing:** 41 tests total (all passing) - SchemaDiscoveryToolsTests.cs
 
 #### Data Operations (5/5 tools) ✅
 
-| Tool | Status | Service Method | Notes |
-|------|--------|----------------|-------|
-| `query_data` | ✅ Complete | `ExecuteQuery()` | Parameterized SELECT |
-| `execute_update` | ✅ Complete | `ExecuteNonQuery()` | INSERT/UPDATE/DELETE |
-| `execute_transaction` | ✅ Complete | `ExecuteTransaction()` | ACID transactions |
-| `get_record_count` | ✅ Complete | `GetRecordCount()` | COUNT queries |
-| `table_exists` | ✅ Complete | `TableExists()` | Existence check |
+| Tool | Status | Service Method | Tests | Notes |
+|------|--------|----------------|-------|-------|
+| `query_data` | ✅ Complete | `ExecuteQuery()` | ⏳ Pending | Parameterized SELECT |
+| `execute_update` | ✅ Complete | `ExecuteNonQuery()` | ⏳ Pending | INSERT/UPDATE/DELETE |
+| `execute_transaction` | ✅ Complete | `ExecuteTransaction()` | ⏳ Pending | ACID transactions |
+| `get_record_count` | ✅ Complete | `GetRecordCount()` | ⏳ Pending | COUNT queries |
+| `table_exists` | ✅ Complete | `TableExists()` | ⏳ Pending | Existence check |
+
+**Testing:** 0 tests (pending) - Requires DataTable mocking
 
 ### ✅ Phase 2: Schema Management (COMPLETE - WITH ADOX)
 
@@ -327,14 +334,25 @@ All implementation **MUST** adhere to:
 
 ### Immediate (Next Session)
 
-**Priority 1: Testing Infrastructure (HIGH PRIORITY)**
+**Priority 1: Testing Infrastructure (IN PROGRESS)**
 
 ```
-1. [ ] Write unit tests for Phase 1 tools (15 tools)
-2. [ ] Write unit tests for Phase 2 tools (10 tools)
-3. [ ] Create integration tests with test database
-4. [ ] Set up CI/CD pipeline
+1. [x] Set up test project (xUnit + Moq + coverlet)
+2. [x] Write utility tests (40 tests - CallToolResultFactory, ValidationHelper)
+3. [🔄] Write unit tests for Phase 1 tools (10/15 tools complete)
+    [x] ConnectionTools - 23 tests (4/4 tools)
+    [x] SchemaDiscoveryTools - 41 tests (6/6 tools)
+    [ ] DataOperationTools - 0 tests (0/5 tools) - requires DataTable mocking
+4. [ ] Write unit tests for Phase 2 tools (0/10 tools)
+    [ ] TableManagementTools - 4 tools
+    [ ] RelationshipTools - 3 tools
+    [ ] IndexTools - 3 tools
+5. [ ] Create integration tests with test database
+6. [ ] Generate coverage report
+7. [ ] Set up CI/CD pipeline
 ```
+
+**Current Test Status:** 104 tests passing (20% tool coverage)
 
 **Priority 3: Documentation Cleanup**
 
