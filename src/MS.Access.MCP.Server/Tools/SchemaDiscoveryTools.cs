@@ -8,26 +8,27 @@ using MS.Access.MCP.Server.Services;
 namespace MS.Access.MCP.Server.Tools;
 
 /// <summary>
-/// MCP tools for discovering Access database schema
+/// MCP tools for discovering database schema information.
 /// </summary>
 [McpServerToolType]
 public static class SchemaDiscoveryTools
 {
     /// <summary>
-    /// Get list of tables in the database
+    /// Get list of tables in the database.
     /// </summary>
     [McpServerTool]
-    [Description("Get a list of all tables in an Access database. Optionally exclude system tables.")]
+    [Description("Get list of all user tables in the database (excludes system tables by default)")]
     public static CallToolResult GetTables(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key,
-        bool excludeSystem = true)
+        bool? excludeSystem = true)
     {
         try
         {
-            // Validate key parameter
+            logger.LogInformation("Retrieving table list for connection {Key}", key);
+
+            // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -37,36 +38,20 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.\n\n" +
-                                   "💡 Provide the key of an active database connection.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            // Check if connection exists
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.\n\n" +
-                                   "💡 Use connect_database first to establish a connection.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
+            // Defensive: handle nullable parameter
+            bool exclude = excludeSystem ?? true;
 
             // Get tables
-            var tables = oleDbService.GetTables(key, excludeSystem).ToList();
+            var tables = oleDbService.GetTables(key, exclude).ToList();
 
-            if (!tables.Any())
+            if (tables.Count == 0)
             {
                 return new CallToolResult
                 {
@@ -74,19 +59,25 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = $"No tables found in database '{key}'.\n\n" +
-                                   (excludeSystem 
-                                       ? "💡 Try with excludeSystem=false to see system tables." 
-                                       : "This database contains no tables."),
+                            Text = "No tables found in database\n\n" +
+                                   "💡 Tip: If you expected tables, verify the connection is to the correct database",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var tableList = string.Join("\n", tables.Select((t, i) => $"{i + 1}. {t}"));
+            // Format as JSON for consistency
+            var tablesJson = JsonSerializer.Serialize(
+                tables,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
 
-            logger.LogDebug("Listed {Count} table(s) for connection {Key}", tables.Count, key);
+            logger.LogInformation(
+                "Retrieved {Count} tables for connection {Key}",
+                tables.Count, key);
 
             return new CallToolResult
             {
@@ -94,15 +85,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Tables in database '{key}' ({tables.Count} found):\n\n{tableList}",
+                        Text = $"✓ Found {tables.Count} table(s)\n\n{tablesJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get tables for connection {Key}", key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -110,8 +102,25 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve tables.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve table list");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving tables: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -120,19 +129,22 @@ public static class SchemaDiscoveryTools
     }
 
     /// <summary>
-    /// Get detailed schema for a specific table
+    /// Get detailed schema for a specific table.
     /// </summary>
     [McpServerTool]
-    [Description("Get detailed schema information for a specific table including columns, data types, and constraints.")]
+    [Description("Get detailed schema for a table including columns, data types, constraints, and primary keys")]
     public static CallToolResult GetTableSchema(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key,
         string tableName)
     {
         try
         {
+            logger.LogInformation(
+                "Retrieving schema for table {TableName} on connection {Key}",
+                tableName, key);
+
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -143,7 +155,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -159,43 +171,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Table name cannot be empty.\n\n" +
-                                   "💡 Use get_tables to see available tables.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check connection
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check if table exists
-            if (!oleDbService.TableExists(key, tableName))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found in database '{key}'.\n\n" +
-                                   "💡 Use get_tables to see available tables.",
+                            Text = "Error: Table name cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -205,12 +181,34 @@ public static class SchemaDiscoveryTools
             // Get schema
             var schema = oleDbService.GetTableSchema(key, tableName);
 
-            var schemaJson = JsonSerializer.Serialize(schema, new JsonSerializerOptions
+            if (schema == null || schema.Columns.Count == 0)
             {
-                WriteIndented = true
-            });
+                return new CallToolResult
+                {
+                    IsError = true,
+                    Content =
+                    [
+                        new TextContentBlock
+                        {
+                            Text = $"Error: Table '{tableName}' not found\n\n" +
+                                   $"💡 Tip: Use get_tables to see available tables",
+                            Type = "text"
+                        }
+                    ]
+                };
+            }
 
-            logger.LogDebug("Retrieved schema for table {TableName} on connection {Key}", tableName, key);
+            // Format as JSON
+            var schemaJson = JsonSerializer.Serialize(
+                schema,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
+
+            logger.LogInformation(
+                "Retrieved schema for table {TableName} with {ColumnCount} columns",
+                tableName, schema.Columns.Count);
 
             return new CallToolResult
             {
@@ -218,15 +216,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Schema for table '{tableName}':\n\n{schemaJson}",
+                        Text = $"✓ Schema for table '{tableName}' ({schema.Columns.Count} columns)\n\n{schemaJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get schema for table {TableName} on connection {Key}", tableName, key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -234,8 +233,25 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve table schema.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve table schema");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving table schema: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -244,19 +260,22 @@ public static class SchemaDiscoveryTools
     }
 
     /// <summary>
-    /// Get indexes for a specific table
+    /// Get all indexes for a specific table.
     /// </summary>
     [McpServerTool]
-    [Description("Get all indexes defined on a specific table including primary keys and unique constraints.")]
+    [Description("Get all indexes defined on a table including primary key and unique constraints")]
     public static CallToolResult GetIndexes(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key,
         string tableName)
     {
         try
         {
+            logger.LogInformation(
+                "Retrieving indexes for table {TableName} on connection {Key}",
+                tableName, key);
+
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -267,7 +286,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -283,41 +302,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Table name cannot be empty.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check connection
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check if table exists
-            if (!oleDbService.TableExists(key, tableName))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Table '{tableName}' not found in database '{key}'.",
+                            Text = "Error: Table name cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -327,7 +312,7 @@ public static class SchemaDiscoveryTools
             // Get indexes
             var indexes = oleDbService.GetIndexes(key, tableName).ToList();
 
-            if (!indexes.Any())
+            if (indexes.Count == 0)
             {
                 return new CallToolResult
                 {
@@ -335,20 +320,25 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = $"No indexes found for table '{tableName}'.",
+                            Text = $"No indexes found on table '{tableName}'\n\n" +
+                                   $"💡 Tip: Tables without indexes may have slower query performance",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var indexesJson = JsonSerializer.Serialize(indexes, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
+            // Format as JSON
+            var indexesJson = JsonSerializer.Serialize(
+                indexes,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
 
-            logger.LogDebug("Retrieved {Count} index(es) for table {TableName} on connection {Key}", 
-                indexes.Count, tableName, key);
+            logger.LogInformation(
+                "Retrieved {Count} indexes for table {TableName}",
+                indexes.Count, tableName);
 
             return new CallToolResult
             {
@@ -356,15 +346,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Indexes for table '{tableName}' ({indexes.Count} found):\n\n{indexesJson}",
+                        Text = $"✓ Found {indexes.Count} index(es) on table '{tableName}'\n\n{indexesJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get indexes for table {TableName} on connection {Key}", tableName, key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -372,8 +363,26 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve indexes.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve indexes");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving indexes: {ex.Message}\n\n" +
+                               $"💡 Tip: Verify that table '{tableName}' exists using get_tables",
                         Type = "text"
                     }
                 ]
@@ -382,19 +391,20 @@ public static class SchemaDiscoveryTools
     }
 
     /// <summary>
-    /// Get all relationships (foreign keys) in the database
+    /// Get all foreign key relationships in the database.
     /// </summary>
     [McpServerTool]
-    [Description("Get all foreign key relationships in the database including cascade rules.")]
+    [Description("Get all foreign key relationships in the database including cascade rules")]
     public static CallToolResult GetRelationships(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key)
     {
         try
         {
-            // Validate key
+            logger.LogInformation("Retrieving relationships for connection {Key}", key);
+
+            // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -404,24 +414,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check connection
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -431,7 +424,7 @@ public static class SchemaDiscoveryTools
             // Get relationships
             var relationships = oleDbService.GetRelationships(key).ToList();
 
-            if (!relationships.Any())
+            if (relationships.Count == 0)
             {
                 return new CallToolResult
                 {
@@ -439,20 +432,25 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = $"No relationships found in database '{key}'.\n\n" +
-                                   "This database has no foreign key constraints defined.",
+                            Text = "No foreign key relationships found in database\n\n" +
+                                   "💡 Tip: Foreign keys enforce referential integrity between tables",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var relationshipsJson = JsonSerializer.Serialize(relationships, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
+            // Format as JSON
+            var relationshipsJson = JsonSerializer.Serialize(
+                relationships,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
 
-            logger.LogDebug("Retrieved {Count} relationship(s) for connection {Key}", relationships.Count, key);
+            logger.LogInformation(
+                "Retrieved {Count} relationships for connection {Key}",
+                relationships.Count, key);
 
             return new CallToolResult
             {
@@ -460,15 +458,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Relationships in database '{key}' ({relationships.Count} found):\n\n{relationshipsJson}",
+                        Text = $"✓ Found {relationships.Count} relationship(s)\n\n{relationshipsJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get relationships for connection {Key}", key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -476,8 +475,25 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve relationships.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve relationships");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving relationships: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -486,19 +502,20 @@ public static class SchemaDiscoveryTools
     }
 
     /// <summary>
-    /// Get list of saved queries in the database
+    /// Get list of saved queries in the database.
     /// </summary>
     [McpServerTool]
-    [Description("Get a list of all saved queries in the Access database.")]
+    [Description("Get list of all saved queries in the database with their types and dates")]
     public static CallToolResult GetQueries(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key)
     {
         try
         {
-            // Validate key
+            logger.LogInformation("Retrieving queries for connection {Key}", key);
+
+            // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -508,24 +525,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Check connection
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -535,7 +535,7 @@ public static class SchemaDiscoveryTools
             // Get queries
             var queries = oleDbService.GetQueries(key).ToList();
 
-            if (!queries.Any())
+            if (queries.Count == 0)
             {
                 return new CallToolResult
                 {
@@ -543,19 +543,25 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = $"No saved queries found in database '{key}'.",
+                            Text = "No saved queries found in database\n\n" +
+                                   "💡 Tip: Saved queries can simplify complex or frequently-used SQL operations",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var queriesJson = JsonSerializer.Serialize(queries, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
+            // Format as JSON
+            var queriesJson = JsonSerializer.Serialize(
+                queries,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
 
-            logger.LogDebug("Retrieved {Count} quer(ies) for connection {Key}", queries.Count, key);
+            logger.LogInformation(
+                "Retrieved {Count} queries for connection {Key}",
+                queries.Count, key);
 
             return new CallToolResult
             {
@@ -563,15 +569,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Queries in database '{key}' ({queries.Count} found):\n\n{queriesJson}",
+                        Text = $"✓ Found {queries.Count} saved quer{(queries.Count == 1 ? "y" : "ies")}\n\n{queriesJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get queries for connection {Key}", key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -579,9 +586,25 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve queries.\n\n" +
-                               $"Details: {ex.Message}\n\n" +
-                               "💡 Note: Reading saved queries requires access to system tables (MSysObjects).",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve queries");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving queries: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -590,19 +613,22 @@ public static class SchemaDiscoveryTools
     }
 
     /// <summary>
-    /// Get definition for a specific saved query
+    /// Get definition for a specific saved query.
     /// </summary>
     [McpServerTool]
-    [Description("Get the SQL definition and parameters for a specific saved query.")]
+    [Description("Get the SQL definition and parameters for a specific saved query")]
     public static CallToolResult GetQueryDefinition(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key,
         string queryName)
     {
         try
         {
+            logger.LogInformation(
+                "Retrieving definition for query {QueryName} on connection {Key}",
+                queryName, key);
+
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -613,7 +639,7 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
@@ -629,32 +655,14 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Query name cannot be empty.\n\n" +
-                                   "💡 Use get_queries to see available queries.",
+                            Text = "Error: Query name cannot be empty",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            // Check connection
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Get query definition
+            // Get query definition (nullable return)
             var definition = oleDbService.GetQueryDefinition(key, queryName);
 
             if (definition == null)
@@ -666,20 +674,25 @@ public static class SchemaDiscoveryTools
                     [
                         new TextContentBlock
                         {
-                            Text = $"Error: Query '{queryName}' not found in database '{key}'.\n\n" +
-                                   "💡 Use get_queries to see available queries.",
+                            Text = $"Error: Query '{queryName}' not found\n\n" +
+                                   $"💡 Tip: Use get_queries to see available saved queries",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var definitionJson = JsonSerializer.Serialize(definition, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
+            // Format as JSON
+            var definitionJson = JsonSerializer.Serialize(
+                definition,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
 
-            logger.LogDebug("Retrieved definition for query {QueryName} on connection {Key}", queryName, key);
+            logger.LogInformation(
+                "Retrieved definition for query {QueryName}",
+                queryName);
 
             return new CallToolResult
             {
@@ -687,16 +700,16 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Definition for query '{queryName}':\n\n{definitionJson}\n\n" +
-                               "💡 Note: Full SQL text extraction requires DAO library. Query is executable via query_data tool.",
+                        Text = $"✓ Definition for query '{queryName}'\n\n{definitionJson}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to get definition for query {QueryName} on connection {Key}", queryName, key);
+            logger.LogWarning("Connection key {Key} not found", key);
+
             return new CallToolResult
             {
                 IsError = true,
@@ -704,8 +717,25 @@ public static class SchemaDiscoveryTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to retrieve query definition.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve query definition");
+
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error retrieving query definition: {ex.Message}",
                         Type = "text"
                     }
                 ]
