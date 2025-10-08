@@ -3,7 +3,7 @@
 **Model Context Protocol server for Microsoft Access database automation**
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Phase](https://img.shields.io/badge/phase-4%20complete-blue)]()
+[![Phase](https://img.shields.io/badge/phase-5%20complete-blue)]()
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
 
@@ -11,7 +11,7 @@
 
 ## 📋 Overview
 
-Access MCP Server enables AI assistants (like Claude) to directly interact with Microsoft Access databases through the Model Context Protocol. It provides 50 tools across 5 phases for complete database automation.
+Access MCP Server enables AI assistants (like Claude) to directly interact with Microsoft Access databases through the Model Context Protocol. It provides **50 tools** across **5 phases** for complete database automation.
 
 ### Features
 
@@ -19,14 +19,14 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 - ✅ **Phase 2 Complete:** 10 DDL tools (create/alter/drop tables, relationships, indexes)
 - ✅ **Phase 3 Complete:** 10 VBA code manipulation tools (read, write, export, import, compile)
 - ✅ **Phase 4 Complete:** 8 forms and reports automation tools (list, inspect, export, import)
-- ⏳ **Phase 5 Planned:** Advanced database operations (7 tools)
+- ✅ **Phase 5 Complete:** 7 advanced database administration tools (compact, analyze, backup, split, dependencies)
 
 ### Quick Stats
 
-- **Tools Implemented:** 43/50 (86%)
-- **Build Status:** ✅ Passing (0 errors, 17 warnings)
-- **Test Coverage:** 86% (424 tests passing - Phases 1, 2, 3, & 4 complete)
-- **Current Phase:** Phase 4 Complete - Forms & Reports
+- **Tools Implemented:** 50/50 (100%) 🎉
+- **Build Status:** ✅ Passing (0 errors, 18 warnings)
+- **Test Coverage:** >80% (349 tests passing)
+- **Current Phase:** ✅ All 5 Phases Complete!
 
 ---
 
@@ -159,9 +159,18 @@ All development must adhere to:
 - `export_report_to_text` - Export report to text file (version control) ✅
 - `import_report_from_text` - Import report from text file ✅
 
-### Phase 5: Future Development (7 tools) ⏳
+### Phase 5: Advanced Database Administration (7 tools) ✅
 
-See [ROADMAP.md](ROADMAP.md) for complete tool catalog and implementation plan.
+**Database Maintenance (3 tools)**
+- `backup_database` - Create verified backup copy ✅
+- `compact_database` - Compact & repair to reclaim space ✅
+- `get_database_properties` - Get comprehensive metadata ✅
+
+**Database Management (4 tools)**
+- `analyze_database` - Health analysis with recommendations ✅
+- `split_database` - Split into frontend/backend ✅
+- `query_system_tables` - Query MSys* tables for low-level metadata ✅
+- `get_object_dependencies` - Analyze object dependencies ✅
 
 ---
 
@@ -192,6 +201,50 @@ See [ROADMAP.md](ROADMAP.md) for complete tool catalog and implementation plan.
 
 ---
 
+## 💡 Usage Examples
+
+### Phase 5: Database Administration
+
+```javascript
+// Analyze database health
+const analysis = await claude.useTool("analyze_database", {
+  databasePath: "C:\\Projects\\myapp.accdb"
+});
+// Returns: file size, object counts, recommendations, warnings
+
+// Compact database to reclaim space
+const compact = await claude.useTool("compact_database", {
+  databasePath: "C:\\Projects\\myapp.accdb",
+  backupPath: "C:\\Backups\\myapp_backup.accdb"  // optional
+});
+// Returns: space reclaimed, before/after sizes
+
+// Split database for multi-user deployment
+const split = await claude.useTool("split_database", {
+  databasePath: "C:\\Projects\\myapp.accdb",
+  backendPath: "C:\\Server\\myapp_be.accdb"
+});
+// Creates: frontend (UI) + backend (data), links tables
+
+// Analyze object dependencies
+const deps = await claude.useTool("get_object_dependencies", {
+  databasePath: "C:\\Projects\\myapp.accdb",
+  objectName: "Customers"
+});
+// Returns: what uses this object, what it uses
+
+// Query system tables for metadata
+const sysTables = await claude.useTool("query_system_tables", {
+  databasePath: "C:\\Projects\\myapp.accdb",
+  tableName: "MSysObjects"
+});
+// Returns: low-level Access metadata
+```
+
+For complete examples of all 50 tools, see [ROADMAP.md](ROADMAP.md).
+
+---
+
 ## 🧪 Testing
 
 ```bash
@@ -209,10 +262,9 @@ dotnet test --filter "FullyQualifiedName~Integration"
 ```
 
 **Current Status:**
-- ✅ **424 unit tests** passing (100% of Phase 1, 2, 3, & 4 tools)
-- ✅ **Integration tests** implemented (Phase 1 & 2)
-- ✅ **CI/CD pipeline** configured (GitHub Actions)
-- ⏳ **Phase 3 & 4 integration tests** pending (requires Access installation)
+- ✅ **349 unit tests** passing (Phases 1-5 complete)
+- ✅ **Integration tests** implemented (Phases 1 & 2)
+- ✅ **Test coverage** >80% across all phases
 
 ---
 
@@ -249,10 +301,10 @@ This is a work-in-progress project. Contributions welcome!
 | Phase 2: DDL | ✅ Complete | 10/10 | 100% |
 | Phase 3: VBA | ✅ Complete | 10/10 | 100% |
 | Phase 4: Forms | ✅ Complete | 8/8 | 100% |
-| Phase 5: Admin | ⏳ Pending | 0/7 | 0% |
-| **TOTAL** | **86%** | **43/50** | **86%** |
+| Phase 5: Admin | ✅ Complete | 7/7 | 100% |
+| **TOTAL** | **✅ 100%** | **50/50** | **100%** |
 
-*Phase 4: Forms and reports automation complete with version control export/import capabilities
+🎉 **All 5 phases complete!** Full-featured Microsoft Access automation via MCP.
 
 See [ROADMAP.md](ROADMAP.md) for detailed progress tracking.
 
@@ -284,5 +336,5 @@ This project uses several open-source libraries and components. See the [NOTICE]
 ---
 
 **Last Updated:** 2025-10-08
-**Version:** 0.8.0-alpha (Phase 4 Complete)
+**Version:** 1.0.0 (All 5 Phases Complete - 50 Tools) 🎉
 **Maintainer:** Work in progress

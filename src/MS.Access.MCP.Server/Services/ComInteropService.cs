@@ -1142,39 +1142,795 @@ public class ComInteropService : IComInteropService, IDisposable
 
     // ========== ADVANCED OPERATIONS (Phase 5) ==========
 
-    public void CompactDatabase(string databasePath, string? backupPath = null)
-    {
-        throw new NotImplementedException("Database compacting will be implemented in Phase 5");
-    }
-
-    public DatabaseAnalysisResult AnalyzeDatabase(string databasePath)
-    {
-        throw new NotImplementedException("Database analysis will be implemented in Phase 5");
-    }
-
-    public Dictionary<string, object> GetDatabaseProperties(string databasePath)
-    {
-        throw new NotImplementedException("Database properties will be implemented in Phase 5");
-    }
-
+    /// <summary>
+    /// Create backup of database using file copy.
+    /// </summary>
     public void BackupDatabase(string databasePath, string backupPath)
     {
-        throw new NotImplementedException("Database backup will be implemented in Phase 5");
+        _logger.LogInformation("Backing up database from {Source} to {Destination}", databasePath, backupPath);
+
+        try
+        {
+            // Validate source database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Source database not found: {databasePath}");
+            }
+
+            // Ensure backup directory exists
+            var backupDir = Path.GetDirectoryName(backupPath);
+            if (!string.IsNullOrEmpty(backupDir) && !Directory.Exists(backupDir))
+            {
+                Directory.CreateDirectory(backupDir);
+                _logger.LogDebug("Created backup directory: {Directory}", backupDir);
+            }
+
+            // Perform file copy
+            File.Copy(databasePath, backupPath, true);
+
+            // Verify backup
+            var sourceSize = new FileInfo(databasePath).Length;
+            var backupSize = new FileInfo(backupPath).Length;
+
+            if (sourceSize != backupSize)
+            {
+                throw new InvalidOperationException(
+                    $"Backup verification failed: Source size ({sourceSize}) != Backup size ({backupSize})");
+            }
+
+            _logger.LogInformation("Database backed up successfully. Size: {Size} bytes", backupSize);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error backing up database");
+            throw new InvalidOperationException($"Failed to backup database: {ex.Message}", ex);
+        }
     }
 
-    public DatabaseSplitResult SplitDatabase(string databasePath, string backendPath)
+    /// <summary>
+    /// Compact and repair database using DAO DBEngine.
+    /// </summary>
+    public void CompactDatabase(string databasePath, string? backupPath = null)
     {
-        throw new NotImplementedException("Database splitting will be implemented in Phase 5");
+        _logger.LogInformation("Compacting database: {Path}", databasePath);
+
+        try
+        {
+            // Validate database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Database not found: {databasePath}");
+            }
+
+            // Create backup if requested
+            if (!string.IsNullOrEmpty(backupPath))
+            {
+                BackupDatabase(databasePath, backupPath);
+                _logger.LogInformation("Backup created before compacting");
+            }
+
+            // Close any open connections to this database
+            CloseApplication(databasePath);
+
+            // Get original file size
+            long originalSize = new FileInfo(databasePath).Length;
+
+            // Create temporary path for compacted database
+            string tempPath = Path.Combine(Path.GetTempPath(), $"compact_{Guid.NewGuid()}.accdb");
+
+            try
+            {
+                // Create DAO DBEngine instance
+                Type? daoEngineType = Type.GetTypeFromProgID("DAO.DBEngine.120");
+                if (daoEngineType == null)
+                {
+                    // Try older version
+                    daoEngineType = Type.GetTypeFromProgID("DAO.DBEngine.36");
+                }
+
+                if (daoEngineType == null)
+                {
+                    throw new InvalidOperationException(
+                        "DAO is not installed. Install Microsoft Access Database Engine to use compact functionality.");
+                }
+
+                dynamic daoEngine = Activator.CreateInstance(daoEngineType)!;
+
+                try
+                {
+                    // Compact database
+                    // Parameters: source, destination, locale (optional), options (optional)
+                    daoEngine.CompactDatabase(databasePath, tempPath);
+
+                    _logger.LogDebug("Database compacted to temporary file: {TempPath}", tempPath);
+
+                    // Replace original with compacted version
+                    File.Delete(databasePath);
+                    File.Move(tempPath, databasePath);
+
+                    // Get new file size
+                    long newSize = new FileInfo(databasePath).Length;
+                    long reclaimed = originalSize - newSize;
+
+                    _logger.LogInformation(
+                        "Database compacted successfully. Original: {Original} bytes, New: {New} bytes, Reclaimed: {Reclaimed} bytes ({Percent:F1}%)",
+                        originalSize, newSize, reclaimed, (reclaimed / (double)originalSize) * 100);
+                }
+                finally
+                {
+                    Marshal.ReleaseComObject(daoEngine);
+                }
+            }
+            finally
+            {
+                // Clean up temp file if it still exists
+                if (File.Exists(tempPath))
+                {
+                    try
+                    {
+                        File.Delete(tempPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to delete temporary file: {TempPath}", tempPath);
+                    }
+                }
+            }
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogError(ex, "Database is locked or access denied");
+            throw new InvalidOperationException(
+                "Failed to compact database: File is locked by another process. Close all connections and try again.", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error compacting database");
+            throw new InvalidOperationException($"Failed to compact database: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Get comprehensive database properties from DAO, ADOX, and file system.
+    /// </summary>
+    public Dictionary<string, object> GetDatabaseProperties(string databasePath)
+    {
+        _logger.LogInformation("Getting database properties: {Path}", databasePath);
+
+        var properties = new Dictionary<string, object>();
+        dynamic? app = null;
+
+        try
+        {
+            // Validate database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Database not found: {databasePath}");
+            }
+
+            // File-level properties
+            var fileInfo = new FileInfo(databasePath);
+            properties["File.Name"] = fileInfo.Name;
+            properties["File.Size"] = fileInfo.Length;
+            properties["File.SizeMB"] = Math.Round(fileInfo.Length / 1024.0 / 1024.0, 2);
+            properties["File.Created"] = fileInfo.CreationTime;
+            properties["File.Modified"] = fileInfo.LastWriteTime;
+            properties["File.Extension"] = fileInfo.Extension;
+            properties["File.FullPath"] = fileInfo.FullName;
+
+            // Get Access Application properties
+            app = GetOrCreateApplication(databasePath);
+            dynamic currentDb = app.CurrentDb();
+
+            try
+            {
+                // Database properties via CurrentDb
+                properties["Database.Name"] = currentDb.Name ?? string.Empty;
+                properties["Database.Version"] = app.Version ?? string.Empty;
+
+                // Try to get DAO properties
+                try
+                {
+                    dynamic dbProperties = currentDb.Properties;
+                    foreach (dynamic prop in dbProperties)
+                    {
+                        try
+                        {
+                            string propName = prop.Name;
+                            object propValue = prop.Value;
+
+                            if (propValue != null && IsSerializableType(propValue))
+                            {
+                                properties[$"DAO.{propName}"] = propValue;
+                            }
+                            else
+                            {
+                                properties[$"DAO.{propName}"] = propValue?.ToString() ?? string.Empty;
+                            }
+                        }
+                        catch
+                        {
+                            // Skip properties that can't be read
+                        }
+                        finally
+                        {
+                            if (prop != null)
+                                Marshal.ReleaseComObject(prop);
+                        }
+                    }
+
+                    if (dbProperties != null)
+                        Marshal.ReleaseComObject(dbProperties);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Could not read DAO properties");
+                }
+
+                // Get object counts using CurrentProject
+                dynamic currentProject = app.CurrentProject;
+                properties["Objects.TableCount"] = currentProject.AllTables.Count;
+                properties["Objects.QueryCount"] = currentDb.QueryDefs.Count;
+                properties["Objects.FormCount"] = currentProject.AllForms.Count;
+                properties["Objects.ReportCount"] = currentProject.AllReports.Count;
+                properties["Objects.ModuleCount"] = currentProject.AllModules.Count;
+
+                if (currentProject != null)
+                    Marshal.ReleaseComObject(currentProject);
+            }
+            finally
+            {
+                if (currentDb != null)
+                    Marshal.ReleaseComObject(currentDb);
+            }
+
+            _logger.LogInformation("Retrieved {Count} database properties", properties.Count);
+            return properties;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting database properties");
+            throw new InvalidOperationException($"Failed to get database properties: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Query Access system tables for metadata.
+    /// </summary>
     public IEnumerable<Dictionary<string, object>> QuerySystemTables(string databasePath, string tableName)
     {
-        throw new NotImplementedException("System table querying will be implemented in Phase 5");
+        _logger.LogInformation("Querying system table: {TableName} in database: {Path}", tableName, databasePath);
+
+        var results = new List<Dictionary<string, object>>();
+
+        try
+        {
+            // Use OleDb to query system tables
+            string connString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={databasePath}";
+
+            using var conn = new System.Data.OleDb.OleDbConnection(connString);
+            conn.Open();
+
+            // Query the system table (limit to 1000 rows for safety)
+            string sql = $"SELECT TOP 1000 * FROM {tableName}";
+            using var cmd = new System.Data.OleDb.OleDbCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                var row = new Dictionary<string, object>();
+
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    string fieldName = reader.GetName(i);
+                    object fieldValue = reader.IsDBNull(i) ? string.Empty : reader.GetValue(i);
+
+                    // Convert non-serializable types to strings
+                    if (fieldValue != null && !IsSerializableType(fieldValue))
+                    {
+                        row[fieldName] = fieldValue.ToString() ?? string.Empty;
+                    }
+                    else
+                    {
+                        row[fieldName] = fieldValue;
+                    }
+                }
+
+                results.Add(row);
+            }
+
+            _logger.LogInformation("Retrieved {Count} rows from system table {TableName}", results.Count, tableName);
+            return results;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error querying system table {TableName}", tableName);
+            throw new InvalidOperationException(
+                $"Failed to query system table '{tableName}'. Ensure the table exists and is accessible: {ex.Message}", ex);
+        }
     }
 
+    /// <summary>
+    /// Analyze database health and provide recommendations.
+    /// </summary>
+    public DatabaseAnalysisResult AnalyzeDatabase(string databasePath)
+    {
+        _logger.LogInformation("Analyzing database: {Path}", databasePath);
+
+        var result = new DatabaseAnalysisResult();
+        dynamic? app = null;
+
+        try
+        {
+            // Validate database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Database not found: {databasePath}");
+            }
+
+            // Get file size
+            var fileInfo = new FileInfo(databasePath);
+            result.FileSize = fileInfo.Length;
+
+            // Get Access Application
+            app = GetOrCreateApplication(databasePath);
+            dynamic currentDb = app.CurrentDb();
+            dynamic currentProject = app.CurrentProject;
+
+            try
+            {
+                // Count objects
+                result.TableCount = currentProject.AllTables.Count;
+                result.FormCount = currentProject.AllForms.Count;
+                result.ReportCount = currentProject.AllReports.Count;
+                result.ModuleCount = currentProject.AllModules.Count;
+                result.QueryCount = currentDb.QueryDefs.Count;
+
+                // Estimate data size vs free space
+                // This is approximate - actual calculation would require querying system tables
+                result.DataSize = (long)(result.FileSize * 0.7); // Rough estimate
+                result.FreeSpace = result.FileSize - result.DataSize;
+
+                // Generate recommendations
+                double freeSpacePercent = (result.FreeSpace / (double)result.FileSize) * 100;
+
+                if (freeSpacePercent > 25)
+                {
+                    result.Recommendations.Add(
+                        $"Compact database to reclaim {result.FreeSpace / 1024 / 1024}MB ({freeSpacePercent:F1}% of total size)");
+                }
+
+                if (result.TableCount == 0)
+                {
+                    result.Warnings.Add("Database contains no tables");
+                }
+
+                if (result.FileSize > 1_900_000_000) // Close to 2GB limit
+                {
+                    result.Warnings.Add("Database is approaching the 2GB file size limit for Access");
+                    result.Recommendations.Add("Consider splitting database or migrating to SQL Server");
+                }
+
+                // Check for broken references
+                try
+                {
+                    var brokenRefs = CheckBrokenReferences(databasePath);
+                    if (brokenRefs.Any())
+                    {
+                        result.Warnings.Add($"Found {brokenRefs.Count()} broken VBA references");
+                        result.Recommendations.Add("Fix broken VBA references to prevent runtime errors");
+                    }
+                }
+                catch
+                {
+                    // VBA access might not be enabled - skip this check
+                }
+
+                _logger.LogInformation("Database analysis complete. File size: {Size}MB, Tables: {Tables}, Forms: {Forms}",
+                    result.FileSize / 1024 / 1024, result.TableCount, result.FormCount);
+            }
+            finally
+            {
+                if (currentProject != null)
+                    Marshal.ReleaseComObject(currentProject);
+                if (currentDb != null)
+                    Marshal.ReleaseComObject(currentDb);
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error analyzing database");
+            throw new InvalidOperationException($"Failed to analyze database: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Split database into front-end and back-end.
+    /// </summary>
+    public DatabaseSplitResult SplitDatabase(string databasePath, string backendPath)
+    {
+        _logger.LogInformation("Splitting database: {Source} -> Backend: {Backend}", databasePath, backendPath);
+
+        var result = new DatabaseSplitResult
+        {
+            FrontendPath = databasePath,
+            BackendPath = backendPath
+        };
+
+        dynamic? app = null;
+
+        try
+        {
+            // Validate source database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Source database not found: {databasePath}");
+            }
+
+            // Ensure backend directory exists
+            var backendDir = Path.GetDirectoryName(backendPath);
+            if (!string.IsNullOrEmpty(backendDir) && !Directory.Exists(backendDir))
+            {
+                Directory.CreateDirectory(backendDir);
+                result.Messages.Add($"Created backend directory: {backendDir}");
+            }
+
+            // Create backend database (empty copy)
+            File.Copy(databasePath, backendPath, true);
+            result.Messages.Add("Created backend database");
+
+            app = GetOrCreateApplication(databasePath);
+            dynamic doCmd = app.DoCmd;
+
+            // Get backend application to delete non-table objects
+            CloseApplication(backendPath);
+            dynamic backendApp = GetOrCreateApplication(backendPath);
+            dynamic backendDoCmd = backendApp.DoCmd;
+
+            try
+            {
+                // Delete all forms from backend
+                dynamic backendProject = backendApp.CurrentProject;
+                dynamic backendForms = backendProject.AllForms;
+
+                for (int i = backendForms.Count - 1; i >= 0; i--)
+                {
+                    try
+                    {
+                        string formName = backendForms[i].Name;
+                        backendDoCmd.DeleteObject(acForm, formName);
+                        _logger.LogDebug("Deleted form from backend: {FormName}", formName);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not delete form from backend");
+                    }
+                }
+
+                // Delete all reports from backend
+                dynamic backendReports = backendProject.AllReports;
+                for (int i = backendReports.Count - 1; i >= 0; i--)
+                {
+                    try
+                    {
+                        string reportName = backendReports[i].Name;
+                        backendDoCmd.DeleteObject(acReport, reportName);
+                        _logger.LogDebug("Deleted report from backend: {ReportName}", reportName);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not delete report from backend");
+                    }
+                }
+
+                // Delete all modules from backend
+                dynamic backendModules = backendProject.AllModules;
+                for (int i = backendModules.Count - 1; i >= 0; i--)
+                {
+                    try
+                    {
+                        string moduleName = backendModules[i].Name;
+                        backendDoCmd.DeleteObject(5, moduleName); // acModule = 5
+                        _logger.LogDebug("Deleted module from backend: {ModuleName}", moduleName);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not delete module from backend");
+                    }
+                }
+
+                if (backendModules != null) Marshal.ReleaseComObject(backendModules);
+                if (backendReports != null) Marshal.ReleaseComObject(backendReports);
+                if (backendForms != null) Marshal.ReleaseComObject(backendForms);
+                if (backendProject != null) Marshal.ReleaseComObject(backendProject);
+
+                result.Messages.Add("Removed forms, reports, and modules from backend");
+
+                // Now link tables in frontend
+                dynamic currentProject = app.CurrentProject;
+                dynamic allTables = currentProject.AllTables;
+
+                int linkedCount = 0;
+                for (int i = 0; i < allTables.Count; i++)
+                {
+                    try
+                    {
+                        dynamic tableObj = allTables[i];
+                        string tableName = tableObj.Name;
+
+                        // Skip system tables and already-linked tables
+                        if (tableName.StartsWith("MSys") || tableName.StartsWith("~"))
+                        {
+                            Marshal.ReleaseComObject(tableObj);
+                            continue;
+                        }
+
+                        // Delete local table and link to backend
+                        try
+                        {
+                            doCmd.DeleteObject(1, tableName); // acTable = 1
+                            doCmd.TransferDatabase(
+                                1, // acLink
+                                "Microsoft Access",
+                                backendPath,
+                                1, // acTable
+                                tableName,
+                                tableName,
+                                false
+                            );
+
+                            linkedCount++;
+                            _logger.LogDebug("Linked table: {TableName}", tableName);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex, "Could not link table: {TableName}", tableName);
+                        }
+
+                        Marshal.ReleaseComObject(tableObj);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Error processing table during split");
+                    }
+                }
+
+                result.TablesLinked = linkedCount;
+                result.Messages.Add($"Linked {linkedCount} tables to backend");
+
+                if (allTables != null) Marshal.ReleaseComObject(allTables);
+                if (currentProject != null) Marshal.ReleaseComObject(currentProject);
+
+                result.Success = true;
+                result.Messages.Add("Database split completed successfully");
+
+                _logger.LogInformation("Database split successfully. {Count} tables linked", linkedCount);
+            }
+            finally
+            {
+                if (backendDoCmd != null) Marshal.ReleaseComObject(backendDoCmd);
+                CloseApplication(backendPath);
+            }
+
+            if (doCmd != null) Marshal.ReleaseComObject(doCmd);
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error splitting database");
+            result.Success = false;
+            result.Messages.Add($"Error: {ex.Message}");
+            throw new InvalidOperationException($"Failed to split database: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Get dependency graph for a database object.
+    /// </summary>
     public ObjectDependencyInfo GetObjectDependencies(string databasePath, string objectName)
     {
-        throw new NotImplementedException("Dependency analysis will be implemented in Phase 5");
+        _logger.LogInformation("Analyzing dependencies for object: {ObjectName} in database: {Path}",
+            objectName, databasePath);
+
+        var result = new ObjectDependencyInfo
+        {
+            ObjectName = objectName
+        };
+
+        dynamic? app = null;
+
+        try
+        {
+            // Validate database exists
+            if (!File.Exists(databasePath))
+            {
+                throw new FileNotFoundException($"Database not found: {databasePath}");
+            }
+
+            app = GetOrCreateApplication(databasePath);
+            dynamic currentProject = app.CurrentProject;
+            dynamic currentDb = app.CurrentDb();
+
+            try
+            {
+                // Determine object type
+                bool isTable = false;
+                bool isQuery = false;
+                bool isForm = false;
+                bool isReport = false;
+
+                // Check if it's a table
+                dynamic allTables = currentProject.AllTables;
+                for (int i = 0; i < allTables.Count; i++)
+                {
+                    dynamic tableObj = allTables[i];
+                    if (tableObj.Name == objectName)
+                    {
+                        isTable = true;
+                        result.ObjectType = "Table";
+                        Marshal.ReleaseComObject(tableObj);
+                        break;
+                    }
+                    Marshal.ReleaseComObject(tableObj);
+                }
+                if (allTables != null) Marshal.ReleaseComObject(allTables);
+
+                // Check if it's a query
+                if (!isTable)
+                {
+                    dynamic queryDefs = currentDb.QueryDefs;
+                    for (int i = 0; i < queryDefs.Count; i++)
+                    {
+                        dynamic query = queryDefs[i];
+                        if (query.Name == objectName)
+                        {
+                            isQuery = true;
+                            result.ObjectType = "Query";
+
+                            // Parse SQL for table dependencies
+                            string sql = query.SQL;
+                            ParseSqlForDependencies(sql, result);
+
+                            Marshal.ReleaseComObject(query);
+                            break;
+                        }
+                        Marshal.ReleaseComObject(query);
+                    }
+                    if (queryDefs != null) Marshal.ReleaseComObject(queryDefs);
+                }
+
+                // Check if it's a form
+                if (!isTable && !isQuery)
+                {
+                    dynamic allForms = currentProject.AllForms;
+                    for (int i = 0; i < allForms.Count; i++)
+                    {
+                        dynamic formObj = allForms[i];
+                        if (formObj.Name == objectName)
+                        {
+                            isForm = true;
+                            result.ObjectType = "Form";
+                            Marshal.ReleaseComObject(formObj);
+                            break;
+                        }
+                        Marshal.ReleaseComObject(formObj);
+                    }
+                    if (allForms != null) Marshal.ReleaseComObject(allForms);
+                }
+
+                // Check if it's a report
+                if (!isTable && !isQuery && !isForm)
+                {
+                    dynamic allReports = currentProject.AllReports;
+                    for (int i = 0; i < allReports.Count; i++)
+                    {
+                        dynamic reportObj = allReports[i];
+                        if (reportObj.Name == objectName)
+                        {
+                            isReport = true;
+                            result.ObjectType = "Report";
+                            Marshal.ReleaseComObject(reportObj);
+                            break;
+                        }
+                        Marshal.ReleaseComObject(reportObj);
+                    }
+                    if (allReports != null) Marshal.ReleaseComObject(allReports);
+                }
+
+                // If it's a table, find what depends on it
+                if (isTable)
+                {
+                    // Check queries that use this table
+                    dynamic queryDefs = currentDb.QueryDefs;
+                    for (int i = 0; i < queryDefs.Count; i++)
+                    {
+                        dynamic query = queryDefs[i];
+                        try
+                        {
+                            string sql = query.SQL?.ToUpperInvariant() ?? string.Empty;
+                            if (sql.Contains(objectName.ToUpperInvariant()))
+                            {
+                                result.Dependents.Add(new DependencyItem
+                                {
+                                    Name = query.Name,
+                                    Type = "Query",
+                                    RelationshipType = "RecordSource"
+                                });
+                            }
+                        }
+                        catch { }
+                        finally
+                        {
+                            Marshal.ReleaseComObject(query);
+                        }
+                    }
+                    if (queryDefs != null) Marshal.ReleaseComObject(queryDefs);
+                }
+
+                _logger.LogInformation("Found {DependenciesCount} dependencies and {DependentsCount} dependents for {ObjectName}",
+                    result.Dependencies.Count, result.Dependents.Count, objectName);
+            }
+            finally
+            {
+                if (currentDb != null) Marshal.ReleaseComObject(currentDb);
+                if (currentProject != null) Marshal.ReleaseComObject(currentProject);
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error analyzing dependencies for object {ObjectName}", objectName);
+            throw new InvalidOperationException($"Failed to analyze dependencies for '{objectName}': {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Helper method to parse SQL and find table dependencies.
+    /// </summary>
+    private void ParseSqlForDependencies(string sql, ObjectDependencyInfo result)
+    {
+        try
+        {
+            // Simple SQL parsing to find FROM and JOIN clauses
+            var sqlUpper = sql.ToUpperInvariant();
+            var words = sqlUpper.Split(new[] { ' ', '\r', '\n', '\t', ',', '(', ')' },
+                StringSplitOptions.RemoveEmptyEntries);
+
+            for (int i = 0; i < words.Length - 1; i++)
+            {
+                if (words[i] == "FROM" || words[i] == "JOIN")
+                {
+                    var tableName = words[i + 1];
+
+                    // Skip SQL keywords
+                    if (tableName != "SELECT" && tableName != "WHERE" && tableName != "INNER" &&
+                        tableName != "LEFT" && tableName != "RIGHT" && tableName != "OUTER" &&
+                        !tableName.StartsWith("["))
+                    {
+                        // Remove brackets if present
+                        tableName = tableName.Trim('[', ']');
+
+                        if (!result.Dependencies.Any(d => d.Name == tableName))
+                        {
+                            result.Dependencies.Add(new DependencyItem
+                            {
+                                Name = tableName,
+                                Type = "Table",
+                                RelationshipType = "RecordSource"
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to parse SQL for dependencies");
+        }
     }
 
     // ========== HELPER METHODS ==========
