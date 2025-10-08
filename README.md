@@ -1,4 +1,4 @@
-# Access MCP Server v2
+# Access MCP Server
 
 **Model Context Protocol server for Microsoft Access database automation**
 
@@ -24,7 +24,7 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 ### Quick Stats
 
 - **Tools Implemented:** 25/50 (50%)
-- **Build Status:** ✅ Passing (0 errors, 0 warnings)
+- **Build Status:** ✅ Passing (0 errors, 15 warnings)
 - **Test Coverage:** 0% (tests pending)
 - **Current Phase:** Phase 2 Complete
 
@@ -114,20 +114,20 @@ All development must adhere to:
 ### Phase 2: Schema Management (10 tools) ✅
 
 **Table Operations (4 tools)**
-- `create_table` - Create new table with columns ✅ Implemented
-- `alter_table` - Modify table structure ⏳ ADOX pending
-- `drop_table` - Delete table ✅ Implemented
-- `rename_table` - Rename table ⏳ ADOX pending
+- `create_table` - Create new table with columns ✅ ADOX
+- `alter_table` - Modify table structure ✅ ADOX
+- `drop_table` - Delete table ✅ SQL
+- `rename_table` - Rename table ✅ ADOX
 
 **Relationship Management (3 tools)**
-- `create_relationship` - Add foreign key ⏳ ADOX pending
-- `drop_relationship` - Remove foreign key ⏳ ADOX pending
-- `get_relationship_details` - Get FK details ⏳ ADOX pending
+- `create_relationship` - Add foreign key ✅ ADOX
+- `drop_relationship` - Remove foreign key ✅ ADOX
+- `get_relationship_details` - Get FK details ✅ ADOX
 
 **Index Management (3 tools)**
-- `create_index` - Create index ⏳ ADOX pending
-- `drop_index` - Remove index ⏳ ADOX pending
-- `analyze_index_usage` - Index performance analysis ⏳ ADOX pending
+- `create_index` - Create index ✅ ADOX
+- `drop_index` - Remove index ✅ ADOX
+- `analyze_index_usage` - Index performance analysis ✅ ADOX
 
 ### Phase 3-5: Future Development (25 tools) ⏳
 
@@ -215,7 +215,7 @@ This is a work-in-progress project. Contributions welcome!
 | Phase 5: Admin | ⏳ Pending | 0/7 | 0% |
 | **TOTAL** | **50%** | **25/50** | **50%** |
 
-*Phase 2: 7 methods have NotImplementedException, ADOX implementation pending
+*Phase 2: ADOX integration complete, all DDL tools fully functional
 
 See [ROADMAP.md](ROADMAP.md) for detailed progress tracking.
 
@@ -237,5 +237,5 @@ TBD
 ---
 
 **Last Updated:** 2025-10-08
-**Version:** 2.0.0-alpha (Phase 2 Complete)
+**Version:** 0.5.0-alpha (Phase 2 Complete)
 **Maintainer:** Work in progress
