@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using MS.Access.MCP.Server.Models;
 
 namespace MS.Access.MCP.Server.Services;
 
@@ -7,7 +8,7 @@ namespace MS.Access.MCP.Server.Services;
 /// </summary>
 public class ConnectionRegistry : IConnectionRegistry
 {
-    private readonly ConcurrentDictionary<string, string> _connections = new();
+    private readonly ConcurrentDictionary<string, ConnectionInfo> _connections = new();
 
     /// <inheritdoc/>
     public void Register(string key, string databasePath)
@@ -18,7 +19,14 @@ public class ConnectionRegistry : IConnectionRegistry
         if (string.IsNullOrWhiteSpace(databasePath))
             throw new ArgumentException("Database path cannot be null or empty", nameof(databasePath));
 
-        if (!_connections.TryAdd(key, databasePath))
+        var connectionInfo = new ConnectionInfo
+        {
+            Key = key,
+            Path = databasePath,
+            ConnectedAt = DateTime.Now
+        };
+
+        if (!_connections.TryAdd(key, connectionInfo))
             throw new InvalidOperationException($"Connection with key '{key}' already exists");
     }
 
@@ -48,11 +56,17 @@ public class ConnectionRegistry : IConnectionRegistry
     }
 
     /// <inheritdoc/>
+    public IEnumerable<ConnectionInfo> GetAllConnections()
+    {
+        return _connections.Values.ToList();
+    }
+
+    /// <inheritdoc/>
     public string? GetDatabasePath(string key)
     {
         if (string.IsNullOrWhiteSpace(key))
             return null;
 
-        return _connections.TryGetValue(key, out var path) ? path : null;
+        return _connections.TryGetValue(key, out var connectionInfo) ? connectionInfo.Path : null;
     }
 }

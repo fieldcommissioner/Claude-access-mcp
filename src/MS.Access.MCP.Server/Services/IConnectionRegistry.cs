@@ -29,4 +29,9 @@ public interface IConnectionRegistry
     /// Get the database path for a connection key.
     /// </summary>
     string? GetDatabasePath(string key);
+    
+    /// <summary>
+    /// Get all active connections with their metadata.
+    /// </summary>
+    IEnumerable<Models.ConnectionInfo> GetAllConnections();
 }
