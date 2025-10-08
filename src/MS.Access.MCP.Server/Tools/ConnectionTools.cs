@@ -1,36 +1,53 @@
 using System.ComponentModel;
-using Microsoft.Extensions.Options;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using MS.Access.MCP.Server.Configuration;
 using MS.Access.MCP.Server.Services;
 
 namespace MS.Access.MCP.Server.Tools;
 
 /// <summary>
-/// MCP tools for managing Access database connections
+/// MCP tools for managing database connections.
 /// </summary>
 [McpServerToolType]
 public static class ConnectionTools
 {
     /// <summary>
-    /// Connect to an Access database (.accdb or .mdb file)
+    /// Connect to an Access database with a unique key identifier.
     /// </summary>
     [McpServerTool]
-    [Description("Connect to a Microsoft Access database file. Provide a unique key to identify this connection for future operations. Optionally enable connection pooling for better performance.")]
+    [Description("Connect to a Microsoft Access database (.accdb or .mdb file) with a unique connection key")]
     public static CallToolResult ConnectDatabase(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
-        IOptions<AccessMcpOptions> options,
         ILogger logger,
+        string path,
         string key,
-        string? path = null,
-        bool enablePooling = true)
+        bool? enablePooling = true)
     {
         try
         {
-            // Validate key parameter
+            logger.LogInformation(
+                "Attempting to connect to database at {Path} with key {Key}", 
+                path, key);
+
+            // Validate parameters
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return new CallToolResult
+                {
+                    IsError = true,
+                    Content =
+                    [
+                        new TextContentBlock
+                        {
+                            Text = "Error: Database path cannot be empty",
+                            Type = "text"
+                        }
+                    ]
+                };
+            }
+
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -40,109 +57,22 @@ public static class ConnectionTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.\n\n" +
-                                   "💡 Provide a unique identifier for this connection (e.g., 'main_db', 'backup_db').",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            // Check if key already exists
-            if (registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Connection with key '{key}' already exists.\n\n" +
-                                   "💡 Use a different key or disconnect the existing connection first with disconnect_database.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Resolve database path
-            string databasePath;
-            if (!string.IsNullOrWhiteSpace(path))
-            {
-                databasePath = path;
-            }
-            else if (!string.IsNullOrWhiteSpace(options.Value.DefaultDatabasePath))
-            {
-                databasePath = options.Value.DefaultDatabasePath;
-                logger.LogInformation(
-                    "No path provided for key {Key}, using default path from configuration", 
-                    key);
-            }
-            else
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = "Error: No database path provided and no default path configured.\n\n" +
-                                   "💡 Either:\n" +
-                                   "  1. Provide the 'path' parameter with the full path to your .accdb or .mdb file\n" +
-                                   "  2. Configure 'DefaultDatabasePath' in appsettings.json",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Validate file exists
-            if (!File.Exists(databasePath))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Database file not found at path: {databasePath}\n\n" +
-                                   "💡 Verify the file path is correct and the file exists.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Validate file extension
-            string extension = Path.GetExtension(databasePath).ToLowerInvariant();
-            if (extension != ".accdb" && extension != ".mdb")
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: Invalid file type '{extension}'. Expected .accdb or .mdb file.\n\n" +
-                                   "💡 Provide a valid Microsoft Access database file.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
+            // Defensive: handle nullable parameter
+            bool pooling = enablePooling ?? true;
 
             // Attempt connection
-            oleDbService.Connect(key, databasePath, enablePooling);
+            oleDbService.Connect(key, path, pooling);
 
             logger.LogInformation(
-                "Successfully connected to database at {Path} with key {Key} (Pooling: {Pooling})",
-                databasePath,
-                key,
-                enablePooling);
+                "Successfully connected to {Path} with key {Key}", 
+                path, key);
 
             return new CallToolResult
             {
@@ -150,19 +80,19 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"✓ Successfully connected to database\n\n" +
+                        Text = $"✓ Successfully connected to database\n" +
                                $"Key: {key}\n" +
-                               $"Path: {databasePath}\n" +
-                               $"Connection Pooling: {(enablePooling ? "Enabled" : "Disabled")}\n\n" +
-                               $"Use this key ('{key}') for all future operations on this database.",
+                               $"Path: {path}\n" +
+                               $"Connection pooling: {(pooling ? "Enabled" : "Disabled")}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (UnauthorizedAccessException ex)
+        catch (FileNotFoundException ex)
         {
-            logger.LogError(ex, "Access denied to database file for key {Key}", key);
+            logger.LogError(ex, "Database file not found: {Path}", path);
+            
             return new CallToolResult
             {
                 IsError = true,
@@ -170,9 +100,28 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Access denied to database file.\n\n" +
-                               $"Details: {ex.Message}\n\n" +
-                               "💡 Ensure you have read/write permissions on the database file and its directory.",
+                        Text = $"Error: Database file not found\n" +
+                               $"Path: {path}\n\n" +
+                               $"💡 Tip: Verify the file path is correct and the file exists",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("already exists"))
+        {
+            logger.LogWarning("Connection key {Key} already in use", key);
+            
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error: Connection key '{key}' is already in use\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections, " +
+                               $"or use disconnect_database to close the existing connection first",
                         Type = "text"
                     }
                 ]
@@ -180,7 +129,8 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to connect to database with key {Key}", key);
+            logger.LogError(ex, "Failed to connect to database");
+            
             return new CallToolResult
             {
                 IsError = true,
@@ -188,13 +138,9 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to connect to database.\n\n" +
-                               $"Details: {ex.Message}\n\n" +
-                               "💡 Common causes:\n" +
-                               "  - Database file is locked by another process (Access, Excel, etc.)\n" +
-                               "  - Database is corrupted\n" +
-                               "  - Access Database Engine not installed\n" +
-                               "  - Insufficient permissions on database folder",
+                        Text = $"Error connecting to database: {ex.Message}\n\n" +
+                               $"💡 Tip: Ensure the Access Database Engine is installed and " +
+                               $"the database file is not locked by another application",
                         Type = "text"
                     }
                 ]
@@ -203,19 +149,20 @@ public static class ConnectionTools
     }
 
     /// <summary>
-    /// Disconnect from an Access database
+    /// Disconnect from a database and release resources.
     /// </summary>
     [McpServerTool]
-    [Description("Close and disconnect from an Access database connection. Use the same key that was provided when connecting.")]
+    [Description("Disconnect from an Access database and release the connection")]
     public static CallToolResult DisconnectDatabase(
         IOleDbService oleDbService,
-        IConnectionRegistry registry,
         ILogger logger,
         string key)
     {
         try
         {
-            // Validate key parameter
+            logger.LogInformation("Attempting to disconnect database with key {Key}", key);
+
+            // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -225,42 +172,17 @@ public static class ConnectionTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.\n\n" +
-                                   "💡 Provide the key of the connection to disconnect.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            // Check if connection exists
-            if (!registry.IsConnected(key))
-            {
-                return new CallToolResult
-                {
-                    IsError = true,
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"Error: No active connection found with key '{key}'.\n\n" +
-                                   "💡 Use list_connections to see all active connections.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-
-            // Get path before disconnecting (for logging)
-            string? path = registry.GetDatabasePath(key);
-
-            // Disconnect
+            // Attempt disconnection
             oleDbService.Disconnect(key);
 
-            logger.LogInformation(
-                "Successfully disconnected database with key {Key} (was connected to {Path})",
-                key,
-                path ?? "unknown");
+            logger.LogInformation("Successfully disconnected database with key {Key}", key);
 
             return new CallToolResult
             {
@@ -268,18 +190,16 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"✓ Successfully disconnected from database\n\n" +
-                               $"Key: {key}\n" +
-                               $"Path: {path ?? "unknown"}\n\n" +
-                               "Connection closed and resources released.",
+                        Text = $"✓ Successfully disconnected database\nKey: {key}",
                         Type = "text"
                     }
                 ]
             };
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogError(ex, "Failed to disconnect database with key {Key}", key);
+            logger.LogWarning("Connection key {Key} not found", key);
+            
             return new CallToolResult
             {
                 IsError = true,
@@ -287,8 +207,25 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to disconnect from database.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error: Connection '{key}' not found\n\n" +
+                               $"💡 Tip: Use list_connections to see active connections",
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to disconnect database");
+            
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error disconnecting database: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -297,19 +234,21 @@ public static class ConnectionTools
     }
 
     /// <summary>
-    /// List all active database connections
+    /// List all active database connections.
     /// </summary>
     [McpServerTool]
-    [Description("Get a list of all currently active database connections with their keys and file paths.")]
+    [Description("List all active database connections with their keys, paths, and connection times")]
     public static CallToolResult ListConnections(
         IConnectionRegistry registry,
         ILogger logger)
     {
         try
         {
-            var connections = registry.GetAllConnections();
+            logger.LogDebug("Retrieving list of active connections");
 
-            if (!connections.Any())
+            var connections = registry.GetAllConnections().ToList();
+
+            if (connections.Count == 0)
             {
                 return new CallToolResult
                 {
@@ -317,21 +256,21 @@ public static class ConnectionTools
                     [
                         new TextContentBlock
                         {
-                            Text = "No active database connections.\n\n" +
-                                   "💡 Use connect_database to establish a connection first.",
+                            Text = "No active database connections\n\n" +
+                                   "💡 Tip: Use connect_database to establish a connection",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            var connectionList = string.Join("\n", 
-                connections.Select((conn, index) => 
-                    $"{index + 1}. Key: '{conn.Key}'\n" +
-                    $"   Path: {conn.Path}\n" +
-                    $"   Connected: {conn.ConnectedAt:yyyy-MM-dd HH:mm:ss}"));
-
-            logger.LogDebug("Listed {Count} active connection(s)", connections.Count());
+            // Format connections as JSON for better readability
+            var connectionsJson = JsonSerializer.Serialize(
+                connections, 
+                new JsonSerializerOptions 
+                { 
+                    WriteIndented = true 
+                });
 
             return new CallToolResult
             {
@@ -339,7 +278,7 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Active Database Connections ({connections.Count()}):\n\n{connectionList}",
+                        Text = $"Active database connections ({connections.Count}):\n\n{connectionsJson}",
                         Type = "text"
                     }
                 ]
@@ -347,7 +286,8 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to list connections");
+            logger.LogError(ex, "Failed to retrieve connection list");
+            
             return new CallToolResult
             {
                 IsError = true,
@@ -355,8 +295,7 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to list connections.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error retrieving connections: {ex.Message}",
                         Type = "text"
                     }
                 ]
@@ -365,18 +304,20 @@ public static class ConnectionTools
     }
 
     /// <summary>
-    /// Check if a database connection is active
+    /// Check if a database connection is active.
     /// </summary>
     [McpServerTool]
-    [Description("Check whether a database connection with the specified key is currently active and ready for operations.")]
+    [Description("Check if a specific database connection is active and ready")]
     public static CallToolResult IsConnected(
-        IConnectionRegistry registry,
+        IOleDbService oleDbService,
         ILogger logger,
         string key)
     {
         try
         {
-            // Validate key parameter
+            logger.LogDebug("Checking connection status for key {Key}", key);
+
+            // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
                 return new CallToolResult
@@ -386,54 +327,34 @@ public static class ConnectionTools
                     [
                         new TextContentBlock
                         {
-                            Text = "Error: Connection key cannot be empty.\n\n" +
-                                   "💡 Provide the key of the connection to check.",
+                            Text = "Error: Connection key cannot be empty",
                             Type = "text"
                         }
                     ]
                 };
             }
 
-            bool isConnected = registry.IsConnected(key);
-            string? path = isConnected ? registry.GetDatabasePath(key) : null;
+            bool isActive = oleDbService.IsConnected(key);
 
-            logger.LogDebug("Connection status check for key {Key}: {IsConnected}", key, isConnected);
-
-            if (isConnected)
+            return new CallToolResult
             {
-                return new CallToolResult
-                {
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"✓ Connection '{key}' is ACTIVE\n\n" +
-                                   $"Path: {path ?? "unknown"}\n\n" +
-                                   "This connection is ready for database operations.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
-            else
-            {
-                return new CallToolResult
-                {
-                    Content =
-                    [
-                        new TextContentBlock
-                        {
-                            Text = $"✗ Connection '{key}' is NOT ACTIVE\n\n" +
-                                   "💡 Use connect_database to establish a connection with this key.",
-                            Type = "text"
-                        }
-                    ]
-                };
-            }
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = isActive 
+                            ? $"✓ Connection '{key}' is active and ready"
+                            : $"✗ Connection '{key}' is not active\n\n" +
+                              $"💡 Tip: Use connect_database to establish a connection",
+                        Type = "text"
+                    }
+                ]
+            };
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to check connection status for key {Key}", key);
+            logger.LogError(ex, "Failed to check connection status");
+            
             return new CallToolResult
             {
                 IsError = true,
@@ -441,8 +362,7 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"Error: Failed to check connection status.\n\n" +
-                               $"Details: {ex.Message}",
+                        Text = $"Error checking connection status: {ex.Message}",
                         Type = "text"
                     }
                 ]
