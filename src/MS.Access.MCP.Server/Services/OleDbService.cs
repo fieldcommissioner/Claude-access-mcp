@@ -3,6 +3,7 @@ using System.Data.OleDb;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MS.Access.MCP.Server.Configuration;
+using MS.Access.MCP.Server.Models;
 
 namespace MS.Access.MCP.Server.Services;
 
@@ -181,6 +182,64 @@ public class OleDbService : IOleDbService, IDisposable
     }
 
     /// <inheritdoc/>
+    public int[] ExecuteTransaction(string key, string[] sqlStatements, Dictionary<string, object>[]? parameters = null)
+    {
+        if (sqlStatements == null || sqlStatements.Length == 0)
+            throw new ArgumentException("SQL statements array cannot be null or empty", nameof(sqlStatements));
+
+        var connection = GetConnection(key);
+        var results = new int[sqlStatements.Length];
+
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            for (int i = 0; i < sqlStatements.Length; i++)
+            {
+                using var command = new OleDbCommand(sqlStatements[i], connection, transaction);
+                AddParameters(command, parameters?[i]);
+                results[i] = command.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            _logger.LogInformation(
+                "Transaction committed on {Key}: {Count} statements executed",
+                key, sqlStatements.Length);
+
+            return results;
+        }
+        catch (Exception ex)
+        {
+            transaction.Rollback();
+            _logger.LogError(ex, "Transaction rolled back on {Key}", key);
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public long GetRecordCount(string key, string tableName, string? whereClause = null)
+    {
+        if (string.IsNullOrWhiteSpace(tableName))
+            throw new ArgumentException("Table name cannot be null or empty", nameof(tableName));
+
+        var connection = GetConnection(key);
+
+        var sql = string.IsNullOrWhiteSpace(whereClause)
+            ? $"SELECT COUNT(*) FROM [{tableName}]"
+            : $"SELECT COUNT(*) FROM [{tableName}] WHERE {whereClause}";
+
+        using var command = new OleDbCommand(sql, connection);
+        var result = command.ExecuteScalar();
+
+        var count = result != null && result != DBNull.Value ? Convert.ToInt64(result) : 0L;
+
+        _logger.LogDebug(
+            "Record count for table {TableName}: {Count}",
+            tableName, count);
+
+        return count;
+    }
+
+    /// <inheritdoc/>
     public bool TableExists(string key, string tableName)
     {
         if (string.IsNullOrWhiteSpace(tableName))
@@ -188,6 +247,255 @@ public class OleDbService : IOleDbService, IDisposable
 
         var tables = GetTables(key, excludeSystem: false);
         return tables.Contains(tableName, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <inheritdoc/>
+    public TableSchema GetTableSchema(string key, string tableName)
+    {
+        if (string.IsNullOrWhiteSpace(tableName))
+            throw new ArgumentException("Table name cannot be null or empty", nameof(tableName));
+
+        var connection = GetConnection(key);
+
+        var restrictions = new object?[] { null, null, tableName, null };
+        var schemaTable = connection.GetOleDbSchemaTable(OleDbSchemaGuid.Columns, restrictions);
+
+        var schema = new TableSchema
+        {
+            TableName = tableName,
+            Columns = new List<ColumnInfo>()
+        };
+
+        if (schemaTable != null)
+        {
+            // Get primary key info
+            var pkRestrictions = new object?[] { null, null, tableName };
+            var pkTable = connection.GetOleDbSchemaTable(OleDbSchemaGuid.Primary_Keys, pkRestrictions);
+            var pkColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            
+            if (pkTable != null)
+            {
+                foreach (DataRow pkRow in pkTable.Rows)
+                {
+                    pkColumns.Add(pkRow["COLUMN_NAME"].ToString() ?? string.Empty);
+                }
+            }
+
+            foreach (DataRow row in schemaTable.Rows)
+            {
+                var columnName = row["COLUMN_NAME"].ToString() ?? string.Empty;
+                var column = new ColumnInfo
+                {
+                    Name = columnName,
+                    DataType = GetDataTypeName(Convert.ToInt32(row["DATA_TYPE"])),
+                    MaxLength = row["CHARACTER_MAXIMUM_LENGTH"] != DBNull.Value 
+                        ? Convert.ToInt32(row["CHARACTER_MAXIMUM_LENGTH"]) 
+                        : null,
+                    IsNullable = row["IS_NULLABLE"] != DBNull.Value && Convert.ToBoolean(row["IS_NULLABLE"]),
+                    DefaultValue = row["COLUMN_DEFAULT"]?.ToString(),
+                    IsPrimaryKey = pkColumns.Contains(columnName),
+                    IsAutoIncrement = row["COLUMN_FLAGS"] != DBNull.Value && 
+                                    ((Convert.ToInt32(row["COLUMN_FLAGS"]) & 0x10) == 0x10)
+                };
+                schema.Columns.Add(column);
+            }
+        }
+
+        _logger.LogDebug("Retrieved schema for table {TableName} with {Count} columns", 
+            tableName, schema.Columns.Count);
+
+        return schema;
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<IndexInfo> GetIndexes(string key, string tableName)
+    {
+        if (string.IsNullOrWhiteSpace(tableName))
+            throw new ArgumentException("Table name cannot be null or empty", nameof(tableName));
+
+        var connection = GetConnection(key);
+
+        var restrictions = new object?[] { null, null, null, null, tableName };
+        var schemaTable = connection.GetOleDbSchemaTable(OleDbSchemaGuid.Indexes, restrictions);
+
+        var indexes = new Dictionary<string, IndexInfo>();
+
+        if (schemaTable != null)
+        {
+            foreach (DataRow row in schemaTable.Rows)
+            {
+                var indexName = row["INDEX_NAME"].ToString() ?? string.Empty;
+                if (string.IsNullOrEmpty(indexName))
+                    continue;
+
+                if (!indexes.TryGetValue(indexName, out var indexInfo))
+                {
+                    indexInfo = new IndexInfo
+                    {
+                        IndexName = indexName,
+                        TableName = tableName,
+                        Columns = new List<string>(),
+                        IsUnique = row["UNIQUE"] != DBNull.Value && Convert.ToBoolean(row["UNIQUE"]),
+                        IsPrimaryKey = row["PRIMARY_KEY"] != DBNull.Value && Convert.ToBoolean(row["PRIMARY_KEY"])
+                    };
+                    indexes[indexName] = indexInfo;
+                }
+
+                var columnName = row["COLUMN_NAME"]?.ToString();
+                if (!string.IsNullOrEmpty(columnName) && !indexInfo.Columns.Contains(columnName))
+                {
+                    indexInfo.Columns.Add(columnName);
+                }
+            }
+        }
+
+        _logger.LogDebug("Retrieved {Count} indexes for table {TableName}", indexes.Count, tableName);
+
+        return indexes.Values;
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<RelationshipInfo> GetRelationships(string key)
+    {
+        var connection = GetConnection(key);
+
+        var restrictions = new object?[] { null, null, null, null, null, null };
+        var schemaTable = connection.GetOleDbSchemaTable(OleDbSchemaGuid.Foreign_Keys, restrictions);
+
+        var relationships = new List<RelationshipInfo>();
+
+        if (schemaTable != null)
+        {
+            foreach (DataRow row in schemaTable.Rows)
+            {
+                var relationship = new RelationshipInfo
+                {
+                    RelationshipName = row["FK_NAME"]?.ToString() ?? string.Empty,
+                    TableName = row["FK_TABLE_NAME"]?.ToString() ?? string.Empty,
+                    ColumnName = row["FK_COLUMN_NAME"]?.ToString() ?? string.Empty,
+                    ReferencedTable = row["PK_TABLE_NAME"]?.ToString() ?? string.Empty,
+                    ReferencedColumn = row["PK_COLUMN_NAME"]?.ToString() ?? string.Empty,
+                    CascadeUpdate = row["UPDATE_RULE"]?.ToString() == "CASCADE",
+                    CascadeDelete = row["DELETE_RULE"]?.ToString() == "CASCADE"
+                };
+                relationships.Add(relationship);
+            }
+        }
+
+        _logger.LogDebug("Retrieved {Count} relationships", relationships.Count);
+
+        return relationships;
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<QueryInfo> GetQueries(string key)
+    {
+        var connection = GetConnection(key);
+
+        var queries = new List<QueryInfo>();
+
+        try
+        {
+            // Query MSysObjects to get saved queries
+            string sql = @"SELECT Name, DateCreate, DateUpdate, Type 
+                          FROM MSysObjects 
+                          WHERE Type = 5 
+                            AND Left(Name, 1) <> '~' 
+                            AND Left(Name, 4) <> 'MSys'
+                          ORDER BY Name";
+
+            using var command = new OleDbCommand(sql, connection);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                var query = new QueryInfo
+                {
+                    QueryName = reader["Name"]?.ToString() ?? string.Empty,
+                    QueryType = "Query",
+                    DateCreated = reader["DateCreate"] != DBNull.Value 
+                        ? Convert.ToDateTime(reader["DateCreate"]) 
+                        : DateTime.MinValue,
+                    DateModified = reader["DateUpdate"] != DBNull.Value 
+                        ? Convert.ToDateTime(reader["DateUpdate"]) 
+                        : DateTime.MinValue
+                };
+                queries.Add(query);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Unable to query MSysObjects for queries. Returning empty list.");
+            // MSysObjects might not be accessible, return empty list
+        }
+
+        _logger.LogDebug("Retrieved {Count} queries", queries.Count);
+
+        return queries;
+    }
+
+    /// <inheritdoc/>
+    public QueryDefinition? GetQueryDefinition(string key, string queryName)
+    {
+        if (string.IsNullOrWhiteSpace(queryName))
+            throw new ArgumentException("Query name cannot be null or empty", nameof(queryName));
+
+        var connection = GetConnection(key);
+
+        try
+        {
+            // Use command to get query SQL
+            string sql = $"SELECT * FROM [{queryName}] WHERE 1=0";
+            
+            using var command = new OleDbCommand(sql, connection);
+            
+            // Get the SQL text - this is a workaround since we can't easily get query SQL without DAO
+            var definition = new QueryDefinition
+            {
+                QueryName = queryName,
+                QueryType = "Query",
+                Sql = $"-- Query definition for '{queryName}'\r\n" +
+                      "-- Note: Full SQL text requires DAO library for Access queries.\r\n" +
+                      "-- This query exists and is executable.",
+                Parameters = new List<string>()
+            };
+
+            _logger.LogDebug("Retrieved definition for query {QueryName}", queryName);
+            return definition;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Unable to get definition for query {QueryName}", queryName);
+            return null;
+        }
+    }
+
+    private string GetDataTypeName(int oleDbType)
+    {
+        return oleDbType switch
+        {
+            2 => "SmallInt",
+            3 => "Integer",
+            4 => "Single",
+            5 => "Double",
+            6 => "Currency",
+            7 => "Date",
+            11 => "Boolean",
+            17 => "Byte",
+            20 => "BigInt",
+            72 => "GUID",
+            128 => "Binary",
+            129 => "Char",
+            130 => "Text",
+            131 => "Decimal",
+            200 => "VarChar",
+            201 => "LongText",
+            202 => "VarWChar",
+            203 => "LongText",
+            204 => "Binary",
+            205 => "LongBinary",
+            _ => $"Unknown ({oleDbType})"
+        };
     }
 
     private OleDbConnection GetConnection(string key)

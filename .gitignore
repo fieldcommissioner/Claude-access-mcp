@@ -31,6 +31,9 @@ publish/
 !.vscode/launch.json
 !.vscode/extensions.json
 
+## Claude Code
+.claude/
+
 ## Test Results
 TestResults/
 *.trx

@@ -1,4 +1,5 @@
 using System.Data;
+using MS.Access.MCP.Server.Models;
 
 namespace MS.Access.MCP.Server.Services;
 
@@ -41,6 +42,44 @@ public interface IOleDbService
     /// <param name="excludeSystem">Exclude system tables (default: true)</param>
     /// <returns>List of table names</returns>
     IEnumerable<string> GetTables(string key, bool excludeSystem = true);
+
+    /// <summary>
+    /// Get detailed schema for a specific table.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <returns>Table schema with columns</returns>
+    TableSchema GetTableSchema(string key, string tableName);
+
+    /// <summary>
+    /// Get all indexes for a specific table.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <returns>List of indexes</returns>
+    IEnumerable<IndexInfo> GetIndexes(string key, string tableName);
+
+    /// <summary>
+    /// Get all foreign key relationships in the database.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <returns>List of relationships</returns>
+    IEnumerable<RelationshipInfo> GetRelationships(string key);
+
+    /// <summary>
+    /// Get list of saved queries in the database.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <returns>List of queries</returns>
+    IEnumerable<QueryInfo> GetQueries(string key);
+
+    /// <summary>
+    /// Get definition for a specific saved query.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="queryName">Query name</param>
+    /// <returns>Query definition or null if not found</returns>
+    QueryDefinition? GetQueryDefinition(string key, string queryName);
 
     /// <summary>
     /// Execute a SELECT query and return results.
