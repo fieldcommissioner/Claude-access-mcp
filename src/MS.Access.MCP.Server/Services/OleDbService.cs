@@ -654,9 +654,21 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(tableName))
             throw new ArgumentException("Table name cannot be null or empty", nameof(tableName));
 
-        throw new NotImplementedException(
-            "Table deletion requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Dropping table {TableName} on connection {Key}",
+            tableName, key);
+
+        // Get connection
+        var connection = GetConnection(key);
+
+        // Build DROP TABLE SQL
+        var sql = $"DROP TABLE [{tableName}]";
+
+        // Execute DROP TABLE
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+
+        _logger.LogInformation("Table {TableName} dropped successfully", tableName);
     }
 
     /// <summary>
