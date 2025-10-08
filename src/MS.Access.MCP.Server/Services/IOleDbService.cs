@@ -100,6 +100,24 @@ public interface IOleDbService
     int ExecuteNonQuery(string key, string sql, Dictionary<string, object>? parameters = null);
 
     /// <summary>
+    /// Execute multiple SQL statements in an atomic transaction.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="sqlStatements">Array of SQL statements to execute</param>
+    /// <param name="parameters">Optional array of parameter dictionaries (one per statement)</param>
+    /// <returns>Array of rows affected per statement</returns>
+    int[] ExecuteTransaction(string key, string[] sqlStatements, Dictionary<string, object>[]? parameters = null);
+
+    /// <summary>
+    /// Get count of records in a table with optional WHERE clause.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <param name="whereClause">Optional WHERE clause (without WHERE keyword)</param>
+    /// <returns>Number of records</returns>
+    long GetRecordCount(string key, string tableName, string? whereClause = null);
+
+    /// <summary>
     /// Check if a table exists.
     /// </summary>
     /// <param name="key">Connection identifier</param>
