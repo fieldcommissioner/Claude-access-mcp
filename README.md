@@ -223,7 +223,17 @@ See [ROADMAP.md](ROADMAP.md) for detailed progress tracking.
 
 ## 📝 License
 
-TBD
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+### Third-Party Licenses
+
+This project uses several open-source libraries and components. See the [NOTICE](NOTICE) file for complete attribution and license information for all dependencies.
+
+**Key Components:**
+- **ModelContextProtocol SDK** - MIT License
+- **System.Data.OleDb** - MIT License
+- **xUnit, Moq, Coverlet** - MIT/Apache/BSD Licenses
+- **ADOX (COM Interop)** - Requires Microsoft Access Database Engine (Proprietary)
 
 ---
 

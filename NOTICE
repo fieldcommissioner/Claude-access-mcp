@@ -1,0 +1,55 @@
+Access MCP Server
+Copyright (c) 2025 Access MCP Server Contributors
+
+This software includes the following third-party components:
+
+================================================================================
+ModelContextProtocol SDK
+Copyright (c) Anthropic, PBC
+License: MIT
+https://github.com/modelcontextprotocol/
+
+================================================================================
+Microsoft.Extensions.Logging
+Copyright (c) .NET Foundation and Contributors
+License: MIT
+https://github.com/dotnet/runtime
+
+================================================================================
+System.Data.OleDb
+Copyright (c) .NET Foundation and Contributors
+License: MIT
+https://github.com/dotnet/runtime
+
+================================================================================
+xUnit.net
+Copyright (c) .NET Foundation and Contributors
+License: Apache License 2.0
+https://github.com/xunit/xunit
+
+================================================================================
+Moq
+Copyright (c) 2007, Clarius Consulting, Manas Technology Solutions, InSTEDD,
+and Contributors. All rights reserved.
+License: BSD 3-Clause
+https://github.com/moq/moq4
+
+================================================================================
+Coverlet
+Copyright (c) 2018 Toni Solarin-Sodara
+License: MIT
+https://github.com/coverlet-coverage/coverlet
+
+================================================================================
+
+ADOX (ActiveX Data Objects Extensions)
+This software uses ADOX via COM Interop for DDL operations on Microsoft Access
+databases. ADOX is a component of Microsoft Data Access Components (MDAC).
+Microsoft Access Database Engine 2016 Redistributable is required for runtime.
+License: Proprietary (Microsoft)
+https://www.microsoft.com/en-us/download/details.aspx?id=54920
+
+================================================================================
+
+For complete license information for each component, please refer to their
+respective repositories and license files.

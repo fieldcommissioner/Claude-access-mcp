@@ -1,3 +1,6 @@
+// Copyright (c) 2025 Access MCP Server Contributors
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
