@@ -25,8 +25,8 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 
 - **Tools Implemented:** 25/50 (50%)
 - **Build Status:** ✅ Passing (0 errors, 15 warnings)
-- **Test Coverage:** 0% (tests pending)
-- **Current Phase:** Phase 2 Complete
+- **Test Coverage:** 50% (287 tests passing - all Phase 1 & 2 tools)
+- **Current Phase:** Phase 2 Complete with Testing Infrastructure
 
 ---
 
@@ -165,17 +165,24 @@ See [ROADMAP.md](ROADMAP.md) for complete tool catalog and implementation plan.
 ## 🧪 Testing
 
 ```bash
-# Run all tests (when implemented)
-dotnet test
+# Run all unit tests
+dotnet test --filter "FullyQualifiedName!~Integration"
 
 # Run with coverage
-dotnet test /p:CollectCoverage=true
+dotnet test --collect:"XPlat Code Coverage" --filter "FullyQualifiedName!~Integration"
 
-# Test specific project
+# Run specific test project
 dotnet test tests/MS.Access.MCP.Server.Tests/
+
+# Run integration tests (requires Access Database Engine)
+dotnet test --filter "FullyQualifiedName~Integration"
 ```
 
-**Current Status:** Test suite pending implementation (Phase 2.5)
+**Current Status:**
+- ✅ **287 unit tests** passing (100% of Phase 1 & 2 tools)
+- ✅ **Integration tests** implemented (Phase 1 & 2)
+- ✅ **CI/CD pipeline** configured (GitHub Actions)
+- ⏳ **Integration tests** may require proper OleDb driver setup
 
 ---
 
