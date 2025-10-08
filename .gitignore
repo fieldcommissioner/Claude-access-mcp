@@ -1,0 +1,77 @@
+# Access MCP Server v2 - .gitignore
+
+## Logs Directory (Our Scratchpad)
+logs/
+*.log
+
+## Build Outputs
+bin/
+obj/
+publish/
+*.dll
+*.exe
+*.pdb
+
+## User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Visual Studio
+.vs/
+*.vsidx
+*.vspscc
+*.vspcc
+
+## VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## Test Results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+## NuGet
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+## Rider
+.idea/
+*.sln.iml
+
+## Temporary files
+*.tmp
+*.temp
+*~
+*.swp
+*.bak
+
+## Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+## macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+## Database files (for testing)
+*.accdb.bak
+*.laccdb
+*.ldb
+test_*.accdb
+
+## Sensitive configuration
+appsettings.Production.json
+appsettings.*.local.json
+secrets.json
