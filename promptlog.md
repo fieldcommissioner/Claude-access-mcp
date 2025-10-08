@@ -80,6 +80,14 @@
 - ✅ **Git status** - Committed (9018ced)
 - 🎯 **Next: Implement RenameTable** - Claude Desktop to implement Priority 1 #3
 
+**⚠️ HOTFIX: PowerShell Execution Policy**:
+- **Issue**: PowerShell scripts blocked by execution policy on Windows
+- **Solution**: Use `-ExecutionPolicy Bypass` flag when running PowerShell scripts
+- **Commands**:
+  - Build: `powershell.exe -ExecutionPolicy Bypass -File ".\scripts\build.ps1"`
+  - Tests: `powershell.exe -ExecutionPolicy Bypass -File ".\scripts\test-*.ps1"`
+  - Alternative: Use `dotnet build` directly (no execution policy issues)
+
 ---
 
 ## 📊 FILES CREATED/MODIFIED
@@ -550,7 +558,7 @@ Claude Code will:
 6. 🎯 **Hand off** to Claude Code: "Ready for build verification"
 
 **Next Task for Claude Code (After Desktop Handoff)**:
-1. 🔨 **Build** using dotnet build
+1. 🔨 **Build** using `dotnet build` or `powershell.exe -ExecutionPolicy Bypass -File ".\scripts\build.ps1"`
 2. ✅ **Verify** 0 errors, 0 warnings expected
 3. 🔧 **Fix** any compilation errors (minor only)
 4. 💾 **Commit** working code
@@ -560,7 +568,10 @@ Claude Code will:
 - ✅ **Claude Desktop**: Read + Write ONLY (no build/test/commit)
 - ✅ **Claude Code**: Test + Execute + Commit (no feature implementation)
 - ✅ **Clear handoffs**: Each instance completes their role, then hands off
-- ✅ **PowerShell scripts**: Use `.\scripts\build.ps1` for all builds
+- ✅ **Build commands**:
+  - Preferred: `dotnet build` (no execution policy issues)
+  - Alternative: `powershell.exe -ExecutionPolicy Bypass -File ".\scripts\build.ps1"`
+- ✅ **Test commands**: `powershell.exe -ExecutionPolicy Bypass -File ".\scripts\test-*.ps1"`
 
 **Critical Success Factors**:
 - ⚠️ Desktop must NOT run builds or commits
