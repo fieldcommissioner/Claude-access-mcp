@@ -79,4 +79,19 @@ public static class ValidationHelper
         errorMessage = null;
         return true;
     }
+
+    /// <summary>
+    /// Validate that an integer is greater than zero.
+    /// </summary>
+    public static bool ValidatePositiveInteger(int value, string parameterName, out string? errorMessage)
+    {
+        if (value <= 0)
+        {
+            errorMessage = $"{parameterName} must be greater than zero";
+            return false;
+        }
+
+        errorMessage = null;
+        return true;
+    }
 }
