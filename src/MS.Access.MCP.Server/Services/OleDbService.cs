@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.OleDb;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MS.Access.MCP.Server.Configuration;
@@ -579,9 +580,48 @@ public class OleDbService : IOleDbService, IDisposable
         if (definition == null)
             throw new ArgumentNullException(nameof(definition));
 
-        throw new NotImplementedException(
-            "Table creation requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        if (string.IsNullOrWhiteSpace(definition.TableName))
+            throw new ArgumentException("Table name cannot be empty");
+
+        if (definition.Columns == null || definition.Columns.Count == 0)
+            throw new ArgumentException("Table must have at least one column");
+
+        _logger.LogInformation("Creating table {TableName} on connection {Key}",
+            definition.TableName, key);
+
+        // Get connection
+        var connection = GetConnection(key);
+
+        // Build CREATE TABLE SQL
+        var sql = new StringBuilder();
+        sql.AppendLine($"CREATE TABLE [{definition.TableName}] (");
+
+        var columnDefs = new List<string>();
+        foreach (var col in definition.Columns)
+        {
+            var colDef = $"    [{col.Name}] {MapDataType(col)}";
+
+            if (!col.IsNullable)
+                colDef += " NOT NULL";
+
+            if (col.IsAutoIncrement)
+                colDef += " AUTOINCREMENT";
+
+            if (!string.IsNullOrEmpty(col.DefaultValue))
+                colDef += $" DEFAULT {col.DefaultValue}";
+
+            columnDefs.Add(colDef);
+        }
+
+        sql.AppendLine(string.Join(",\n", columnDefs));
+        sql.AppendLine(")");
+
+        // Execute CREATE TABLE
+        using var command = connection.CreateCommand();
+        command.CommandText = sql.ToString();
+        command.ExecuteNonQuery();
+
+        _logger.LogInformation("Table {TableName} created successfully", definition.TableName);
     }
 
     /// <summary>
@@ -738,5 +778,27 @@ public class OleDbService : IOleDbService, IDisposable
         throw new NotImplementedException(
             "Index analysis requires ADOX integration (Phase 2 in progress). " +
             "This feature will be available in the next update.");
+    }
+
+    /// <summary>
+    /// Map ColumnDefinition data type to Access SQL data type.
+    /// </summary>
+    private string MapDataType(ColumnDefinition column)
+    {
+        // Map our data types to Access SQL types
+        return column.DataType.ToLower() switch
+        {
+            "text" => column.Size.HasValue ? $"TEXT({column.Size})" : "TEXT(255)",
+            "memo" => "MEMO",
+            "integer" => "INTEGER",
+            "long" => "LONG",
+            "byte" => "BYTE",
+            "double" => "DOUBLE",
+            "currency" => "CURRENCY",
+            "datetime" => "DATETIME",
+            "yesno" => "YESNO",
+            "autonumber" => "AUTOINCREMENT",
+            _ => "TEXT(255)" // Default fallback
+        };
     }
 }
