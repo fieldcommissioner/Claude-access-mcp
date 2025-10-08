@@ -182,8 +182,7 @@ All implementation **MUST** adhere to:
 **Status:** 🎉 **100% Complete** - All 10 tools fully functional with exceptional COM Interop
 **Service:** ComInteropService.cs (710 lines, A+ grade)
 **Dependencies:** Microsoft Access COM Automation (dynamic, no PIAs)
-**Code Review:** [docs/PHASE3_CODE_REVIEW.md](docs/PHASE3_CODE_REVIEW.md)
-**Planning Document:** [docs/PHASE3_PLANNING.md](docs/PHASE3_PLANNING.md)
+**Archived Docs:** [Code Review](docs/archive/PHASE3_CODE_REVIEW.md) | [Planning](docs/archive/PHASE3_PLANNING.md)
 
 #### VBA Tools (10/10 tools) ✅
 
@@ -213,11 +212,12 @@ All implementation **MUST** adhere to:
 - ✅ Code review completed - A+ grade, zero blocking issues
 - ✅ Integration with Phase 4 ready (forms/reports can reuse ComInteropService)
 
-### ⏳ Phase 4: Forms and Reports (NOT STARTED)
+### ⏳ Phase 4: Forms and Reports (PLANNING COMPLETE)
 
-**Status:** 0% - Awaiting Phase 3 completion
-**Service:** IComInteropService
-**Dependencies:** Microsoft.Office.Interop.Access (required)
+**Status:** 0% - Ready for implementation
+**Service:** IComInteropService (reuses Phase 3 infrastructure)
+**Dependencies:** Microsoft.Office.Interop.Access (already available)
+**Planning Document:** [docs/PHASE4_PLANNING.md](docs/PHASE4_PLANNING.md)
 
 #### Form/Report Tools (0/8 tools) ⏳
 
@@ -377,15 +377,22 @@ All implementation **MUST** adhere to:
 
 **Current Test Status:** 359 unit tests + 17 integration tests = 376 total tests passing (70% tool coverage, Phases 1, 2, & 3: 100%)
 
-**Priority 2: Phase 4 Planning (NEXT PHASE)**
+**Priority 2: Phase 4 Implementation (NEXT PHASE)**
 
+Phase 4 planning complete! Ready to begin implementation.
+
+See: [docs/PHASE4_PLANNING.md](docs/PHASE4_PLANNING.md) for complete plan.
+
+Next steps:
 ```
-1. [ ] Review Forms and Reports COM automation patterns
-2. [ ] Design FormReportTools.cs (8 tools)
-3. [ ] Research SaveAsText/LoadFromText methods
-4. [ ] Plan control hierarchy traversal
-5. [ ] Create Phase 4 planning document
-6. [ ] Define Phase 4 models (ControlInfo, etc.)
+1. [ ] Add FormInfo/ReportInfo models to VbaModels.cs
+2. [ ] Implement ListForms() in ComInteropService
+3. [ ] Implement ListReports() in ComInteropService
+4. [ ] Create FormReportTools.cs with 8 tools
+5. [ ] Implement control inspection methods
+6. [ ] Implement export/import methods
+7. [ ] Create comprehensive test suite
+8. [ ] Update documentation
 ```
 
 ### Short Term (Next 1-2 Weeks)
