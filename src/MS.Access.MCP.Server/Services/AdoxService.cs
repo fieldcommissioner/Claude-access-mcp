@@ -200,9 +200,11 @@ public class AdoxService : IAdoxService
             bool found = false;
             foreach (dynamic table in catalog.Tables)
             {
+                dynamic? keys = null;
                 try
                 {
-                    table.Keys.Delete(relationshipName);
+                    keys = table.Keys;
+                    keys.Delete(relationshipName);
                     found = true;
                     _logger.LogInformation("Relationship {Name} dropped successfully", relationshipName);
                     break;
@@ -211,6 +213,11 @@ public class AdoxService : IAdoxService
                 {
                     // Key not in this table, continue searching
                     continue;
+                }
+                finally
+                {
+                    if (keys != null) Marshal.ReleaseComObject(keys);
+                    Marshal.ReleaseComObject(table);
                 }
             }
 
@@ -248,26 +255,56 @@ public class AdoxService : IAdoxService
             // Search for the relationship across all tables
             foreach (dynamic table in catalog.Tables)
             {
-                string tableName = table.Name;
-                foreach (dynamic key in table.Keys)
+                dynamic? keys = null;
+                try
                 {
-                    if (key.Name == relationshipName && key.Type == 2) // adKeyForeign
-                    {
-                        // Found it - build RelationshipDefinition
-                        var definition = new RelationshipDefinition
-                        {
-                            RelationshipName = key.Name,
-                            TableName = tableName,
-                            ReferencedTable = key.RelatedTable,
-                            ColumnName = key.Columns[0].Name,
-                            ReferencedColumn = key.Columns[0].RelatedColumn,
-                            UpdateRule = MapCascadeRuleToString(key.UpdateRule),
-                            DeleteRule = MapCascadeRuleToString(key.DeleteRule),
-                            EnforceReferentialIntegrity = true
-                        };
+                    string tableName = table.Name;
+                    keys = table.Keys;
 
-                        return definition;
+                    foreach (dynamic key in keys)
+                    {
+                        dynamic? columns = null;
+                        try
+                        {
+                            if (key.Name == relationshipName && key.Type == 2) // adKeyForeign
+                            {
+                                // Found it - build RelationshipDefinition
+                                columns = key.Columns;
+                                dynamic firstColumn = columns[0];
+
+                                try
+                                {
+                                    var definition = new RelationshipDefinition
+                                    {
+                                        RelationshipName = key.Name,
+                                        TableName = tableName,
+                                        ReferencedTable = key.RelatedTable,
+                                        ColumnName = firstColumn.Name,
+                                        ReferencedColumn = firstColumn.RelatedColumn,
+                                        UpdateRule = MapCascadeRuleToString(key.UpdateRule),
+                                        DeleteRule = MapCascadeRuleToString(key.DeleteRule),
+                                        EnforceReferentialIntegrity = true
+                                    };
+
+                                    return definition;
+                                }
+                                finally
+                                {
+                                    Marshal.ReleaseComObject(firstColumn);
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            if (columns != null) Marshal.ReleaseComObject(columns);
+                            Marshal.ReleaseComObject(key);
+                        }
                     }
+                }
+                finally
+                {
+                    if (keys != null) Marshal.ReleaseComObject(keys);
+                    Marshal.ReleaseComObject(table);
                 }
             }
 
@@ -394,29 +431,51 @@ public class AdoxService : IAdoxService
             catalog.ActiveConnection = connectionString;
 
             // Get table indexes
-            dynamic table = catalog.Tables[tableName];
-            var indexes = new List<object>();
+            dynamic? table = null;
+            dynamic? tableIndexes = null;
 
-            foreach (dynamic index in table.Indexes)
+            try
             {
-                var indexInfo = new
+                table = catalog.Tables[tableName];
+                tableIndexes = table.Indexes;
+                var indexes = new List<object>();
+
+                foreach (dynamic index in tableIndexes)
                 {
-                    Name = (string)index.Name,
-                    IsPrimaryKey = (bool)index.PrimaryKey,
-                    IsUnique = (bool)index.Unique,
-                    ColumnCount = (int)index.Columns.Count,
-                    Recommendation = "Usage statistics not available via ADOX"
-                };
-                indexes.Add(indexInfo);
-            }
+                    dynamic? columns = null;
+                    try
+                    {
+                        columns = index.Columns;
+                        var indexInfo = new
+                        {
+                            Name = (string)index.Name,
+                            IsPrimaryKey = (bool)index.PrimaryKey,
+                            IsUnique = (bool)index.Unique,
+                            ColumnCount = (int)columns.Count,
+                            Recommendation = "Usage statistics not available via ADOX"
+                        };
+                        indexes.Add(indexInfo);
+                    }
+                    finally
+                    {
+                        if (columns != null) Marshal.ReleaseComObject(columns);
+                        Marshal.ReleaseComObject(index);
+                    }
+                }
 
-            return new
+                return new
+                {
+                    TableName = tableName,
+                    IndexCount = indexes.Count,
+                    Indexes = indexes,
+                    Note = "ADOX does not provide index usage statistics. Consider using system tables for detailed analysis."
+                };
+            }
+            finally
             {
-                TableName = tableName,
-                IndexCount = indexes.Count,
-                Indexes = indexes,
-                Note = "ADOX does not provide index usage statistics. Consider using system tables for detailed analysis."
-            };
+                if (tableIndexes != null) Marshal.ReleaseComObject(tableIndexes);
+                if (table != null) Marshal.ReleaseComObject(table);
+            }
         }
         catch (COMException ex)
         {
@@ -437,27 +496,34 @@ public class AdoxService : IAdoxService
             throw new ArgumentException("NewColumnDefinition is required for AddColumn operation");
 
         var columnDef = modification.NewColumnDefinition;
+        dynamic? column = null;
 
-        // Create Column
-        var columnType = Type.GetTypeFromProgID("ADOX.Column");
-        dynamic column = Activator.CreateInstance(columnType);
+        try
+        {
+            // Create Column
+            var columnType = Type.GetTypeFromProgID("ADOX.Column");
+            column = Activator.CreateInstance(columnType);
 
-        column.Name = columnDef.Name;
-        column.Type = MapDataTypeToAdox(columnDef.DataType);
+            column.Name = columnDef.Name;
+            column.Type = MapDataTypeToAdox(columnDef.DataType);
 
-        if (columnDef.Size.HasValue)
-            column.DefinedSize = columnDef.Size.Value;
+            if (columnDef.Size.HasValue)
+                column.DefinedSize = columnDef.Size.Value;
 
-        column.Attributes = columnDef.IsNullable ? 2 : 1; // adColNullable : adColFixed
+            column.Attributes = columnDef.IsNullable ? 2 : 1; // adColNullable : adColFixed
 
-        if (columnDef.DefaultValue != null)
-            column.Properties["Default"].Value = columnDef.DefaultValue;
+            if (columnDef.DefaultValue != null)
+                column.Properties["Default"].Value = columnDef.DefaultValue;
 
-        columns.Append(column);
+            columns.Append(column);
 
-        Marshal.ReleaseComObject(column);
-
-        _logger.LogInformation("Added column {ColumnName} to table", columnDef.Name);
+            _logger.LogInformation("Added column {ColumnName} to table", columnDef.Name);
+        }
+        finally
+        {
+            if (column != null)
+                Marshal.ReleaseComObject(column);
+        }
     }
 
     private void ModifyColumn(dynamic columns, TableModification modification)
@@ -466,18 +532,28 @@ public class AdoxService : IAdoxService
             throw new ArgumentException("NewColumnDefinition is required for ModifyColumn operation");
 
         var columnDef = modification.NewColumnDefinition;
-        dynamic column = columns[columnDef.Name];
+        dynamic? column = null;
 
-        // Modify column properties
-        if (columnDef.Size.HasValue)
-            column.DefinedSize = columnDef.Size.Value;
+        try
+        {
+            column = columns[columnDef.Name];
 
-        column.Attributes = columnDef.IsNullable ? 2 : 1;
+            // Modify column properties
+            if (columnDef.Size.HasValue)
+                column.DefinedSize = columnDef.Size.Value;
 
-        if (columnDef.DefaultValue != null)
-            column.Properties["Default"].Value = columnDef.DefaultValue;
+            column.Attributes = columnDef.IsNullable ? 2 : 1;
 
-        _logger.LogInformation("Modified column {ColumnName}", columnDef.Name);
+            if (columnDef.DefaultValue != null)
+                column.Properties["Default"].Value = columnDef.DefaultValue;
+
+            _logger.LogInformation("Modified column {ColumnName}", columnDef.Name);
+        }
+        finally
+        {
+            if (column != null)
+                Marshal.ReleaseComObject(column);
+        }
     }
 
     private void DropColumn(dynamic columns, TableModification modification)
