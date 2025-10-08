@@ -31,8 +31,9 @@ publish/
 !.vscode/launch.json
 !.vscode/extensions.json
 
-## Claude Code
+## Claude Code (exclude local settings, but track spec files)
 .claude/
+!.claude/*.md
 
 ## Test Results
 TestResults/
