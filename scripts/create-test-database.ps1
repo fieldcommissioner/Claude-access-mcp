@@ -27,7 +27,7 @@
 #>
 
 param(
-    [string]$OutputPath = "$PSScriptRoot\..\tests\TestData\Minimal.accdb"
+    [string]$OutputPath = "$PSScriptRoot\..\tests\TestDatabases\Minimal.accdb"
 )
 
 Set-StrictMode -Version Latest
