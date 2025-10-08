@@ -14,6 +14,7 @@ namespace MS.Access.MCP.Server.Services;
 public class OleDbService : IOleDbService, IDisposable
 {
     private readonly IConnectionRegistry _registry;
+    private readonly IAdoxService _adoxService;
     private readonly AccessMcpOptions _options;
     private readonly ILogger<OleDbService> _logger;
     private readonly Dictionary<string, OleDbConnection> _connections = new();
@@ -22,10 +23,12 @@ public class OleDbService : IOleDbService, IDisposable
 
     public OleDbService(
         IConnectionRegistry registry,
+        IAdoxService adoxService,
         IOptions<AccessMcpOptions> options,
         ILogger<OleDbService> logger)
     {
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+        _adoxService = adoxService ?? throw new ArgumentNullException(nameof(adoxService));
         _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _semaphore = new SemaphoreSlim(_options.MaxConnections);
@@ -638,9 +641,17 @@ public class OleDbService : IOleDbService, IDisposable
         if (modifications == null || modifications.Length == 0)
             throw new ArgumentException("At least one modification is required", nameof(modifications));
 
-        throw new NotImplementedException(
-            "Table alteration requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Altering table {TableName} on connection {Key} with {Count} modifications",
+            tableName, key, modifications.Length);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to alter table
+        _adoxService.AlterTable(connectionString, tableName, modifications);
+
+        _logger.LogInformation("Table {TableName} altered successfully", tableName);
     }
 
     /// <summary>
@@ -685,9 +696,17 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(newName))
             throw new ArgumentException("New table name cannot be null or empty", nameof(newName));
 
-        throw new NotImplementedException(
-            "Table rename requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Renaming table from {OldName} to {NewName} on connection {Key}",
+            oldName, newName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to rename table
+        _adoxService.RenameTable(connectionString, oldName, newName);
+
+        _logger.LogInformation("Table renamed from {OldName} to {NewName} successfully", oldName, newName);
     }
 
     /// <summary>
@@ -701,9 +720,17 @@ public class OleDbService : IOleDbService, IDisposable
         if (definition == null)
             throw new ArgumentNullException(nameof(definition));
 
-        throw new NotImplementedException(
-            "Relationship creation requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Creating relationship {Name} on connection {Key}",
+            definition.RelationshipName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to create relationship
+        _adoxService.CreateRelationship(connectionString, definition);
+
+        _logger.LogInformation("Relationship {Name} created successfully", definition.RelationshipName);
     }
 
     /// <summary>
@@ -717,9 +744,17 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(relationshipName))
             throw new ArgumentException("Relationship name cannot be null or empty", nameof(relationshipName));
 
-        throw new NotImplementedException(
-            "Relationship deletion requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Dropping relationship {Name} on connection {Key}",
+            relationshipName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to drop relationship
+        _adoxService.DropRelationship(connectionString, relationshipName);
+
+        _logger.LogInformation("Relationship {Name} dropped successfully", relationshipName);
     }
 
     /// <summary>
@@ -733,9 +768,30 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(relationshipName))
             throw new ArgumentException("Relationship name cannot be null or empty", nameof(relationshipName));
 
-        throw new NotImplementedException(
-            "Relationship details requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Getting relationship details for {Name} on connection {Key}",
+            relationshipName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to get relationship details
+        var definition = _adoxService.GetRelationshipDetails(connectionString, relationshipName);
+
+        if (definition == null)
+            throw new InvalidOperationException($"Relationship '{relationshipName}' not found");
+
+        // Convert RelationshipDefinition to RelationshipInfo
+        return new RelationshipInfo
+        {
+            RelationshipName = definition.RelationshipName,
+            TableName = definition.TableName,
+            ColumnName = definition.ColumnName,
+            ReferencedTable = definition.ReferencedTable,
+            ReferencedColumn = definition.ReferencedColumn,
+            CascadeUpdate = definition.UpdateRule == "Cascade",
+            CascadeDelete = definition.DeleteRule == "Cascade"
+        };
     }
 
     /// <summary>
@@ -752,9 +808,18 @@ public class OleDbService : IOleDbService, IDisposable
         if (definition == null)
             throw new ArgumentNullException(nameof(definition));
 
-        throw new NotImplementedException(
-            "Index creation requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Creating index {IndexName} on table {TableName} on connection {Key}",
+            definition.IndexName, tableName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to create index
+        _adoxService.CreateIndex(connectionString, tableName, definition);
+
+        _logger.LogInformation("Index {IndexName} created successfully on table {TableName}",
+            definition.IndexName, tableName);
     }
 
     /// <summary>
@@ -771,9 +836,18 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(indexName))
             throw new ArgumentException("Index name cannot be null or empty", nameof(indexName));
 
-        throw new NotImplementedException(
-            "Index deletion requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Dropping index {IndexName} from table {TableName} on connection {Key}",
+            indexName, tableName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to drop index
+        _adoxService.DropIndex(connectionString, tableName, indexName);
+
+        _logger.LogInformation("Index {IndexName} dropped successfully from table {TableName}",
+            indexName, tableName);
     }
 
     /// <summary>
@@ -787,9 +861,22 @@ public class OleDbService : IOleDbService, IDisposable
         if (string.IsNullOrWhiteSpace(tableName))
             throw new ArgumentException("Table name cannot be null or empty", nameof(tableName));
 
-        throw new NotImplementedException(
-            "Index analysis requires ADOX integration (Phase 2 in progress). " +
-            "This feature will be available in the next update.");
+        _logger.LogInformation("Analyzing index usage for table {TableName} on connection {Key}",
+            tableName, key);
+
+        // Get connection to retrieve connection string
+        var connection = GetConnection(key);
+        var connectionString = connection.ConnectionString;
+
+        // Use ADOX service to analyze indexes and return as Dictionary
+        var result = _adoxService.AnalyzeIndexUsage(connectionString, tableName);
+
+        // Convert to Dictionary<string, object>
+        return new Dictionary<string, object>
+        {
+            ["tableName"] = tableName,
+            ["analysis"] = result
+        };
     }
 
     /// <summary>

@@ -31,6 +31,7 @@ public class Program
 
         // Register services
         builder.Services.AddSingleton<IConnectionRegistry, ConnectionRegistry>();
+        builder.Services.AddSingleton<IAdoxService, AdoxService>();
         builder.Services.AddSingleton<IOleDbService, OleDbService>();
 
         // Configure MCP server
