@@ -24,32 +24,45 @@ Implement **10 DDL (Data Definition Language) tools** for managing Access databa
 
 ### Tools to Implement
 
-1. ✅ `list_tables` - List all tables in database (IMPLEMENTED - placeholder)
-2. ⏳ `get_table_schema` - Get detailed table structure
-3. ⏳ `create_table` - Create new table with columns
-4. ⏳ `drop_table` - Delete a table
-5. ⏳ `rename_table` - Rename a table
-6. ⏳ `alter_table_add_column` - Add column to table
-7. ⏳ `alter_table_drop_column` - Remove column from table
-8. ⏳ `alter_table_modify_column` - Modify column definition
-9. ⏳ `list_indexes` - List indexes on a table
-10. ⏳ `create_index` - Create an index on a table
+**Phase 1 (ALREADY COMPLETE)**:
+- ✅ `get_tables` - List all tables (SchemaDiscoveryTools.cs)
+- ✅ `get_table_schema` - Get detailed table structure (SchemaDiscoveryTools.cs)
+- ✅ `get_indexes` - List indexes on a table (SchemaDiscoveryTools.cs)
+
+**Phase 2 (TO IMPLEMENT)**:
+1. ⏳ `create_table` - Create new table with columns
+2. ⏳ `alter_table` - Add/modify/drop columns
+3. ⏳ `drop_table` - Delete a table
+4. ⏳ `rename_table` - Rename a table
+5. ⏳ `create_relationship` - Create foreign key relationship
+6. ⏳ `drop_relationship` - Remove foreign key
+7. ⏳ `get_relationship_details` - Get relationship details
+8. ⏳ `create_index` - Create an index on a table
+9. ⏳ `drop_index` - Remove an index
+10. ⏳ `analyze_index_usage` - Index statistics and recommendations
 
 ### Current Implementation Status
 
-**Placeholder Structure Created**: All 10 tools exist in [src/Tools/DdlTools.cs](../src/Tools/DdlTools.cs) with:
+**Tool Layer Complete**: All 10 Phase 2 tools exist in:
+- [src/MS.Access.MCP.Server/Tools/TableManagementTools.cs](../src/MS.Access.MCP.Server/Tools/TableManagementTools.cs) - 4 tools
+- [src/MS.Access.MCP.Server/Tools/RelationshipTools.cs](../src/MS.Access.MCP.Server/Tools/RelationshipTools.cs) - 3 tools
+- [src/MS.Access.MCP.Server/Tools/IndexTools.cs](../src/MS.Access.MCP.Server/Tools/IndexTools.cs) - 3 tools
+
+**Status**:
 - ✅ Correct MCP tool attributes
 - ✅ Proper parameter definitions
 - ✅ Non-generic ILogger signatures
-- ✅ Error handling structure
-- ⚠️ Placeholder implementations (return "Not implemented" messages)
+- ✅ Error handling structure (catches NotImplementedException)
+- ⏳ **Service layer methods** in OleDbService.cs throw NotImplementedException
+
+**What Needs Implementation**: The service layer methods in [src/MS.Access.MCP.Server/Services/OleDbService.cs](../src/MS.Access.MCP.Server/Services/OleDbService.cs)
 
 ---
 
 ## Test Database Overview
 
 ### Location
-`tests/TestData/Minimal.accdb`
+`tests/TestDatabases/Minimal.accdb` (renamed from TestData per project specification)
 
 ### Schema
 ```

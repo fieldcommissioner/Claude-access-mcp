@@ -362,51 +362,60 @@ query_data(key="test", sql="SELECT * FROM Products")
 
 ### 🎯 NEXT TASK: Claude Desktop (Read/Write ONLY)
 
-**Task**: Implement `list_tables` tool (first DDL operation)
+**Task**: Implement `CreateTable()` method in OleDbService (first Phase 2 DDL operation)
 
-**What Claude Desktop Should Read**:
-1. **[docs/PHASE2_HANDOFF.md](docs/PHASE2_HANDOFF.md)** - Section 2 (OLE DB Schema Rowsets)
-2. **[src/Tools/DdlTools.cs](src/Tools/DdlTools.cs)** - Find `ListTables()` method (currently placeholder)
-3. **[src/Services/OleDbService.cs](src/Services/OleDbService.cs)** - Review connection patterns
-4. **[src/Tools/DataTools.cs](src/Tools/DataTools.cs)** - Review Phase 1 error handling patterns
+**IMPORTANT**: Phase 1 GetTables() already exists and works! Don't reimplement it.
+
+**📚 MUST READ FIRST**:
+1. **[docs/PHASE2_IMPLEMENTATION_GUIDE.md](docs/PHASE2_IMPLEMENTATION_GUIDE.md)** - Complete step-by-step guide
+   - Read entire document before starting
+   - Follow Step 3 for CreateTable implementation
+   - Contains all code examples you need
+
+**Files to Modify**:
+1. **[src/MS.Access.MCP.Server/Services/OleDbService.cs](src/MS.Access.MCP.Server/Services/OleDbService.cs)**
+   - Find `CreateTable()` method (around line 248)
+   - Replace `throw new NotImplementedException(...)` with implementation
+   - Add `MapDataType()` helper method
 
 **What Claude Desktop Should Write**:
-1. Replace placeholder in `ListTables()` method in DdlTools.cs
-2. Use `connection.GetSchema("Tables")` to retrieve table list
-3. Filter to user tables only (TABLE_TYPE = "TABLE", exclude system tables)
-4. Format output as user-friendly markdown table
-5. Follow Phase 1 error handling patterns (IsError flag, helpful tips)
+1. Replace NotImplementedException in CreateTable() with SQL-based implementation
+2. Add MapDataType() helper method to map column types to Access SQL
+3. Follow the exact code examples in PHASE2_IMPLEMENTATION_GUIDE.md Step 3 & 4
 
 **What Claude Desktop Should NOT Do**:
-- ❌ **Do NOT** run `dotnet build` or `.\scripts\build.ps1`
+- ❌ **Do NOT** run `dotnet build` or any PowerShell scripts
 - ❌ **Do NOT** test or execute code
 - ❌ **Do NOT** run any git commands
 - ❌ **Do NOT** validate compilation
-- ✅ **ONLY** read files and write the implementation
+- ❌ **Do NOT** modify tool files (TableManagementTools.cs) - they already catch the exception
+- ✅ **ONLY** modify OleDbService.cs
 
 **After Writing Code**: Hand to Claude Code with message:
-> "Implemented list_tables tool using OLE DB schema rowsets. Ready for build verification and testing."
+> "Implemented CreateTable() in OleDbService.cs using SQL-based approach. Added MapDataType() helper method. Ready for build verification and testing against tests/TestDatabases/Minimal.accdb."
 
 ---
 
 ### 📋 FOR CLAUDE CODE (After Handoff from Desktop)
 
-**When Claude Desktop hands off `list_tables` implementation:**
+**When Claude Desktop hands off CreateTable() implementation:**
 
 **Claude Code Tasks (Test/Execute/Commit)**:
-1. ✅ **Run build**: `.\scripts\build.ps1`
+1. ✅ **Run build**: `dotnet build src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj`
 2. ✅ **Fix any compilation errors** (minor fixes only - no feature changes)
-3. ✅ **Test the tool** (optional but recommended):
-   - Start MCP server: `dotnet run -- --stdio`
-   - Test against `tests/TestData/Minimal.accdb`
-   - Verify output shows Categories and Products tables
+3. ✅ **Optional manual test** (if you want to verify):
+   - Start MCP server: `dotnet run --project src/MS.Access.MCP.Server -- --stdio`
+   - Test CreateTable against `tests/TestDatabases/Minimal.accdb`
+   - Verify table creation works
 4. ✅ **Commit if successful**: Use descriptive commit message
 5. ✅ **Hand back to Claude Desktop**: Report status and assign next task
 
 **Handoff Messages to Desktop**:
-- **If successful**: "✅ `list_tables` implemented and tested. Committed as [hash]. Next: Implement `get_table_schema` tool."
-- **If compilation errors fixed**: "⚠️ Build had minor errors. Fixed and committed as [hash]. Next: Implement `get_table_schema` tool."
-- **If major issues**: "❌ Implementation has issues: [describe]. Please review and fix: [specific issues]."
+- **If successful**: "✅ CreateTable() implemented and tested. Committed as [hash]. Next: Implement DropTable() method (see PHASE2_IMPLEMENTATION_GUIDE.md Priority 1 #2)."
+- **If compilation errors fixed**: "⚠️ Build had minor errors. Fixed and committed as [hash]. Next: Implement DropTable() method."
+- **If major issues**: "❌ Implementation has issues: [describe]. Please review OleDbService.cs lines [X-Y] and fix: [specific issues]."
+
+**Build Command**: `dotnet build src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj`
 
 ---
 
