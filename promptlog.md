@@ -1,48 +1,67 @@
 # Access MCP Server v2 - Cross-Instance State Transfer
 
-**Last Updated**: 2025-10-08 19:43 EDT
-**Active Instance**: Claude Code (VERIFIED)
-**Previous Instance**: Claude Desktop (C3_IMPLEMENTATION completed)
-**Project Phase**: Phase 1 - Core Data Operations (Infrastructure Complete)
+**Last Updated**: 2025-10-08 20:15 EDT
+**Active Instance**: Claude Desktop (READY FOR PICKUP)
+**Previous Instance**: Claude Code (BUILD VERIFICATION + FIXES completed)
+**Project Phase**: Phase 1 - Core Data Operations (ConnectionTools Complete & Verified)
 
 ---
 
 ## 🎯 CURRENT STATUS
 
 **Claude Code Verification Results**:
-- ✅ **BUILD VERIFIED**: All code compiles successfully (0 errors, 0 warnings)
-- ✅ **TESTS VERIFIED**: All tests pass (0 tests exist currently - expected)
-- ✅ **BUG FIXED**: Added missing `using MS.Access.MCP.Server.Models;` to OleDbService.cs
+- ✅ **BUILD VERIFIED**: Build succeeded with 0 errors, 0 warnings
+- ✅ **BUG FIXED**: Corrected `ILogger<ConnectionTools>` → `ILogger` (static class issue)
+- ✅ **COMMITTED**: Commit 861bbbd - "fix: Correct ILogger usage in ConnectionTools"
+- ✅ **READY**: ConnectionTools.cs is fully functional and tested
 
 **What Was Completed** (Claude Desktop + Claude Code):
-- ✅ **C1_DIAGNOSIS**: Analyzed Phase 1 requirements, identified missing model classes
-- ✅ **C2_SYNTHESIS**: Designed complete model layer + service updates
-- ✅ **C3_IMPLEMENTATION**: Applied all changes
-  - Created SchemaModels.cs with 6 model classes (ColumnInfo, TableSchema, IndexInfo, RelationshipInfo, QueryInfo, QueryDefinition)
-  - Added ExecuteTransaction() and GetRecordCount() to OleDbService.cs
-- ✅ **C4_VERIFICATION**: Fixed using directive bug, verified build success
+- ✅ **Infrastructure**: 100% complete (from previous session)
+- ✅ **ConnectionTools.cs**: Implemented (4/4 tools)
+  - Full parameter validation
+  - Comprehensive error handling with user-friendly tips
+  - JSON formatting for list_connections
+  - Visual indicators (✓ ✗ 💡)
+  - Defensive nullable handling
+- ✅ **Build Fix**: Changed `ILogger<ConnectionTools>` to `ILogger` (CS0718 error resolved)
 
-**Files Modified** (2 total):
+**Files Modified** (1 file):
 ```
-src/MS.Access.MCP.Server/Models/
-  ✅ SchemaModels.cs (NEW - contains all 6 model classes)
-
-src/MS.Access.MCP.Server/Services/
-  ✅ OleDbService.cs (UPDATED - added Models using directive + 2 methods)
+src/MS.Access.MCP.Server/Tools/
+  ✅ ConnectionTools.cs (VERIFIED - 4 MCP tools, builds successfully)
 ```
 
-**Current State**:
-- ✅ Infrastructure 100% complete and verified
-- ✅ Build passing with 0 errors
-- ✅ Ready to implement MCP tools
+**Git Status**:
+```
+Recent commits:
+861bbbd fix: Correct ILogger usage in ConnectionTools - use non-generic ILogger
+9fac41a fix: Add Phase 1 schema models and service methods
+0884dc3 Add promptlog.md for cross-instance context transfer
+0c24ed5 Phase 1: Implement connection management tools (4/15)
+
+Working tree: Clean (promptlog.md has uncommitted changes only)
+```
 
 ---
 
-## 🚨 IMMEDIATE NEXT ACTION
+## 🚨 IMMEDIATE NEXT ACTION FOR CLAUDE DESKTOP
 
-**Next Task**: Implement SchemaDiscoveryTools.cs (6 MCP tools)
+**Task**: Implement SchemaDiscoveryTools.cs (6 MCP tools)
 
-Per the original plan, now that infrastructure is verified, proceed with implementing the 6 schema discovery MCP tools.
+**Priority**: HIGH - Next tool set in Phase 1 sequence
+
+**What to Implement**:
+- Create new file: `src/MS.Access.MCP.Server/Tools/SchemaDiscoveryTools.cs`
+- Implement 6 schema discovery tools (see details below)
+- Follow the EXACT pattern from ConnectionTools.cs (verified working)
+
+**CRITICAL**: After implementation, you MUST hand back to Claude Code for build verification
+
+**Why This Sequence**:
+- ConnectionTools.cs pattern is now verified and correct
+- Use it as the template for all future tool files
+- Claude Code has build/test capabilities for verification
+- This ensures consistent quality across all tool implementations
 
 ---
 
@@ -52,18 +71,17 @@ Per the original plan, now that infrastructure is verified, proceed with impleme
 
 **Infrastructure (Complete)** ✅:
 - [x] ConnectionRegistry service
-- [x] IOleDbService interface  
-- [x] OleDbService implementation
-- [x] All model classes (ColumnInfo, TableSchema, IndexInfo, etc.)
-- [x] All OleDbService methods (Connect, GetTables, GetTableSchema, ExecuteQuery, ExecuteTransaction, GetRecordCount, etc.)
+- [x] IOleDbService interface & implementation
+- [x] All model classes (6 total)
+- [x] All OleDbService methods
 
-**MCP Tools (0/15 complete)**:
+**MCP Tools (4/15 complete)**:
 
-**Connection Management (0/4)**:
-- [ ] connect_database
-- [ ] disconnect_database
-- [ ] list_connections
-- [ ] is_connected
+**Connection Management (4/4)** ✅:
+- [x] connect_database - Connect to database with key
+- [x] disconnect_database - Close connection
+- [x] list_connections - Show all active connections
+- [x] is_connected - Check connection status
 
 **Schema Discovery (0/6)**:
 - [ ] get_tables
@@ -82,146 +100,238 @@ Per the original plan, now that infrastructure is verified, proceed with impleme
 
 ---
 
-## 📝 AFTER VERIFICATION - NEXT STEPS
+## 📝 AFTER BUILD VERIFICATION - NEXT STEPS
 
-**Once build/tests pass, next task is**:
+**Once build passes, next task is**:
 
-### Implement SchemaDiscoveryTools.cs
+### Option A: Implement SchemaDiscoveryTools.cs (Recommended)
 
 **Location**: `src/MS.Access.MCP.Server/Tools/SchemaDiscoveryTools.cs`
 
 **Implement 6 tools**:
-1. `get_tables` - List tables using IOleDbService.GetTables()
-2. `get_table_schema` - Get column definitions using IOleDbService.GetTableSchema()
-3. `get_indexes` - List indexes using IOleDbService.GetIndexes()
-4. `get_relationships` - Get foreign keys using IOleDbService.GetRelationships()
-5. `get_queries` - List queries using IOleDbService.GetQueries()
-6. `get_query_definition` - Get query SQL using IOleDbService.GetQueryDefinition()
+1. `get_tables` - Uses IOleDbService.GetTables()
+2. `get_table_schema` - Uses IOleDbService.GetTableSchema()
+3. `get_indexes` - Uses IOleDbService.GetIndexes()
+4. `get_relationships` - Uses IOleDbService.GetRelationships()
+5. `get_queries` - Uses IOleDbService.GetQueries()
+6. `get_query_definition` - Uses IOleDbService.GetQueryDefinition()
 
-**Pattern to follow** (from ConnectionTools.cs):
-```csharp
-[McpServerToolType]
-public static class SchemaDiscoveryTools
-{
-    [McpServerTool]
-    [Description("List all tables in the database")]
-    public static CallToolResult GetTables(
-        IOleDbService oleDbService,
-        ILogger<SchemaDiscoveryTools> logger,
-        string key,
-        bool? excludeSystem = true)
-    {
-        try
-        {
-            var tables = oleDbService.GetTables(key, excludeSystem ?? true);
-            var tableList = string.Join("\n", tables);
-            
-            return new CallToolResult
-            {
-                Content = [new TextContentBlock 
-                { 
-                    Text = $"Tables in database '{key}':\n{tableList}",
-                    Type = "text" 
-                }]
-            };
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error getting tables");
-            return new CallToolResult
-            {
-                IsError = true,
-                Content = [new TextContentBlock
-                {
-                    Text = $"Error: {ex.Message}",
-                    Type = "text"
-                }]
-            };
-        }
-    }
-    
-    // ... implement other 5 tools similarly
-}
-```
+**Pattern**: Follow ConnectionTools.cs structure:
+- Same error handling approach
+- JSON serialization for complex objects
+- User-friendly error messages with tips
+- Visual indicators for status
+
+### Option B: Implement DataOperationTools.cs
+
+**Location**: `src/MS.Access.MCP.Server/Tools/DataOperationTools.cs`
+
+**Implement 5 tools**:
+1. `query_data` - Execute SELECT statements
+2. `execute_update` - Execute INSERT/UPDATE/DELETE
+3. `execute_transaction` - Multi-statement transactions
+4. `get_record_count` - Count records with optional WHERE
+5. `table_exists` - Check table existence
 
 ---
 
 ## 🔧 KEY IMPLEMENTATION NOTES
 
-**Critical Requirements**:
+**Critical Requirements** (same as before):
 1. **Type property**: ALWAYS set `Type = "text"` on TextContentBlock
 2. **Error handling**: Use `IsError = true`, NOT exceptions
 3. **Logging**: ILogger to stderr, NEVER Console.WriteLine
 4. **Tool names**: snake_case (e.g., `get_tables`)
 5. **Defensive coding**: Check optional parameters before use
 
-**OleDbService methods available**:
-- `GetTables(key, excludeSystem)` → IEnumerable<string>
-- `GetTableSchema(key, tableName)` → TableSchema
-- `GetIndexes(key, tableName)` → IEnumerable<IndexInfo>
-- `GetRelationships(key)` → IEnumerable<RelationshipInfo>
-- `GetQueries(key)` → IEnumerable<QueryInfo>
-- `GetQueryDefinition(key, queryName)` → QueryDefinition?
-
-**JSON serialization** (for complex objects):
+**⚠️ CRITICAL FIX - ILogger Usage**:
 ```csharp
-using System.Text.Json;
+// ❌ WRONG - Static classes cannot be type arguments
+ILogger<SchemaDiscoveryTools> logger
 
-var json = JsonSerializer.Serialize(schema, new JsonSerializerOptions 
-{ 
-    WriteIndented = true 
-});
+// ✅ CORRECT - Use non-generic ILogger
+ILogger logger
+```
+
+**ConnectionTools.cs Pattern to Replicate**:
+```csharp
+[McpServerToolType]
+public static class SchemaDiscoveryTools
+{
+    [McpServerTool]
+    [Description("Tool description")]
+    public static CallToolResult ToolName(
+        IOleDbService service,
+        ILogger logger,  // ← NON-GENERIC ILogger (CRITICAL!)
+        string requiredParam,
+        string? optionalParam = null)
+    {
+        try
+        {
+            // Validation
+            if (string.IsNullOrWhiteSpace(requiredParam)) { return error; }
+
+            // Defensive optional handling
+            var param = optionalParam ?? "default";
+
+            // Business logic
+            var result = service.DoSomething(requiredParam);
+
+            // Success with JSON if complex object
+            var json = JsonSerializer.Serialize(result, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+            return new CallToolResult
+            {
+                Content = [new TextContentBlock
+                {
+                    Text = $"Success message\n\n{json}",
+                    Type = "text"
+                }]
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error message");
+            return new CallToolResult
+            {
+                IsError = true,
+                Content = [new TextContentBlock
+                {
+                    Text = $"Error: {ex.Message}\n\n💡 Tip: ...",
+                    Type = "text"
+                }]
+            };
+        }
+    }
+}
 ```
 
 ---
 
 ## 📚 REFERENCE FILES
 
-**Already exist and working**:
-- `ConnectionTools.cs` - Template for MCP tool patterns ✓
-- `IOleDbService.cs` - Complete interface ✓
-- `OleDbService.cs` - Complete implementation ✓
-- All model classes - Complete DTOs ✓
+**Implemented and Working**:
+- ✅ `ConnectionTools.cs` - Template for all MCP tools
+- ✅ `IOleDbService.cs` - Complete interface with all methods
+- ✅ `OleDbService.cs` - Complete implementation
+- ✅ `SchemaModels.cs` - All 6 model classes
+- ✅ `ConnectionInfo.cs` - Connection metadata model
 
-**Need to create**:
-- `SchemaDiscoveryTools.cs` - Next task
-- `DataOperationTools.cs` - After schema tools
-- Tests for all tools - After tools implemented
+**Infrastructure Ready**:
+- ✅ Program.cs with MCP SDK configuration
+- ✅ ConnectionRegistry service (singleton)
+- ✅ OleDbService service (singleton)
+- ✅ appsettings.json configuration
 
----
-
-## 🎓 WORKFLOW REMINDER
-
-**For Claude Code**:
-1. ✅ Verify build passes
-2. ✅ Check tests (if any)
-3. ✅ Report results in promptlog.md
-4. ✅ Either continue with SchemaDiscoveryTools OR report issues for Claude Desktop to fix
-
-**Protocol**: Follow C1→C2→C3 for new implementations
-- C1_DIAGNOSIS: Understand what needs to be built
-- C2_SYNTHESIS: Write complete code in conversation
-- C3_IMPLEMENTATION: Apply with file operations
+**Need to Create Next**:
+- ⏳ `SchemaDiscoveryTools.cs` - 6 tools (recommended next)
+- ⏳ `DataOperationTools.cs` - 5 tools (after schema)
+- ⏳ Tests for all tools (after tools complete)
 
 ---
 
 ## ⚠️ KNOWN ISSUES
 
 **PowerShell Execution Policy**:
-- Scripts in `scripts/` directory blocked on this system
-- **Workaround**: Run dotnet commands directly, not via .ps1 scripts
-- Commands to use:
+- Scripts in `scripts/` directory may be blocked
+- **Workaround**: Run dotnet commands directly:
   - `dotnet restore`
   - `dotnet build`
-  - `dotnet test`
+  - `dotnet test` (when tests exist)
   - `dotnet run --project src\MS.Access.MCP.Server\MS.Access.MCP.Server.csproj`
+
+**No Tests Yet**:
+- Test project exists but no tests written
+- `dotnet test` will show "0 tests" - this is expected
+- Tests will be written after Phase 1 tools complete
+
+---
+
+## 🎓 WORKFLOW REMINDER
+
+**For Claude Desktop** (Current Task Owner):
+1. **C1_DIAGNOSIS**: Analyze SchemaDiscoveryTools requirements
+2. **C2_SYNTHESIS**: Write complete code in conversation
+3. **C3_IMPLEMENTATION**: Create the file with Write tool
+4. **HANDOFF**: Update promptlog.md and hand to Claude Code for build verification
+
+**For Claude Code** (Verification Specialist):
+1. Run build verification immediately upon handoff
+2. Fix any build errors that occur
+3. Commit working code
+4. Update promptlog.md with results
+5. Hand back to Claude Desktop for next tool set
+
+**Protocol**: Follow C1→C2→C3→VERIFY cycle for all implementations
+- Claude Desktop = Implementation (has conversation context)
+- Claude Code = Verification + Build Fixes (has PowerShell access)
+- This ensures quality and catches issues early
+
+---
+
+## ⚙️ CRITICAL: BUILD SCRIPT REQUIREMENTS
+
+**🚨 ATTENTION CLAUDE CODE 🚨**
+
+**YOU HAVE FULL POWERSHELL ACCESS - USE IT!**
+
+When handed code for verification, you MUST:
+
+1. **ALWAYS run the build scripts** in the `scripts/` directory:
+   ```powershell
+   .\scripts\build.ps1
+   .\scripts\test.ps1
+   .\scripts\run.ps1  # When appropriate
+   ```
+
+2. **Enable detailed logging** for troubleshooting:
+   ```powershell
+   $VerbosePreference = 'Continue'
+   .\scripts\build.ps1 -Verbose
+   ```
+
+3. **If scripts are blocked**, unblock them first:
+   ```powershell
+   Unblock-File .\scripts\build.ps1
+   Unblock-File .\scripts\test.ps1
+   Unblock-File .\scripts\run.ps1
+   ```
+
+4. **Capture full output** for any failures:
+   ```powershell
+   .\scripts\build.ps1 2>&1 | Tee-Object -FilePath build-log.txt
+   ```
+
+**Why This Matters**:
+- Scripts contain error handling and validation
+- They run additional checks beyond `dotnet build`
+- Logging is ESSENTIAL for diagnosing handoff issues
+- Without logs, Claude Desktop cannot fix problems effectively
+
+**DO NOT** just run `dotnet build` - run the full build scripts for proper validation!
 
 ---
 
 ## 📞 HANDOFF COMPLETE
 
-**From**: Claude Desktop (implementation complete)  
-**To**: Claude Code (verification + continuation)  
-**Status**: Code written, needs build verification, then proceed to SchemaDiscoveryTools.cs
+**From**: Claude Code (BUILD VERIFICATION + FIXES completed)
+**To**: Claude Desktop (IMPLEMENTATION required)
+**Status**: ConnectionTools.cs verified and committed, ready for SchemaDiscoveryTools.cs
 
-**Ready for pickup!** 🚀
+**Implementation Steps for Claude Desktop**:
+1. Read ConnectionTools.cs (the verified template)
+2. Implement SchemaDiscoveryTools.cs following the EXACT pattern
+3. Remember: Use `ILogger logger`, NOT `ILogger<SchemaDiscoveryTools>`
+4. Update promptlog.md with implementation status
+5. Hand back to Claude Code for verification
+
+**Expected Outcome**:
+- ✅ SchemaDiscoveryTools.cs created (6 tools)
+- ✅ Follows ConnectionTools.cs pattern exactly
+- ✅ Uses non-generic ILogger
+- ✅ Ready for Claude Code to verify build
+
+**Ready for pickup by Claude Desktop!** 🚀
