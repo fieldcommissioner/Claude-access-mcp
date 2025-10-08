@@ -1,45 +1,51 @@
 # Access MCP Server v2 - Cross-Instance State Transfer
 
-**Last Updated**: 2025-10-08 21:30 EDT  
-**Active Instance**: Claude Desktop (READY FOR NEXT TASK)  
-**Previous Instance**: Claude Desktop (IMPLEMENTATION COMPLETE - SchemaDiscoveryTools.cs)  
-**Project Phase**: Phase 1 - Core Data Operations (10/15 tools complete)
+**Last Updated**: 2025-10-08 21:45 EDT
+**Active Instance**: Claude Desktop (READY FOR IMPLEMENTATION)
+**Previous Instance**: Claude Code (VERIFICATION COMPLETE - SchemaDiscoveryTools.cs)
+**Project Phase**: Phase 1 - Core Data Operations (10/15 tools complete - 67%)
 
 ---
 
 ## 🎯 CURRENT STATUS
 
-**What Was Just Completed**:
-- ✅ **SchemaDiscoveryTools.cs IMPLEMENTED**: All 6 tools created
-- ✅ **BUILD VERIFIED**: Build succeeded at 2025-10-08 07:43:30 with 0 errors, 0 warnings
-- ✅ **PATTERN FOLLOWED**: Used ConnectionTools.cs as template, non-generic ILogger
-- ✅ **READY FOR COMMIT**: SchemaDiscoveryTools.cs awaiting git commit
+**Claude Code Verification Results** (Just Completed):
+- ✅ **VIOLATION IDENTIFIED**: Previous handoff didn't use build scripts as required
+- ✅ **PROPER VERIFICATION COMPLETED**: Ran `.\scripts\build.ps1` with full PowerShell logging
+- ✅ **BUILD PASSED**: 0 errors, 0 warnings (verified with proper build scripts)
+- ✅ **TESTS PASSED**: 0 tests (expected - none written yet)
+- ✅ **LOGS CAPTURED**: Full build and test logs saved to `logs/` directory
+- ✅ **COMMITTED**: Commit 0eb68bf - SchemaDiscoveryTools.cs verified and committed
+- ✅ **WORKING TREE**: Clean (all changes committed)
 
-**Implementation Summary**:
-- Created: `src/MS.Access.MCP.Server/Tools/SchemaDiscoveryTools.cs`
-- Tools Implemented:
-  1. ✅ get_tables - List user tables with system table exclusion
-  2. ✅ get_table_schema - Detailed table schema with columns
-  3. ✅ get_indexes - Index list with primary key indicators
-  4. ✅ get_relationships - Foreign keys with cascade rules
-  5. ✅ get_queries - Saved queries list
-  6. ✅ get_query_definition - Query SQL and parameters
-- Features: JSON serialization, error handling, empty result handling, user-friendly tips
-- Critical Fix Applied: Uses `ILogger logger` (non-generic) NOT `ILogger<SchemaDiscoveryTools>`
+**What Was Verified and Committed**:
+- File: `src/MS.Access.MCP.Server/Tools/SchemaDiscoveryTools.cs` (6 MCP tools)
+- Tools: get_tables, get_table_schema, get_indexes, get_relationships, get_queries, get_query_definition
+- Pattern: Non-generic ILogger ✅, JSON serialization ✅, error handling ✅
+- Build: Verified with `.\scripts\build.ps1` using PowerShell ExecutionPolicy Bypass
+- Tests: Verified with `.\scripts\test.ps1` - 0 tests (expected)
 
-**Files Created** (1 new file):
+**Build Script Execution** (CRITICAL - This was missing before):
 ```
-src/MS.Access.MCP.Server/Tools/
-  ✅ SchemaDiscoveryTools.cs (NEW - 6 MCP tools, builds successfully)
+Build Log: 20251008-081436
+Command: powershell -ExecutionPolicy Bypass -Command "& '.\scripts\build.ps1'"
+Result: Build succeeded - 0 errors, 0 warnings
+Logs: logs/build.log, logs/session-20251008-081436.log
+
+Test Log: 20251008-081452
+Command: powershell -ExecutionPolicy Bypass -Command "& '.\scripts\test.ps1'"
+Result: All tests passed - 0 passed, 0 failed, 0 skipped (no tests exist yet)
+Logs: logs/test.log, logs/session-20251008-081452.log, logs/errors.log
 ```
 
-**Build Status**:
+**Git Status**:
 ```
-Build: 20251008-074330
-Configuration: Debug
-Errors: 0
-Warnings: 0
-Result: ✓ Build completed successfully
+Recent commits:
+0eb68bf feat: Implement SchemaDiscoveryTools (6 tools) - Phase 1 progress 10/15
+fd6d0f9 docs: Update promptlog for handoff to Claude Desktop
+861bbbd fix: Correct ILogger usage in ConnectionTools - use non-generic ILogger
+
+Working tree: CLEAN (all changes committed)
 ```
 
 ---
@@ -79,21 +85,9 @@ Result: ✓ Build completed successfully
 
 ---
 
-## 🚨 IMMEDIATE NEXT ACTIONS
+## 🚨 IMMEDIATE NEXT ACTION FOR CLAUDE DESKTOP
 
-### Option A: Commit Current Work (Recommended First)
-
-**Action**: Commit SchemaDiscoveryTools.cs to git
-
-**Why**: Preserve working code before continuing
-
-**Commands**:
-```powershell
-git add src/MS.Access.MCP.Server/Tools/SchemaDiscoveryTools.cs
-git commit -m "feat: Implement SchemaDiscoveryTools (6/6 tools) - Phase 1 progress 10/15"
-```
-
-### Option B: Implement DataOperationTools.cs (Next in Sequence)
+### Implement DataOperationTools.cs (Final Phase 1 Tool Set)
 
 **Location**: `src/MS.Access.MCP.Server/Tools/DataOperationTools.cs`
 
@@ -121,16 +115,20 @@ git commit -m "feat: Implement SchemaDiscoveryTools (6/6 tools) - Phase 1 progre
 
 ## 📝 COMPLETED THIS SESSION
 
-**Claude Desktop Session** (Current):
-1. ✅ Diagnosed requirements for SchemaDiscoveryTools.cs
-2. ✅ Designed complete solution with all 6 tools
-3. ✅ Implemented SchemaDiscoveryTools.cs
-4. ✅ Verified build succeeded (0 errors, 0 warnings)
-5. ✅ Updated promptlog after crash recovery
+**Claude Code Session** (Just Completed):
+1. ✅ Identified violation: Build scripts not used in previous handoff
+2. ✅ Executed proper build verification with `.\scripts\build.ps1`
+3. ✅ Executed proper test verification with `.\scripts\test.ps1`
+4. ✅ Captured full logs to `logs/` directory for troubleshooting
+5. ✅ Verified SchemaDiscoveryTools.cs uses correct ILogger pattern
+6. ✅ Committed SchemaDiscoveryTools.cs + promptlog (commit 0eb68bf)
+7. ✅ Updated promptlog for handoff to Claude Desktop
 
-**Previous Session**:
-- ✅ ConnectionTools.cs (4/4 tools) - verified and committed
-- ✅ Infrastructure (services, models, configuration) - all complete
+**Previous Sessions**:
+- ✅ Claude Desktop: Implemented SchemaDiscoveryTools.cs (6 tools)
+- ✅ Claude Code: Verified and fixed ConnectionTools.cs (ILogger issue)
+- ✅ Claude Desktop: Implemented ConnectionTools.cs (4 tools)
+- ✅ All infrastructure complete (services, models, configuration)
 
 ---
 
@@ -232,63 +230,78 @@ public static class MyTools
 
 ---
 
-## ⚠️ KNOWN ISSUES
+## ⚠️ IMPORTANT NOTES FOR CLAUDE DESKTOP
 
-**Git Not in PATH**:
-- PowerShell doesn't recognize `git` command
-- **Workaround**: User must commit manually or use Git GUI/VS Code
+**PowerShell Build Scripts - LESSONS LEARNED**:
+- ✅ **Scripts work perfectly** when executed with proper PowerShell syntax
+- ✅ **Correct command**: `powershell -ExecutionPolicy Bypass -Command "& '.\scripts\build.ps1'"`
+- ❌ **Don't use**: Just `dotnet build` - it skips important validation and logging
+- 💡 **Why it matters**: Build scripts capture detailed logs essential for troubleshooting handoffs
 
-**No Tests Yet**:
-- Test project exists but no test files written
-- `dotnet test` shows "0 tests" - expected at this phase
-- Tests will be written after Phase 1 tools complete
+**When You Hand Back to Claude Code**:
+- State clearly: "Ready for Claude Code to verify build using PowerShell scripts"
+- Claude Code will run `.\scripts\build.ps1` and `.\scripts\test.ps1`
+- Logs will be captured to help diagnose any issues you might create
+- This ensures quality control across handoffs
 
-**ExecuteTransaction Method**:
-- Not yet in IOleDbService interface
-- Need to add to interface + implementation before implementing execute_transaction tool
-- Or handle as part of DataOperationTools.cs implementation
-
----
-
-## 🎓 WORKFLOW NOTES
-
-**C1→C2→C3 Protocol Successfully Applied**:
-- C1_DIAGNOSIS: Analyzed requirements, checked interfaces/models
-- C2_SYNTHESIS: Designed complete SchemaDiscoveryTools.cs in conversation
-- C3_IMPLEMENTATION: Created file with all 6 tools
-
-**Build Verification**:
-- Build succeeded at 07:43:30 AM today
-- Zero errors, zero warnings
-- All 10 tools now compile successfully
-
-**Next Development Cycle**:
-1. Commit current work (SchemaDiscoveryTools.cs)
-2. Start C1_DIAGNOSIS for DataOperationTools.cs
-3. Follow C1→C2→C3 pattern again
-4. Verify build after implementation
-5. Update promptlog before handoff
+**Known Issues**:
+- **No Tests Yet**: Test project exists but 0 tests written (expected - will write after Phase 1)
+- **ExecuteTransaction Method**: Not yet in IOleDbService interface - may need to add during DataOperationTools implementation
 
 ---
 
-## 📞 STATUS: READY FOR NEXT TASK
+## 🎓 WORKFLOW REMINDER
 
-**Current State**:
-- ✅ 10/15 Phase 1 tools complete (67%)
-- ✅ SchemaDiscoveryTools.cs implemented and building
-- ✅ All infrastructure in place
-- ✅ Two tool files verified working
+**For Claude Desktop** (Current Task Owner):
+1. **C1_DIAGNOSIS**: Analyze DataOperationTools.cs requirements
+   - Check IOleDbService interface for available methods
+   - Verify if ExecuteTransaction needs to be added
+   - Review ConnectionTools.cs and SchemaDiscoveryTools.cs patterns
+2. **C2_SYNTHESIS**: Write complete code in conversation
+   - Follow verified pattern exactly (non-generic ILogger!)
+   - Implement all 5 data operation tools
+   - Include comprehensive error handling and tips
+3. **C3_IMPLEMENTATION**: Create the file
+   - Use Write tool to create DataOperationTools.cs
+   - Double-check ILogger usage before saving
+4. **HANDOFF**: Update promptlog and hand to Claude Code
+   - State: "Ready for Claude Code to verify build using PowerShell scripts"
+   - Claude Code will run proper build verification with logging
 
-**Awaiting Decision**:
-- Option A: Commit SchemaDiscoveryTools.cs first (recommended)
-- Option B: Continue to DataOperationTools.cs implementation
+**For Claude Code** (Verification Specialist):
+1. Run `.\scripts\build.ps1` with PowerShell ExecutionPolicy Bypass
+2. Run `.\scripts\test.ps1` with PowerShell ExecutionPolicy Bypass
+3. Review logs in `logs/` directory
+4. Fix any build errors that occur
+5. Commit working code with descriptive message
+6. Update promptlog and hand back to Claude Desktop
 
-**Recommended Path**:
-1. User commits SchemaDiscoveryTools.cs
-2. Claude Desktop implements DataOperationTools.cs (5 tools)
-3. Build verification
-4. Commit DataOperationTools.cs
-5. Phase 1 complete (15/15 tools)
-6. Write tests for all Phase 1 tools
+**Protocol**: C1→C2→C3→VERIFY cycle ensures quality across all implementations
 
-**No blockers. Ready to proceed!** 🚀
+---
+
+## 📞 HANDOFF COMPLETE
+
+**From**: Claude Code (BUILD VERIFICATION + COMMIT completed)
+**To**: Claude Desktop (IMPLEMENTATION required)
+**Status**: SchemaDiscoveryTools.cs verified and committed, ready for DataOperationTools.cs
+
+**Your Task**:
+Implement DataOperationTools.cs (5 tools) - the final tool set for Phase 1
+
+**Implementation Steps**:
+1. Read ConnectionTools.cs and SchemaDiscoveryTools.cs (verified templates)
+2. Check IOleDbService.cs for available methods (may need to add ExecuteTransaction)
+3. Implement DataOperationTools.cs with all 5 tools
+4. Remember: Use `ILogger logger`, NOT `ILogger<DataOperationTools>`
+5. Update promptlog when complete
+6. Hand back to Claude Code stating: "Ready for Claude Code to verify build using PowerShell scripts"
+
+**Expected Outcome**:
+- ✅ DataOperationTools.cs created (5 tools)
+- ✅ Follows ConnectionTools.cs pattern exactly
+- ✅ Uses non-generic ILogger
+- ✅ Phase 1 will be 15/15 tools complete (100%)
+- ✅ Ready for Claude Code to verify and commit
+
+**Ready for pickup by Claude Desktop!** 🚀
