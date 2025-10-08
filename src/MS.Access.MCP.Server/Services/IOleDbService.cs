@@ -124,4 +124,88 @@ public interface IOleDbService
     /// <param name="tableName">Table name to check</param>
     /// <returns>True if table exists</returns>
     bool TableExists(string key, string tableName);
+
+    // ========== PHASE 2: DDL OPERATIONS ==========
+
+    // TABLE MANAGEMENT
+
+    /// <summary>
+    /// Create a new table with specified columns and properties.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="definition">Table definition with columns</param>
+    void CreateTable(string key, TableDefinition definition);
+
+    /// <summary>
+    /// Alter an existing table structure (add, modify, or drop columns).
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <param name="modifications">Array of modifications to apply</param>
+    void AlterTable(string key, string tableName, TableModification[] modifications);
+
+    /// <summary>
+    /// Drop (delete) a table from the database.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    void DropTable(string key, string tableName);
+
+    /// <summary>
+    /// Rename an existing table.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="oldName">Current table name</param>
+    /// <param name="newName">New table name</param>
+    void RenameTable(string key, string oldName, string newName);
+
+    // RELATIONSHIP MANAGEMENT
+
+    /// <summary>
+    /// Create a foreign key relationship between two tables.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="definition">Relationship definition with cascade rules</param>
+    void CreateRelationship(string key, RelationshipDefinition definition);
+
+    /// <summary>
+    /// Drop (delete) a foreign key relationship.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="relationshipName">Relationship name</param>
+    void DropRelationship(string key, string relationshipName);
+
+    /// <summary>
+    /// Get detailed information about a specific relationship.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="relationshipName">Relationship name</param>
+    /// <returns>Relationship info or null if not found</returns>
+    RelationshipInfo GetRelationshipDetails(string key, string relationshipName);
+
+    // INDEX MANAGEMENT
+
+    /// <summary>
+    /// Create an index on one or more columns.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <param name="definition">Index definition</param>
+    void CreateIndex(string key, string tableName, IndexDefinition definition);
+
+    /// <summary>
+    /// Drop (delete) an index from a table.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <param name="indexName">Index name</param>
+    void DropIndex(string key, string tableName, string indexName);
+
+    /// <summary>
+    /// Analyze index usage and provide performance recommendations.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="tableName">Table name</param>
+    /// <returns>Dictionary with analysis results</returns>
+    Dictionary<string, object> AnalyzeIndexUsage(string key, string tableName);
 }
