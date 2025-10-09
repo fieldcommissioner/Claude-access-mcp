@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build-and-release:
+    name: Build and Release MCPB Package
+    runs-on: windows-latest
+
+    permissions:
+      contents: write  # Required for creating releases
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history for accurate version info
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Setup Node.js (for MCPB CLI)
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install MCPB CLI
+      run: npm install -g @anthropic-ai/mcpb
+
+    - name: Extract version from tag
+      id: get_version
+      run: |
+        $version = "${{ github.ref_name }}" -replace '^v', ''
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+        echo "Version: $version"
+      shell: pwsh
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build solution
+      run: dotnet build --no-restore --configuration Release
+
+    - name: Run tests
+      run: dotnet test --no-build --configuration Release --filter "FullyQualifiedName!~Integration" --verbosity normal
+
+    - name: Build MCPB package
+      run: |
+        cd packaging
+        .\scripts\build.ps1
+        .\scripts\pack.ps1 -Version "${{ steps.get_version.outputs.version }}"
+      shell: pwsh
+
+    - name: Verify MCPB package
+      run: |
+        $mcpbFile = "dist/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb"
+        if (Test-Path $mcpbFile) {
+          $size = (Get-Item $mcpbFile).Length / 1MB
+          Write-Host "MCPB package created: $mcpbFile"
+          Write-Host "Size: $([Math]::Round($size, 2)) MB"
+        } else {
+          Write-Error "MCPB package not found: $mcpbFile"
+          exit 1
+        }
+      shell: pwsh
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          dist/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb
+        generate_release_notes: true
+        body: |
+          ## Access MCP Server ${{ github.ref_name }}
+
+          **Download:** [access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb)
+
+          ### Installation
+
+          1. Download the `.mcpb` file above
+          2. Open Claude Desktop → Settings → Developer → Extensions
+          3. Click "Install from file" and select the downloaded file
+          4. Restart Claude Desktop
+
+          ### Changes
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md) for full details.
+
+          ---
+
+          **Platform:** Windows x64
+          **Runtime:** .NET 8.0 (bundled)
+          **Tools:** 50
+          **License:** MIT
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
