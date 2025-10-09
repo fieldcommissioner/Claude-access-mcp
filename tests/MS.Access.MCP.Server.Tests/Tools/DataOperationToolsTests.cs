@@ -1,5 +1,4 @@
 using System.Data;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Services;
@@ -11,13 +10,9 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class DataOperationToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public DataOperationToolsTests()
+        public DataOperationToolsTests()
     {
-        _mockOleDbService = new Mock<IOleDbService>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockOleDbService = new Mock<IOleDbService>();    }
 
     private static string GetTextFromResult(CallToolResult result)
     {
@@ -45,7 +40,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql);
 
@@ -78,7 +72,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -103,7 +96,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             sql);
 
@@ -125,7 +117,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql!);
 
@@ -149,7 +140,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql);
 
@@ -173,7 +163,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql);
 
@@ -200,7 +189,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.QueryData(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql);
 
@@ -230,7 +218,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -259,7 +246,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -286,7 +272,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -309,7 +294,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             sql);
 
@@ -331,7 +315,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql!);
 
@@ -355,7 +338,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql);
 
@@ -380,7 +362,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -407,7 +388,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteUpdate(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sql,
             parameters);
@@ -442,7 +422,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sqlStatements);
 
@@ -478,7 +457,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sqlStatements,
             parameters);
@@ -501,7 +479,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             sqlStatements);
 
@@ -520,7 +497,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             null!);
 
@@ -540,7 +516,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sqlStatements);
 
@@ -564,7 +539,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sqlStatements);
 
@@ -592,7 +566,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.ExecuteTransaction(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             sqlStatements);
 
@@ -621,7 +594,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -649,7 +621,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             whereClause);
@@ -676,7 +647,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -698,7 +668,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName);
 
@@ -720,7 +689,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!);
 
@@ -744,7 +712,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -768,7 +735,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.GetRecordCount(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -796,7 +762,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -822,7 +787,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -844,7 +808,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName);
 
@@ -866,7 +829,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!);
 
@@ -890,7 +852,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -914,7 +875,6 @@ public class DataOperationToolsTests
         // Act
         var result = DataOperationTools.TableExists(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 

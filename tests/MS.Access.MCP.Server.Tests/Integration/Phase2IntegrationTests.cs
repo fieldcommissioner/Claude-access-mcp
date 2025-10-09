@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Protocol;
@@ -21,8 +20,7 @@ public class Phase2IntegrationTests : IDisposable
     private readonly IOleDbService _oleDbService;
     private readonly IAdoxService _adoxService;
     private readonly IConnectionRegistry _connectionRegistry;
-    private readonly ILogger _logger;
-    private readonly string _testConnectionKey;
+        private readonly string _testConnectionKey;
 
     public Phase2IntegrationTests()
     {
@@ -48,9 +46,7 @@ public class Phase2IntegrationTests : IDisposable
         _adoxService = new AdoxService(NullLogger<AdoxService>.Instance);
         var options = Options.Create(new AccessMcpOptions());
         var logger = NullLogger<OleDbService>.Instance;
-        _oleDbService = new OleDbService(_connectionRegistry, _adoxService, options, logger);
-        _logger = NullLogger.Instance;
-        _testConnectionKey = $"test_{Guid.NewGuid():N}";
+        _oleDbService = new OleDbService(_connectionRegistry, _adoxService, options, logger);        _testConnectionKey = $"test_{Guid.NewGuid():N}";
 
         // Connect to database
         _oleDbService.Connect(_testConnectionKey, _testDatabasePath, false);
@@ -96,7 +92,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = TableManagementTools.CreateTable(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName,
                 columnsJson
@@ -150,7 +145,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = TableManagementTools.AlterTable(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName,
                 operationsJson
@@ -196,7 +190,6 @@ public class Phase2IntegrationTests : IDisposable
         // Act
         var result = TableManagementTools.DropTable(
             _oleDbService,
-            _logger,
             _testConnectionKey,
             tableName
         );
@@ -231,7 +224,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = TableManagementTools.RenameTable(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 oldName,
                 newName
@@ -291,7 +283,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = RelationshipTools.CreateRelationship(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 relationshipName,
                 childTable,
@@ -374,7 +365,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = RelationshipTools.DropRelationship(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 relationshipName
             );
@@ -443,7 +433,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = RelationshipTools.GetRelationshipDetails(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 relationshipName
             );
@@ -498,7 +487,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = IndexTools.CreateIndex(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName,
                 indexName,
@@ -554,7 +542,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = IndexTools.CreateIndex(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName,
                 indexName,
@@ -620,7 +607,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = IndexTools.DropIndex(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName,
                 indexName
@@ -682,7 +668,6 @@ public class Phase2IntegrationTests : IDisposable
             // Act
             var result = IndexTools.AnalyzeIndexUsage(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 tableName
             );

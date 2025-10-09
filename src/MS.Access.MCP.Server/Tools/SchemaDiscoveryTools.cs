@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Services;
@@ -20,14 +19,11 @@ public static class SchemaDiscoveryTools
     [Description("Get list of all user tables in the database (excludes system tables by default)")]
     public static CallToolResult GetTables(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         bool? excludeSystem = true)
     {
         try
         {
-            logger.LogInformation("Retrieving table list for connection {Key}", key);
-
             // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -74,11 +70,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved {Count} tables for connection {Key}",
-                tables.Count, key);
-
             return new CallToolResult
             {
                 Content =
@@ -93,8 +84,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -111,8 +100,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve table list");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -135,16 +122,11 @@ public static class SchemaDiscoveryTools
     [Description("Get detailed schema for a table including columns, data types, constraints, and primary keys")]
     public static CallToolResult GetTableSchema(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName)
     {
         try
         {
-            logger.LogInformation(
-                "Retrieving schema for table {TableName} on connection {Key}",
-                tableName, key);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -205,11 +187,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved schema for table {TableName} with {ColumnCount} columns",
-                tableName, schema.Columns.Count);
-
             return new CallToolResult
             {
                 Content =
@@ -224,8 +201,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -242,8 +217,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve table schema");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -266,16 +239,11 @@ public static class SchemaDiscoveryTools
     [Description("Get all indexes defined on a table including primary key and unique constraints")]
     public static CallToolResult GetIndexes(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName)
     {
         try
         {
-            logger.LogInformation(
-                "Retrieving indexes for table {TableName} on connection {Key}",
-                tableName, key);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -335,11 +303,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved {Count} indexes for table {TableName}",
-                indexes.Count, tableName);
-
             return new CallToolResult
             {
                 Content =
@@ -354,8 +317,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -372,8 +333,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve indexes");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -397,13 +356,10 @@ public static class SchemaDiscoveryTools
     [Description("Get all foreign key relationships in the database including cascade rules")]
     public static CallToolResult GetRelationships(
         IOleDbService oleDbService,
-        ILogger logger,
         string key)
     {
         try
         {
-            logger.LogInformation("Retrieving relationships for connection {Key}", key);
-
             // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -447,11 +403,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved {Count} relationships for connection {Key}",
-                relationships.Count, key);
-
             return new CallToolResult
             {
                 Content =
@@ -466,8 +417,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -484,8 +433,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve relationships");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -508,13 +455,10 @@ public static class SchemaDiscoveryTools
     [Description("Get list of all saved queries in the database with their types and dates")]
     public static CallToolResult GetQueries(
         IOleDbService oleDbService,
-        ILogger logger,
         string key)
     {
         try
         {
-            logger.LogInformation("Retrieving queries for connection {Key}", key);
-
             // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -558,11 +502,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved {Count} queries for connection {Key}",
-                queries.Count, key);
-
             return new CallToolResult
             {
                 Content =
@@ -577,8 +516,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -595,8 +532,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve queries");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -619,16 +554,11 @@ public static class SchemaDiscoveryTools
     [Description("Get the SQL definition and parameters for a specific saved query")]
     public static CallToolResult GetQueryDefinition(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string queryName)
     {
         try
         {
-            logger.LogInformation(
-                "Retrieving definition for query {QueryName} on connection {Key}",
-                queryName, key);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -689,11 +619,6 @@ public static class SchemaDiscoveryTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Retrieved definition for query {QueryName}",
-                queryName);
-
             return new CallToolResult
             {
                 Content =
@@ -708,8 +633,6 @@ public static class SchemaDiscoveryTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -726,8 +649,6 @@ public static class SchemaDiscoveryTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve query definition");
-
             return new CallToolResult
             {
                 IsError = true,

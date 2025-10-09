@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Models;
@@ -11,13 +10,9 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class RelationshipToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public RelationshipToolsTests()
+        public RelationshipToolsTests()
     {
-        _mockOleDbService = new Mock<IOleDbService>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockOleDbService = new Mock<IOleDbService>();    }
 
     private static string GetTextFromResult(CallToolResult result)
     {
@@ -52,7 +47,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             relationshipName,
             tableName,
@@ -94,7 +88,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             relationshipName,
             tableName,
@@ -121,7 +114,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             "FK_Test",
             "Table1",
@@ -144,7 +136,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             name!,
             "Table1",
@@ -170,7 +161,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "Table1",
@@ -196,7 +186,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "Table1",
@@ -225,7 +214,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "NonExistentTable",
@@ -256,7 +244,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "Table1",
@@ -283,7 +270,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "Table1",
@@ -314,7 +300,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.CreateRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test",
             "Table1",
@@ -346,7 +331,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.DropRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             relationshipName);
 
@@ -367,7 +351,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.DropRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             "FK_Test");
 
@@ -386,7 +369,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.DropRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             name!);
 
@@ -409,7 +391,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.DropRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test");
 
@@ -432,7 +413,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.DropRelationship(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_NonExistent");
 
@@ -470,7 +450,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             relationshipName);
 
@@ -496,7 +475,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             relationshipName);
 
@@ -515,7 +493,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             "FK_Test");
 
@@ -534,7 +511,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             name!);
 
@@ -557,7 +533,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test");
 
@@ -580,7 +555,6 @@ public class RelationshipToolsTests
         // Act
         var result = RelationshipTools.GetRelationshipDetails(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "FK_Test");
 

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Models;
@@ -12,13 +11,9 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class TableManagementToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public TableManagementToolsTests()
+        public TableManagementToolsTests()
     {
-        _mockOleDbService = new Mock<IOleDbService>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockOleDbService = new Mock<IOleDbService>();    }
 
     private static string GetTextFromResult(CallToolResult result)
     {
@@ -62,7 +57,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -89,7 +83,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName,
             columnsJson);
@@ -113,7 +106,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!,
             columnsJson);
@@ -137,7 +129,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson!);
@@ -159,7 +150,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -181,7 +171,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -207,7 +196,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -233,7 +221,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -263,7 +250,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.CreateTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             columnsJson);
@@ -310,7 +296,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -337,7 +322,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName,
             modificationsJson);
@@ -361,7 +345,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!,
             modificationsJson);
@@ -387,7 +370,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -413,7 +395,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -439,7 +420,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -465,7 +445,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -495,7 +474,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.AlterTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             modificationsJson);
@@ -533,7 +511,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -558,7 +535,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName);
 
@@ -580,7 +556,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!);
 
@@ -604,7 +579,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -628,7 +602,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -660,7 +633,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -693,7 +665,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.DropTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -730,7 +701,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName);
@@ -758,7 +728,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             oldName,
             newName);
@@ -782,7 +751,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName!,
             newName);
@@ -806,7 +774,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName!);
@@ -832,7 +799,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName);
@@ -862,7 +828,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName);
@@ -888,7 +853,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName);
@@ -922,7 +886,6 @@ public class TableManagementToolsTests
         // Act
         var result = TableManagementTools.RenameTable(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             oldName,
             newName);

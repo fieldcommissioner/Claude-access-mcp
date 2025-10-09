@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
@@ -23,7 +22,6 @@ public static class DatabaseAdminTools
     [Description("Create a backup copy of an Access database file with verification")]
     public static CallToolResult BackupDatabase(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string backupPath)
     {
@@ -52,9 +50,6 @@ public static class DatabaseAdminTools
             comInteropService.BackupDatabase(databasePath, backupPath);
 
             var backupInfo = new FileInfo(backupPath);
-            logger.LogInformation("Database backed up successfully: {Source} -> {Backup} ({Size} bytes)",
-                databasePath, backupPath, backupInfo.Length);
-
             return CallToolResultFactory.Success(
                 $"Database backed up successfully",
                 new
@@ -68,8 +63,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to backup database from {Source} to {Backup}",
-                databasePath, backupPath);
             return CallToolResultFactory.Error(
                 "BackupFailed",
                 "Failed to backup database",
@@ -85,7 +78,6 @@ public static class DatabaseAdminTools
     [Description("Compact and repair an Access database to reclaim disk space and fix corruption. Database must not be open by other users.")]
     public static CallToolResult CompactDatabase(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string? backupPath = null)
     {
@@ -114,10 +106,6 @@ public static class DatabaseAdminTools
             long newSize = new FileInfo(databasePath).Length;
             long reclaimed = originalSize - newSize;
             double percentReclaimed = (reclaimed / (double)originalSize) * 100;
-
-            logger.LogInformation("Database compacted: {Path}, reclaimed {Reclaimed} bytes ({Percent:F1}%)",
-                databasePath, reclaimed, percentReclaimed);
-
             return CallToolResultFactory.Success(
                 $"Database compacted successfully! Reclaimed {reclaimed / 1024 / 1024}MB ({percentReclaimed:F1}%)",
                 new
@@ -134,7 +122,6 @@ public static class DatabaseAdminTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("locked"))
         {
-            logger.LogWarning(ex, "Database is locked: {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "DatabaseLocked",
                 "Database is locked by another process",
@@ -143,7 +130,6 @@ public static class DatabaseAdminTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("DAO"))
         {
-            logger.LogWarning(ex, "DAO not available");
             return CallToolResultFactory.Error(
                 "DaoNotAvailable",
                 "DAO (Data Access Objects) is not installed",
@@ -152,7 +138,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to compact database: {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "CompactFailed",
                 "Failed to compact database",
@@ -167,7 +152,6 @@ public static class DatabaseAdminTools
     [Description("Get comprehensive database metadata and properties including file info, object counts, and DAO properties")]
     public static CallToolResult GetDatabaseProperties(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -187,17 +171,12 @@ public static class DatabaseAdminTools
 
             // Get properties
             var properties = comInteropService.GetDatabaseProperties(databasePath);
-
-            logger.LogInformation("Retrieved {Count} database properties from {Path}",
-                properties.Count, databasePath);
-
             return CallToolResultFactory.Success(
                 $"Retrieved {properties.Count} database properties",
                 properties);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get database properties: {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to get database properties",
@@ -212,7 +191,6 @@ public static class DatabaseAdminTools
     [Description("Query Access system tables (MSysObjects, MSysRelationships, MSysQueries, etc.) for low-level metadata. Limited to 1000 rows.")]
     public static CallToolResult QuerySystemTables(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string tableName)
     {
@@ -239,10 +217,6 @@ public static class DatabaseAdminTools
             // Query system table
             var results = comInteropService.QuerySystemTables(databasePath, tableName);
             var resultList = results.ToList();
-
-            logger.LogInformation("Retrieved {Count} rows from system table {TableName}",
-                resultList.Count, tableName);
-
             return CallToolResultFactory.Success(
                 $"Retrieved {resultList.Count} row(s) from system table '{tableName}'",
                 new
@@ -254,7 +228,6 @@ public static class DatabaseAdminTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("table"))
         {
-            logger.LogWarning(ex, "System table {TableName} not found or not accessible", tableName);
             return CallToolResultFactory.Error(
                 "SystemTableNotFound",
                 $"System table '{tableName}' not found or not accessible",
@@ -262,7 +235,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to query system table {TableName}", tableName);
             return CallToolResultFactory.Error(
                 "QueryFailed",
                 $"Failed to query system table '{tableName}'",
@@ -277,7 +249,6 @@ public static class DatabaseAdminTools
     [Description("Analyze database health, performance metrics, and provide optimization recommendations")]
     public static CallToolResult AnalyzeDatabase(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -297,10 +268,6 @@ public static class DatabaseAdminTools
 
             // Analyze database
             var analysis = comInteropService.AnalyzeDatabase(databasePath);
-
-            logger.LogInformation("Database analysis complete: {Path}, {Tables} tables, {Forms} forms, {Size}MB",
-                databasePath, analysis.TableCount, analysis.FormCount, analysis.FileSize / 1024 / 1024);
-
             // Format analysis result
             var result = new
             {
@@ -343,7 +310,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to analyze database: {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "AnalysisFailed",
                 "Failed to analyze database",
@@ -358,7 +324,6 @@ public static class DatabaseAdminTools
     [Description("Split database into front-end (forms, reports, VBA) and back-end (tables, data) for multi-user deployment")]
     public static CallToolResult SplitDatabase(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string backendPath)
     {
@@ -384,10 +349,6 @@ public static class DatabaseAdminTools
 
             // Split database
             var result = comInteropService.SplitDatabase(databasePath, backendPath);
-
-            logger.LogInformation("Database split: {Source} -> {Backend}, {Count} tables linked",
-                databasePath, backendPath, result.TablesLinked);
-
             if (result.Success)
             {
                 var frontendSize = new FileInfo(result.FrontendPath).Length;
@@ -422,8 +383,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to split database: {Source} -> {Backend}",
-                databasePath, backendPath);
             return CallToolResultFactory.Error(
                 "SplitFailed",
                 "Failed to split database",
@@ -438,7 +397,6 @@ public static class DatabaseAdminTools
     [Description("Get comprehensive dependency graph showing what an object uses (dependencies) and what uses it (dependents)")]
     public static CallToolResult GetObjectDependencies(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string objectName)
     {
@@ -464,10 +422,6 @@ public static class DatabaseAdminTools
 
             // Get dependencies
             var dependencies = comInteropService.GetObjectDependencies(databasePath, objectName);
-
-            logger.LogInformation("Found {DependenciesCount} dependencies and {DependentsCount} dependents for {Object}",
-                dependencies.Dependencies.Count, dependencies.Dependents.Count, objectName);
-
             var summary = $"Dependency graph for '{objectName}' ({dependencies.ObjectType}):\n\n" +
                          $"Dependencies ({dependencies.Dependencies.Count} objects this uses):\n";
 
@@ -511,7 +465,6 @@ public static class DatabaseAdminTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get dependencies for object {Object}", objectName);
             return CallToolResultFactory.Error(
                 "DependencyAnalysisFailed",
                 $"Failed to analyze dependencies for '{objectName}'",

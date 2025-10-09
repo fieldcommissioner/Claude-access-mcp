@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
@@ -22,7 +21,6 @@ public static class RelationshipTools
     [Description("Create a foreign key relationship between two tables with optional cascade rules")]
     public static CallToolResult CreateRelationship(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string relationshipName,
         string tableName,
@@ -107,11 +105,6 @@ public static class RelationshipTools
 
             // Create relationship via service
             oleDbService.CreateRelationship(key, relationshipDef);
-
-            logger.LogInformation(
-                "Successfully created relationship {Name}: {Table}.{Column} -> {RefTable}.{RefColumn}",
-                relationshipName, tableName, columnName, referencedTable, referencedColumn);
-
             // Format success response
             var relationshipData = new
             {
@@ -129,7 +122,6 @@ public static class RelationshipTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -144,7 +136,6 @@ public static class RelationshipTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create relationship {Name} on connection {Key}", relationshipName, key);
             return CallToolResultFactory.Error(
                 "ConstraintViolation",
                 "Error creating relationship",
@@ -160,7 +151,6 @@ public static class RelationshipTools
     [Description("Delete a foreign key relationship from the database")]
     public static CallToolResult DropRelationship(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string relationshipName)
     {
@@ -179,17 +169,11 @@ public static class RelationshipTools
 
             // Drop relationship via service
             oleDbService.DropRelationship(key, relationshipName);
-
-            logger.LogInformation(
-                "Successfully dropped relationship {Name} from connection {Key}",
-                relationshipName, key);
-
             return CallToolResultFactory.Success(
                 $"Successfully dropped relationship '{relationshipName}'. This does not delete any data, only removes the foreign key constraint");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -204,7 +188,6 @@ public static class RelationshipTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to drop relationship {Name} on connection {Key}", relationshipName, key);
             return CallToolResultFactory.Error(
                 "ConstraintViolation",
                 "Error dropping relationship",
@@ -220,7 +203,6 @@ public static class RelationshipTools
     [Description("Get detailed information about a specific foreign key relationship")]
     public static CallToolResult GetRelationshipDetails(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string relationshipName)
     {
@@ -247,11 +229,6 @@ public static class RelationshipTools
                     $"Relationship '{relationshipName}' not found",
                     helpText: "Use get_relationships to see all relationships");
             }
-
-            logger.LogInformation(
-                "Retrieved details for relationship {Name} on connection {Key}",
-                relationshipName, key);
-
             // Format response
             var relationshipData = new
             {
@@ -268,7 +245,6 @@ public static class RelationshipTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -283,7 +259,6 @@ public static class RelationshipTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get relationship details for {Name} on connection {Key}", relationshipName, key);
             return CallToolResultFactory.Error(
                 "QueryFailed",
                 "Error getting relationship details",

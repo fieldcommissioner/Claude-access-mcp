@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Models;
@@ -11,15 +10,11 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class VbaToolsTests : IDisposable
 {
     private readonly Mock<IComInteropService> _mockComInteropService;
-    private readonly Mock<ILogger> _mockLogger;
-    private readonly string _validDatabasePath;
+        private readonly string _validDatabasePath;
 
     public VbaToolsTests()
     {
-        _mockComInteropService = new Mock<IComInteropService>();
-        _mockLogger = new Mock<ILogger>();
-
-        // Create a temporary file to simulate a valid database path
+        _mockComInteropService = new Mock<IComInteropService>();        // Create a temporary file to simulate a valid database path
         _validDatabasePath = Path.GetTempFileName();
         File.WriteAllText(_validDatabasePath, "test");
     }
@@ -58,7 +53,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ListVbaModules(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -78,7 +72,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ListVbaModules(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert
@@ -96,7 +89,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ListVbaModules(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path);
 
         // Assert
@@ -116,7 +108,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ListVbaModules(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -136,7 +127,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ListVbaModules(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -163,7 +153,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName);
 
@@ -184,7 +173,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "Module1");
 
@@ -203,7 +191,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName!);
 
@@ -226,7 +213,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName);
 
@@ -249,7 +235,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName);
 
@@ -277,7 +262,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.SetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName,
             code);
@@ -299,7 +283,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.SetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "Module1",
             "code");
@@ -319,7 +302,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.SetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName!,
             "code");
@@ -343,7 +325,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.SetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName,
             null!);
@@ -369,7 +350,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.SetVbaCode(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName,
             code);
@@ -402,7 +382,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName,
             procedureName,
@@ -428,7 +407,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "Module1",
             "Proc1",
@@ -450,7 +428,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName!,
             "Proc1",
@@ -472,7 +449,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "Module1",
             procedureName!,
@@ -494,7 +470,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "Module1",
             "Proc1",
@@ -522,7 +497,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.AddVbaProcedure(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             moduleName,
             procedureName,
@@ -561,7 +535,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ExportVbaToFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             exportPath);
 
@@ -582,7 +555,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ExportVbaToFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "C:\\Temp");
 
@@ -601,7 +573,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ExportVbaToFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             exportPath!);
 
@@ -624,7 +595,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ExportVbaToFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             exportPath);
 
@@ -656,7 +626,6 @@ public class VbaToolsTests : IDisposable
             // Act
             var result = VbaTools.ImportVbaFromFiles(
                 _mockComInteropService.Object,
-                _mockLogger.Object,
                 _validDatabasePath,
                 importPath);
 
@@ -686,7 +655,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ImportVbaFromFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "C:\\Temp");
 
@@ -705,7 +673,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ImportVbaFromFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             importPath!);
 
@@ -724,7 +691,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.ImportVbaFromFiles(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             importPath);
 
@@ -756,7 +722,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaReferences(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -776,7 +741,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaReferences(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert
@@ -805,7 +769,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.CheckBrokenReferences(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -827,7 +790,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.CheckBrokenReferences(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -857,7 +819,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.CompileVba(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -890,7 +851,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.CompileVba(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -908,7 +868,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.CompileVba(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert
@@ -943,7 +902,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaProjectProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -963,7 +921,6 @@ public class VbaToolsTests : IDisposable
         // Act
         var result = VbaTools.GetVbaProjectProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert

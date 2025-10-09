@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Data;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Services;
@@ -21,17 +20,12 @@ public static class DataOperationTools
     [Description("Execute a SELECT query on the database and return results as JSON")]
     public static CallToolResult QueryData(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string sql,
         Dictionary<string, object>? parameters = null)
     {
         try
         {
-            logger.LogInformation(
-                "Executing query on connection {Key}: {Sql}",
-                key, sql);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -93,11 +87,6 @@ public static class DataOperationTools
                 {
                     WriteIndented = true
                 });
-
-            logger.LogInformation(
-                "Query executed successfully: {RowCount} rows returned",
-                results.Count);
-
             return new CallToolResult
             {
                 Content =
@@ -115,8 +104,6 @@ public static class DataOperationTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -133,8 +120,6 @@ public static class DataOperationTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to execute query");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -158,17 +143,12 @@ public static class DataOperationTools
     [Description("Execute INSERT, UPDATE, or DELETE statement and return rows affected")]
     public static CallToolResult ExecuteUpdate(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string sql,
         Dictionary<string, object>? parameters = null)
     {
         try
         {
-            logger.LogInformation(
-                "Executing update on connection {Key}: {Sql}",
-                key, sql);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -204,11 +184,6 @@ public static class DataOperationTools
 
             // Execute statement
             var rowsAffected = oleDbService.ExecuteNonQuery(key, sql, parameters);
-
-            logger.LogInformation(
-                "Update executed successfully: {RowsAffected} rows affected",
-                rowsAffected);
-
             return new CallToolResult
             {
                 Content =
@@ -224,8 +199,6 @@ public static class DataOperationTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -242,8 +215,6 @@ public static class DataOperationTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to execute update");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -267,17 +238,12 @@ public static class DataOperationTools
     [Description("Execute multiple SQL statements in an atomic transaction (all succeed or all rollback)")]
     public static CallToolResult ExecuteTransaction(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string[] sqlStatements,
         Dictionary<string, object>[]? parameters = null)
     {
         try
         {
-            logger.LogInformation(
-                "Executing transaction on connection {Key}: {Count} statements",
-                key, sqlStatements?.Length ?? 0);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -315,11 +281,6 @@ public static class DataOperationTools
             var results = oleDbService.ExecuteTransaction(key, sqlStatements, parameters);
 
             var totalRowsAffected = results.Sum();
-
-            logger.LogInformation(
-                "Transaction committed successfully: {Count} statements, {TotalRows} total rows affected",
-                results.Length, totalRowsAffected);
-
             // Format results as JSON
             var detailsJson = JsonSerializer.Serialize(
                 new
@@ -354,8 +315,6 @@ public static class DataOperationTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -372,8 +331,6 @@ public static class DataOperationTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Transaction failed and was rolled back");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -399,17 +356,12 @@ public static class DataOperationTools
     [Description("Get count of records in a table, optionally filtered by WHERE clause")]
     public static CallToolResult GetRecordCount(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName,
         string? whereClause = null)
     {
         try
         {
-            logger.LogInformation(
-                "Getting record count for table {TableName} on connection {Key}",
-                tableName, key);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -449,11 +401,6 @@ public static class DataOperationTools
             var whereInfo = string.IsNullOrWhiteSpace(whereClause)
                 ? "all records"
                 : $"filtered by: {whereClause}";
-
-            logger.LogInformation(
-                "Record count for {TableName}: {Count}",
-                tableName, count);
-
             return new CallToolResult
             {
                 Content =
@@ -470,8 +417,6 @@ public static class DataOperationTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -488,8 +433,6 @@ public static class DataOperationTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get record count");
-
             return new CallToolResult
             {
                 IsError = true,
@@ -514,16 +457,11 @@ public static class DataOperationTools
     [Description("Check if a table exists in the database")]
     public static CallToolResult TableExists(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName)
     {
         try
         {
-            logger.LogDebug(
-                "Checking if table {TableName} exists on connection {Key}",
-                tableName, key);
-
             // Validate parameters
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -577,8 +515,6 @@ public static class DataOperationTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-
             return new CallToolResult
             {
                 IsError = true,
@@ -595,8 +531,6 @@ public static class DataOperationTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to check table existence");
-
             return new CallToolResult
             {
                 IsError = true,

@@ -517,7 +517,7 @@ public class OleDbService : IOleDbService, IDisposable
     {
         var builder = new OleDbConnectionStringBuilder
         {
-            Provider = "Microsoft.ACE.OLEDB.12.0",
+            Provider = "Microsoft.ACE.OLEDB.16.0",
             DataSource = path,
             PersistSecurityInfo = false
         };

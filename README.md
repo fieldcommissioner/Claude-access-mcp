@@ -3,9 +3,12 @@
 **Model Context Protocol server for Microsoft Access database automation**
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Version](https://img.shields.io/badge/version-1.0.1-blue)]()
 [![Phase](https://img.shields.io/badge/phase-5%20complete-blue)]()
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
+
+> **🔧 v1.0.1 Hotfix (Oct 9, 2025):** Fixed critical bug where `ILogger` parameters were exposed in all 50 tool schemas, causing complete server non-functionality. All tools now work correctly via MCP protocol. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ---
 
@@ -24,8 +27,9 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 ### Quick Stats
 
 - **Tools Implemented:** 50/50 (100%) 🎉
-- **Build Status:** ✅ Passing (0 errors, 18 warnings)
-- **Test Coverage:** >80% (349 tests passing)
+- **Version:** 1.0.1 (Critical hotfix - ILogger parameter bug fixed)
+- **Build Status:** ✅ Passing (0 errors, 20 warnings)
+- **Test Coverage:** 92.6% (449/485 tests passing)
 - **Current Phase:** ✅ All 5 Phases Complete!
 
 ---

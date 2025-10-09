@@ -1406,7 +1406,7 @@ public class ComInteropService : IComInteropService, IDisposable
         try
         {
             // Use OleDb to query system tables
-            string connString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={databasePath}";
+            string connString = $"Provider=Microsoft.ACE.OLEDB.16.0;Data Source={databasePath}";
 
             using var conn = new System.Data.OleDb.OleDbConnection(connString);
             conn.Open();
