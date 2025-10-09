@@ -1364,6 +1364,14 @@ Implement comprehensive audit trail, security management, and database health to
 
 14. **ℹ️ No comprehensive test database** - Minimal.accdb lacks VBA, forms, reports, queries
 15. **ℹ️ AccessSqlHelper not implemented** - Could reduce code duplication
+16. **ℹ️ Database file locks prevent git operations** - MCP server connections to .accdb files create locks that block git operations
+   - **Impact:** Git cannot modify database files while MCP server has active connections
+   - **Discovered:** During v1.0.3 release preparation (functional testing)
+   - **Root Cause:** Active database connections via MCP tools lock the .accdb file
+   - **User Impact:** Developers must disconnect from databases before git operations on .accdb files
+   - **Workaround:** Always call `disconnect_database` before performing git operations on database files
+   - **Recommendation:** Document this behavior in developer guides and test cleanup procedures
+   - **Timeline:** Document in v1.0.4, consider automatic cleanup in future versions
 
 ---
 
