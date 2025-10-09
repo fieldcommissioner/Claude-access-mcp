@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.2",
+  "name": "access-mcp-server",
+  "display_name": "Microsoft Access MCP Server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol server for Microsoft Access database automation. Provides 50 tools for database operations, schema management, VBA code manipulation, forms/reports automation, and database administration.",
+  "long_description": "Access MCP Server enables AI assistants to directly interact with Microsoft Access databases through the Model Context Protocol. It provides 50 comprehensive tools across 5 phases: Core Data Operations (15 tools), Schema Management (10 tools), VBA Code Manipulation (10 tools), Forms and Reports Automation (8 tools), and Advanced Database Administration (7 tools).",
+  "author": {
+    "name": "Your Name",
+    "url": "https://github.com/yourusername/Claude-Access-MCP"
+  },
+  "license": "MIT",
+  "keywords": [
+    "microsoft-access",
+    "database",
+    "mcp",
+    "automation",
+    "vba",
+    "oledb",
+    "windows"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/access-mcp-server.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/access-mcp-server.exe",
+      "args": [],
+      "env": {}
+    }
+  },
+  "user_config": {
+    "defaultDatabasePath": {
+      "type": "string",
+      "title": "Default Database Path",
+      "description": "Default path to Access database file (.accdb or .mdb)",
+      "default": "",
+      "required": false
+    },
+    "enableVerboseLogging": {
+      "type": "boolean",
+      "title": "Enable Verbose Logging",
+      "description": "Enable detailed logging for debugging",
+      "default": false,
+      "required": false
+    }
+  }
+}

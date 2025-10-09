@@ -407,7 +407,156 @@ All implementation **MUST** adhere to:
 - ✅ Phase 5: Advanced Database Administration (7 tools)
 - ✅ **Total: 50/50 tools (100%)**
 
-### Optional Future Enhancements
+### 🚀 Phase 6: MCPB Packaging for Claude Desktop (IN PROGRESS)
+
+**Timeline:** 3-5 days
+**Priority:** HIGH
+**Status:** ✅ Planning Complete - Ready for Implementation
+**Branch:** feature/mcpb-packaging
+
+#### Objectives
+
+Package the Access MCP Server as a single-click installable .mcpb (MCP Bundle) for Claude Desktop users.
+
+#### Technical Approach
+
+**Bundle Type:** Binary Bundle (.NET 8.0)
+
+**Packaging Strategy:**
+1. **Framework-Dependent Deployment** - Requires .NET 8.0 Runtime pre-installed
+2. **Self-Contained Deployment** - Bundle .NET runtime (larger, but zero external dependencies)
+
+**Recommended Approach:** Self-Contained for best user experience (no .NET installation required)
+
+#### Implementation Plan
+
+**Step 1: Project Infrastructure** (1 day)
+- Create `packaging/` directory structure
+- Install MCPB CLI: `npm install -g @anthropic-ai/mcpb`
+- Create manifest.json template
+- Create packaging scripts (PowerShell)
+
+**Step 2: Build Configuration** (1 day)
+- Modify .csproj for self-contained publish
+- Add PublishSingleFile option (optional - single EXE vs folder)
+- Configure runtime identifier (win-x64)
+- Test publish output
+
+**Step 3: MCPB Manifest Design** (1 day)
+- Define server metadata (name, description, version)
+- Configure stdio transport settings
+- Add Access Database Engine prerequisite checks
+- Define configuration schema for database paths
+- Add icon and branding assets
+
+**Step 4: Bundle Creation & Testing** (1 day)
+- Create packaging script (build → publish → mcpb pack)
+- Generate .mcpb file
+- Test installation in Claude Desktop (Windows)
+- Verify server registration and tool discovery
+- Test actual database operations
+
+**Step 5: Documentation & Distribution** (1 day)
+- Create installation guide for end users
+- Document system requirements
+- Create troubleshooting guide
+- Set up distribution method (GitHub Releases, web hosting)
+- Add versioning and update strategy
+
+#### Key Challenges & Solutions
+
+**Challenge 1: .NET Runtime Dependency**
+- **Solution:** Use self-contained deployment to bundle runtime
+- **Alternative:** Document .NET 8 installation as prerequisite
+
+**Challenge 2: Access Database Engine Requirement**
+- **Solution:** Add prerequisite check in manifest.json
+- **Detection:** Check registry for Access Database Engine installation
+- **Guidance:** Provide clear error message with download link
+
+**Challenge 3: COM Interop (ADOX, DAO, Access Automation)**
+- **Solution:** Document Office/Access installation requirement for VBA/Forms tools
+- **Graceful Degradation:** Core data tools work without Office, advanced tools require it
+
+**Challenge 4: Large Bundle Size**
+- **Framework-Dependent:** ~50MB (DLLs only)
+- **Self-Contained:** ~100-150MB (includes .NET runtime)
+- **Solution:** Accept larger size for better UX, or offer both variants
+
+**Challenge 5: Windows-Only Platform**
+- **Solution:** Clearly document Windows requirement in manifest
+- **MCPB Constraint:** Bundle only installable on Windows clients
+
+#### File Structure
+
+```
+packaging/
+├── manifest.json           # MCPB manifest
+├── icon.png               # Server icon (256x256)
+├── README.md              # User-facing documentation
+├── scripts/
+│   ├── build.ps1         # Build & publish script
+│   └── pack.ps1          # MCPB packaging script
+└── server/               # Published server files (generated)
+    ├── access-mcp-server.exe
+    ├── *.dll             # Dependencies
+    └── appsettings.json  # Configuration
+```
+
+#### Success Criteria
+
+- [x] Development plan created
+- [ ] MCPB CLI installed and tested
+- [ ] manifest.json created with complete metadata
+- [ ] Self-contained publish configuration working
+- [ ] Packaging script automates build → publish → pack
+- [ ] .mcpb file successfully generated
+- [ ] Bundle installs in Claude Desktop without errors
+- [ ] All 50 tools discoverable and functional via bundle
+- [ ] Documentation complete (installation, usage, troubleshooting)
+- [ ] Distribution method established (GitHub Releases)
+
+#### Testing Strategy
+
+**Local Testing:**
+1. Generate .mcpb bundle
+2. Install in Claude Desktop (Windows 11)
+3. Verify server appears in MCP servers list
+4. Test tool discovery (`list_tools`)
+5. Test core operations (connect, query, schema)
+6. Test advanced operations (VBA, forms, admin)
+
+**Prerequisites Testing:**
+1. Test without .NET runtime (should fail gracefully)
+2. Test without Access Database Engine (should warn)
+3. Test without Office (VBA/forms should fail gracefully, data tools work)
+
+**Distribution Testing:**
+1. Upload .mcpb to GitHub Releases
+2. Download and install from external source
+3. Verify installation process
+
+#### Deliverables
+
+1. **Packaging Infrastructure**
+   - `packaging/manifest.json` - Complete MCPB manifest
+   - `packaging/scripts/build.ps1` - Build automation
+   - `packaging/scripts/pack.ps1` - MCPB packaging
+   - `packaging/icon.png` - Branding asset
+
+2. **Configuration Updates**
+   - `.csproj` - Self-contained publish settings
+   - `.gitignore` - Ignore packaging/server/ output
+
+3. **Documentation**
+   - `docs/MCPB_PACKAGING.md` - Technical packaging guide
+   - `packaging/README.md` - User installation guide
+   - Updated main README.md with installation instructions
+
+4. **Release Artifact**
+   - `access-mcp-server-v1.0.0.mcpb` - Distributable bundle
+
+#### Optional Future Enhancements
 
 **Phase 6+ Ideas** (Not currently planned):
 
@@ -435,6 +584,11 @@ All implementation **MUST** adhere to:
    - Schema synchronization
    - Batch operations
    - Database comparison tools
+
+6. **MCPB Distribution & Updates**
+   - Automatic update checking
+   - Version migration scripts
+   - Distribution via package registry
 
 ### Maintenance Tasks
 
