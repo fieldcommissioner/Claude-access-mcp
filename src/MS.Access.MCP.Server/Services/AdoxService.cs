@@ -145,7 +145,8 @@ public class AdoxService : IAdoxService
             key.RelatedTable = definition.ReferencedTable;
 
             // Add columns to the key
-            key.Columns.Append(definition.ColumnName, 0, 0); // Column in foreign table
+            // ADOX requires appending column by name only for foreign keys
+            key.Columns.Append(definition.ColumnName); // Column in foreign table
             dynamic column = key.Columns[definition.ColumnName];
             column.RelatedColumn = definition.ReferencedColumn; // Column in referenced table
 
@@ -352,7 +353,9 @@ public class AdoxService : IAdoxService
             // Add columns to index
             foreach (var columnName in definition.Columns)
             {
-                index.Columns.Append(columnName, 0, 0);
+                // ADOX requires appending Column object by name only for indexes
+                // The column must already exist in the table
+                index.Columns.Append(columnName);
             }
 
             // Append index to table

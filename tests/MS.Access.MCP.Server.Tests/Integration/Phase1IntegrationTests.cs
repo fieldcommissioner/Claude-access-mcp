@@ -402,7 +402,7 @@ public class Phase1IntegrationTests : IDisposable
 
         _oleDbService.ExecuteNonQuery(
             _testConnectionKey,
-            "CREATE TABLE TestUpdateTable (ID AUTOINCREMENT PRIMARY KEY, Value TEXT(50))"
+            "CREATE TABLE TestUpdateTable (ID LONG, Value TEXT(50))"
         );
 
         try
@@ -411,7 +411,7 @@ public class Phase1IntegrationTests : IDisposable
             var result = DataOperationTools.ExecuteUpdate(
                 _oleDbService,
                 _testConnectionKey,
-                "INSERT INTO TestUpdateTable (Value) VALUES ('TestValue')"
+                "INSERT INTO TestUpdateTable (ID, Value) VALUES (1, 'TestValue')"
             );
 
             // Assert
@@ -458,16 +458,16 @@ public class Phase1IntegrationTests : IDisposable
 
         _oleDbService.ExecuteNonQuery(
             _testConnectionKey,
-            "CREATE TABLE TestTransactionTable (ID AUTOINCREMENT PRIMARY KEY, Value INTEGER)"
+            "CREATE TABLE TestTransactionTable (ID LONG, Value LONG)"
         );
 
         try
         {
             var statements = new[]
             {
-                "INSERT INTO TestTransactionTable (Value) VALUES (100)",
-                "INSERT INTO TestTransactionTable (Value) VALUES (200)",
-                "INSERT INTO TestTransactionTable (Value) VALUES (300)"
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (1, 100)",
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (2, 200)",
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (3, 300)"
             };
 
             // Act
