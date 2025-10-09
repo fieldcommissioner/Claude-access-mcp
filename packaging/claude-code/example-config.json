@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "access-mcp-server": {
+      "command": "C:\\Users\\YourName\\Tools\\access-mcp-server\\access-mcp-server.exe",
+      "args": [],
+      "env": {
+        "MAX_MCP_OUTPUT_TOKENS": "10000"
+      },
+      "user_config": {
+        "defaultDatabasePath": "",
+        "enableVerboseLogging": false
+      }
+    }
+  }
+}

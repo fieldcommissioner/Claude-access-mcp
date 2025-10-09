@@ -1,242 +1,205 @@
 # Access MCP Server - Installation Guide
 
-**Model Context Protocol server for Microsoft Access database automation**
+**Version:** 1.0.3
+**Platforms:** Claude Desktop and Claude Code
 
-Version 1.0.2
+This server works with **both Claude Desktop (GUI) and Claude Code (CLI)**. Choose the installation method that matches your environment.
 
-## Overview
+---
 
-Access MCP Server enables Claude and other AI assistants to directly interact with Microsoft Access databases through the Model Context Protocol. It provides **50 comprehensive tools** for database automation:
+## 🎯 Choose Your Platform
 
-- **Phase 1:** 15 core data operation tools (connect, query, schema discovery)
-- **Phase 2:** 10 DDL tools (create/alter/drop tables, relationships, indexes)
-- **Phase 3:** 10 VBA code manipulation tools (read, write, export, import, compile)
-- **Phase 4:** 8 forms and reports automation tools (list, inspect, export, import)
-- **Phase 5:** 7 advanced database administration tools (compact, analyze, backup, split)
+### For Claude Desktop (MCPB Bundle)
 
-## System Requirements
+**Best For:** Users who prefer GUI-based installation and one-click setup
 
-### Required
+👉 **[Claude Desktop Installation Guide](claude-desktop/INSTALLATION.md)**
+
+**Quick Summary:**
+1. Download `access-mcp-server-v1.0.3.mcpb` from [GitHub Releases](https://github.com/fieldcommissioner/Claude-access-mcp/releases)
+2. Open Claude Desktop → Extensions → Install from file
+3. Select the `.mcpb` file
+4. Restart Claude Desktop
+5. Start using the 50 Access database tools!
+
+**Installation Time:** ~5 minutes
+
+---
+
+### For Claude Code (CLI Configuration)
+
+**Best For:** Developers and CLI users who prefer command-line configuration
+
+👉 **[Claude Code Installation Guide](claude-code/INSTALLATION.md)**
+
+**Quick Summary:**
+1. Download `access-mcp-server.exe` (standalone) from [GitHub Releases](https://github.com/fieldcommissioner/Claude-access-mcp/releases)
+2. Run: `claude mcp add access-mcp-server "C:/path/to/access-mcp-server.exe"`
+3. Verify: `claude mcp list`
+4. Start using the 50 Access database tools!
+
+**Installation Time:** ~2 minutes
+
+---
+
+## 📋 System Requirements
+
+**Same for Both Platforms:**
 
 - **Operating System:** Windows 10/11 (64-bit) or Windows Server 2016+
-- **Access Database Engine:** [Microsoft Access Database Engine 2016 Redistributable (64-bit)](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
-- **Claude Desktop:** [Download from Anthropic](https://claude.ai/download)
+- **Runtime:** [.NET 8.0 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (or use self-contained build)
+- **Database Engine:** **[Access Database Engine 2016+ (64-bit)](https://www.microsoft.com/download/details.aspx?id=54920)** ⚠️ REQUIRED
 
-### Optional (for advanced features)
+**Optional (for VBA and Forms/Reports tools):**
+- Microsoft Access 2016+ (for VBA code manipulation and Forms/Reports automation)
 
-- **Microsoft Access:** Required for VBA manipulation (Phase 3), forms/reports automation (Phase 4), and some advanced admin tools
-  - Core data operations (Phases 1-2) work without Microsoft Access installed
+---
 
-## Installation
+## 🔍 What's the Difference?
 
-### Option 1: Install via .mcpb Bundle (Recommended)
+| Feature | Claude Desktop | Claude Code |
+|---------|----------------|-------------|
+| **Installation Method** | One-click MCPB bundle | CLI configuration |
+| **Configuration** | GUI Extensions panel | `.mcp.json` file or CLI |
+| **User Interface** | Desktop application | Terminal/CLI |
+| **Use Case** | End users, GUI preference | Developers, CLI workflows |
+| **Transport Protocol** | stdio | stdio |
+| **Available Tools** | All 50 tools | All 50 tools |
+| **Functionality** | Identical | Identical |
+| **Performance** | Same | Same |
 
-1. **Download** the latest `access-mcp-server-v1.0.2.mcpb` file from [GitHub Releases](https://github.com/fieldcommissioner/Claude-access-mcp/releases)
+**Bottom Line:** Same server, same tools, same functionality. The only difference is how you install and configure it.
 
-2. **Install in Claude Desktop:**
-   - Open Claude Desktop
-   - Go to **Settings** > **Developer** > **MCP Servers**
-   - Click **"Install from file"**
-   - Select the downloaded `.mcpb` file
-   - Wait for installation to complete
+---
 
-3. **Verify Installation:**
-   - Restart Claude Desktop
-   - The Access MCP Server should appear in your MCP servers list
-   - All 50 tools should be available
+## 🚀 Available Tools
 
-### Option 2: Manual Installation
-
-If you prefer manual configuration:
-
-1. **Extract** the `.mcpb` file (it's a ZIP archive) to a permanent location
-
-2. **Configure Claude Desktop** by editing `%APPDATA%\Claude\claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "access-mcp-server": {
-      "type": "stdio",
-      "command": "C:\\path\\to\\extracted\\server\\access-mcp-server.exe",
-      "args": []
-    }
-  }
-}
-```
-
-3. **Restart Claude Desktop**
-
-## Quick Start
-
-Once installed, you can ask Claude to interact with your Access databases:
-
-### Example Conversations
-
-**Connect to a database:**
-```
-Claude, connect to my Access database at C:\Projects\inventory.accdb
-```
-
-**Query data:**
-```
-Show me all records from the Products table where Price > 100
-```
-
-**Schema discovery:**
-```
-What tables are in this database? Show me the schema for the Customers table.
-```
-
-**Create a table:**
-```
-Create a new table called Orders with columns: OrderID (AutoNumber),
-CustomerID (Long), OrderDate (DateTime), TotalAmount (Currency)
-```
-
-**VBA manipulation:**
-```
-Show me all VBA modules in this database. Export them to text files
-for version control.
-```
-
-**Database administration:**
-```
-Analyze the health of my database and give me recommendations.
-Then compact it to reclaim space.
-```
-
-## Available Tools
+Both platforms provide **50 comprehensive tools**:
 
 ### Phase 1: Core Data Operations (15 tools)
-
-**Connection Management:**
-- `connect_database` - Connect to Access database
-- `disconnect_database` - Close connection
-- `list_connections` - List active connections
-- `is_connected` - Check connection status
-
-**Schema Discovery:**
-- `get_tables` - List all tables
-- `get_table_schema` - Get column definitions
-- `get_indexes` - List table indexes
-- `get_relationships` - Get foreign key relationships
-- `get_queries` - List saved queries
-- `get_query_definition` - Get query SQL
-
-**Data Operations:**
-- `query_data` - Execute SELECT queries
-- `execute_update` - Execute INSERT/UPDATE/DELETE
-- `execute_transaction` - Multi-statement ACID transactions
-- `get_record_count` - Count records in table
-- `table_exists` - Check if table exists
+- Connection Management (4 tools)
+- Schema Discovery (6 tools)
+- Data Operations (5 tools)
 
 ### Phase 2: Schema Management (10 tools)
-
-**Table Operations:**
-- `create_table` - Create new table with columns
-- `alter_table` - Modify table structure (add/modify/drop columns)
-- `drop_table` - Delete table
-- `rename_table` - Rename table
-
-**Relationship Management:**
-- `create_relationship` - Add foreign key
-- `drop_relationship` - Remove foreign key
-- `get_relationship_details` - Get FK details
-
-**Index Management:**
-- `create_index` - Create index
-- `drop_index` - Remove index
-- `analyze_index_usage` - Index performance analysis
+- Table Operations (4 tools)
+- Relationship Management (3 tools)
+- Index Management (3 tools)
 
 ### Phase 3: VBA Code Manipulation (10 tools)
-
-Requires Microsoft Access installed.
-
-- `list_vba_modules` - List all VBA modules with metadata
-- `get_vba_code` - Retrieve VBA source code
-- `set_vba_code` - Set/replace VBA code
-- `add_vba_procedure` - Add Sub/Function/Property
-- `export_vba_to_files` - Export to .bas/.cls/.frm files
-- `import_vba_from_files` - Import from text files
-- `get_vba_references` - List VBA references
-- `check_broken_references` - Find broken references
-- `compile_vba` - Compile VBA project
-- `get_vba_project_properties` - Get project metadata
+- Module Operations (4 tools)
+- VBA Import/Export (2 tools)
+- VBA Reference & Compilation (4 tools)
 
 ### Phase 4: Forms and Reports (8 tools)
-
-Requires Microsoft Access installed.
-
-- `list_forms` - List all forms with metadata
-- `list_reports` - List all reports with metadata
-- `get_form_controls` - Get control hierarchy for a form
-- `get_control_properties` - Read all properties of a control
-- `export_form_to_text` - Export form to text file (version control)
-- `import_form_from_text` - Import form from text file
-- `export_report_to_text` - Export report to text file
-- `import_report_from_text` - Import report from text file
+- Forms Management (4 tools)
+- Reports Management (4 tools)
 
 ### Phase 5: Advanced Database Administration (7 tools)
+- Database Maintenance (3 tools)
+- Database Management (4 tools)
 
-- `backup_database` - Create verified backup copy
-- `compact_database` - Compact & repair to reclaim space
-- `get_database_properties` - Get comprehensive metadata
-- `analyze_database` - Health analysis with recommendations
-- `split_database` - Split into frontend/backend
-- `query_system_tables` - Query MSys* tables for low-level metadata
-- `get_object_dependencies` - Analyze object dependencies
+**See complete tool reference:** [docs/reference/TOOLS_REFERENCE.md](../docs/reference/TOOLS_REFERENCE.md)
 
-## Troubleshooting
+---
 
-### Server not appearing in Claude Desktop
+## 📖 Documentation
 
-1. Verify the `.mcpb` file installed successfully
-2. Check Claude Desktop logs: `%APPDATA%\Claude\logs`
-3. Restart Claude Desktop
-4. Try manual installation (Option 2)
+### Getting Started
+- **[User Guide](../docs/user/USER_GUIDE.md)** - Complete usage guide for end users
+- **[Tutorial](../docs/user/TUTORIAL.md)** - Hands-on 30-45 minute walkthrough
+- **[FAQ](../docs/user/FAQ.md)** - Frequently asked questions
 
-### "Access Database Engine not found" error
+### Reference
+- **[Tools Reference](../docs/reference/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
+- **[API Reference](../docs/developer/API_REFERENCE.md)** - Developer API documentation
 
-1. Download and install [Access Database Engine 2016 (64-bit)](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
-2. Restart Claude Desktop
-3. If you have 32-bit Office installed, you may need to use the `/quiet` flag during installation
+### Installation Guides
+- **[Claude Desktop Installation](claude-desktop/INSTALLATION.md)** - MCPB bundle installation
+- **[Claude Code Installation](claude-code/INSTALLATION.md)** - CLI configuration
 
-### VBA/Forms tools not working
+---
 
-1. Verify Microsoft Access is installed
-2. Check that the VBA project is not password-protected
-3. Ensure Macro Security settings allow VBA access:
-   - Open Access > File > Options > Trust Center > Trust Center Settings
-   - Enable "Trust access to the VBA project object model"
+## ⚠️ Important Notes
 
-### "Operation not supported" errors
+### Access Database Engine Required
 
-Some advanced operations require:
-- **ADOX:** Phase 2 DDL operations (built-in via COM)
-- **DAO:** Database compacting (built-in via COM)
-- **Access Automation:** VBA/Forms manipulation (requires Access installation)
+The **Access Database Engine (ACE)** is **required** for this server to function. Without it, all database operations will fail.
 
-Core data operations (Phase 1) work without any COM dependencies.
+- **Minimum Version:** ACE 2016 (recommended for best compatibility)
+- **Architecture:** Must be 64-bit to match the server
+- **Download:** [Microsoft Access Database Engine 2016 Redistributable](https://www.microsoft.com/download/details.aspx?id=54920)
 
-## Support
+**The server will check for ACE on startup and provide clear error messages if missing or outdated.**
 
-- **Documentation:** [GitHub Repository](https://github.com/fieldcommissioner/Claude-access-mcp)
-- **Issues:** [GitHub Issues](https://github.com/fieldcommissioner/Claude-access-mcp/issues)
-- **Specification:** See project documentation for detailed API reference
+### VBA Operations Require Microsoft Access
 
-## License
+Tools that manipulate VBA code, forms, or reports require **Microsoft Access 2016+** to be installed:
 
-This project is licensed under the MIT License.
+**Requires Access:**
+- All 10 VBA tools
+- All 8 Forms/Reports tools
+- Some admin tools (compact, analyze)
 
-**Third-party dependencies:**
-- ModelContextProtocol SDK - MIT License
-- System.Data.OleDb - MIT License
-- Microsoft Access Database Engine - Proprietary (Microsoft)
-- ADOX/DAO COM Interop - Requires Access Database Engine
+**Works Without Access:**
+- All 15 Core Data Operations
+- All 10 Schema Management tools
+- Basic admin tools (backup, properties, system tables)
+
+---
+
+## ⚠️ Known Issues
+
+**Version 1.0.3 Status:** **93% Compatibility** (42/45 tested tools working)
+
+Three tools have known issues with workarounds:
+
+1. **`analyze_database`** and **`get_object_dependencies`** - Use individual schema tools instead (`get_tables`, `get_relationships`, etc.)
+2. **`create_table`** - Use raw SQL with `execute_update` instead
+3. **`query_system_tables`** - Use standard schema discovery tools instead
+
+**Fixes planned for v1.0.4 and v1.1.0**
+
+See [Compatibility Test Report](../docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md) for full details and workarounds.
+
+---
+
+## 🆘 Getting Help
+
+**Choose your installation guide above, then:**
+
+- If installation fails, see the **Troubleshooting** section in your guide
+- If you have questions, check the **[FAQ](../docs/user/FAQ.md)**
+- For usage help, see the **[User Guide](../docs/user/USER_GUIDE.md)**
+- For issues, open a [GitHub Issue](https://github.com/fieldcommissioner/Claude-access-mcp/issues)
+
+---
+
+## 🔄 Version History
+
+**v1.0.3** (2025-10-09)
+- ✅ Added Claude Code installation support
+- ✅ Created separate installation guides for both platforms
+- ✅ Updated documentation for dual platform support
+- ✅ Comprehensive compatibility testing (93% - 42/45 tools passing)
+- ✅ Documented 3 known bugs with workarounds
+- All 50 tools work identically on both platforms
+
+**v1.0.2** (2025-10-09)
+- Fixed ADOX schema caching issues
+- Resolved test edge cases
+- 98.2% test pass rate (492/501)
+
+**v1.0.1** (2025-10-09)
+- Fixed critical ILogger parameter bug
+- Added VBA test documentation
+
+**v1.0.0** (2025-10-08)
+- Initial release with all 50 tools
+- All 5 phases complete
 
 ---
 
 **Last Updated:** 2025-10-09
-**Version:** 1.0.2
-**Status:** Production Ready
+**Version:** 1.0.3
+**Supported Platforms:** Claude Desktop, Claude Code
