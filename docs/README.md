@@ -2,19 +2,35 @@
 
 **Version:** 1.0.2
 **Last Updated:** 2025-10-09
-**Status:** Production Ready
+**Status:** Production Ready - Reorganized Structure
 
 ---
 
 ## Quick Navigation
 
-**New here?** Start with [Documentation Navigation](NAVIGATION.md) to find what you need.
+**New here?** Start with [Documentation Navigation](user/NAVIGATION.md) to find what you need.
 
-**Want to use the server?** See [User Guide](USER_GUIDE.md) or [Tutorial](TUTORIAL.md).
+**Want to use the server?** See [User Guide](user/USER_GUIDE.md) or [Tutorial](user/TUTORIAL.md).
 
 **Want to contribute?** See [Contributing Guide](../CONTRIBUTING.md).
 
-**Looking for something specific?** Use the indexes below or check [NAVIGATION.md](NAVIGATION.md).
+**Looking for something specific?** Use the indexes below or check [NAVIGATION.md](user/NAVIGATION.md).
+
+---
+
+## Documentation Structure
+
+Documentation is organized into clear categories:
+
+```
+docs/
+├── user/               # User-focused documentation
+├── developer/          # Developer and operations docs
+├── reference/          # API and tool references
+├── project/            # Project management docs
+├── adr/                # Architecture Decision Records
+└── archive/            # Historical documentation
+```
 
 ---
 
@@ -24,13 +40,12 @@
 
 **Getting Started:**
 1. [Installation Guide](../packaging/README.md) - Install .mcpb bundle in Claude Desktop
-2. [User Guide](USER_GUIDE.md) - Complete usage guide
-3. [Tutorial](TUTORIAL.md) - Hands-on 30-45 minute walkthrough
-4. [FAQ](FAQ.md) - Common questions and answers
+2. [User Guide](user/USER_GUIDE.md) - Complete usage guide
+3. [Tutorial](user/TUTORIAL.md) - Hands-on 30-45 minute walkthrough
+4. [FAQ](user/FAQ.md) - Common questions and answers
 
-**Reference:**
-- [Tools Reference](TOOLS_REFERENCE.md) - All 50 tools documented
-- [Navigation Guide](NAVIGATION.md) - Find any documentation
+**Navigation:**
+- [Documentation Navigation](user/NAVIGATION.md) - Find any documentation quickly
 
 ### 🔧 For Contributors
 
@@ -40,8 +55,8 @@
 3. [Scripts Reference](../scripts/README.md) - Development scripts
 
 **Testing:**
-- [VBA Test Setup (Quick)](QUICK_START_VBA_TESTS.md) - 5-minute VBA setup
-- [VBA Test Setup (Detailed)](ENABLING_VBA_TESTS.md) - Complete guide with security info
+- [VBA Test Setup (Quick)](developer/QUICK_START_VBA_TESTS.md) - 5-minute VBA setup
+- [VBA Test Setup (Detailed)](developer/ENABLING_VBA_TESTS.md) - Complete guide with security info
 
 **Guidelines:**
 - [Project Specification](../.claude/project%20specification.md) - Technical architecture (LAW)
@@ -51,17 +66,17 @@
 ### 💻 For Developers
 
 **Architecture:**
-- [API Reference](API_REFERENCE.md) - Complete API documentation
+- [API Reference](developer/API_REFERENCE.md) - Complete API documentation
 - [Architecture Decisions](adr/) - ADRs for key decisions
 - [Project Specification](../.claude/project%20specification.md) - Complete technical spec
 
 **Deployment:**
-- [Deployment Guide](DEPLOYMENT.md) - Production deployment
-- [MCPB Packaging](MCPB_PACKAGING.md) - Create distributable bundles
+- [Deployment Guide](developer/DEPLOYMENT.md) - Production deployment
+- [MCPB Packaging](developer/MCPB_PACKAGING.md) - Create distributable bundles
 
 **Project History:**
-- [Project Complete](PROJECT_COMPLETE.md) - Completion summary
-- [Phase 5 Complete](PHASE5_COMPLETE.md) - Latest phase details
+- [Project Complete](project/PROJECT_COMPLETE.md) - Completion summary
+- [Phase 5 Complete](project/PHASE5_COMPLETE.md) - Latest phase details
 - [Archive](archive/) - Historical phase documentation
 
 ### 📊 For Project Managers
@@ -69,89 +84,80 @@
 **Status:**
 - [ROADMAP](../ROADMAP.md) - Project status and technical debt
 - [CHANGELOG](../CHANGELOG.md) - Version history
-- [Bug Remediation Plan](BUG_REMEDIATION_PLAN.md) - Active bug tracking
+- [Bug Remediation Plan](project/BUG_REMEDIATION_PLAN.md) - Active bug tracking
 
 **Reports:**
-- [Project Complete](PROJECT_COMPLETE.md) - Executive summary
-- [Documentation Review](DOCUMENTATION_REVIEW_AND_PLAN.md) - Documentation improvement plan
+- [Project Complete](project/PROJECT_COMPLETE.md) - Executive summary
+- [Documentation Review](project/DOCUMENTATION_REVIEW_AND_PLAN.md) - Documentation improvement plan
 
 ---
 
 ## Complete File Index
 
-### User Documentation
+### 📁 user/ - User Documentation
 
 | File | Description | Audience |
 |------|-------------|----------|
-| [Installation Guide](../packaging/README.md) | .mcpb bundle installation | Users |
-| [User Guide](USER_GUIDE.md) | Complete usage guide | Users |
-| [Tutorial](TUTORIAL.md) | Hands-on walkthrough | Users |
-| [FAQ](FAQ.md) | Frequently asked questions | Users |
-| [Navigation Guide](NAVIGATION.md) | Find any documentation | All |
+| [User Guide](user/USER_GUIDE.md) | Complete usage guide | Users |
+| [Tutorial](user/TUTORIAL.md) | Hands-on walkthrough | Users |
+| [FAQ](user/FAQ.md) | Frequently asked questions | Users |
+| [Navigation](user/NAVIGATION.md) | Find any documentation | All |
 
-### Reference Documentation
-
-| File | Description | Audience |
-|------|-------------|----------|
-| [Tools Reference](TOOLS_REFERENCE.md) | All 50 tools documented | Users/Devs |
-| [API Reference](API_REFERENCE.md) | Developer API docs | Developers |
-
-### Developer Documentation
+### 📁 developer/ - Developer Documentation
 
 | File | Description | Audience |
 |------|-------------|----------|
-| [Contributing Guide](../CONTRIBUTING.md) | Contribution workflow | Contributors |
-| [Deployment Guide](DEPLOYMENT.md) | Production deployment | Devs/Ops |
-| [MCPB Packaging](MCPB_PACKAGING.md) | Bundle creation | Developers |
-| [VBA Test Setup (Quick)](QUICK_START_VBA_TESTS.md) | Quick VBA setup | Developers |
-| [VBA Test Setup (Detailed)](ENABLING_VBA_TESTS.md) | Complete VBA guide | Developers |
-| [Architecture Decisions](adr/) | ADRs | Developers |
+| [API Reference](developer/API_REFERENCE.md) | Developer API docs | Developers |
+| [Deployment Guide](developer/DEPLOYMENT.md) | Production deployment | Devs/Ops |
+| [MCPB Packaging](developer/MCPB_PACKAGING.md) | Bundle creation | Developers |
+| [VBA Test Setup (Quick)](developer/QUICK_START_VBA_TESTS.md) | Quick VBA setup | Developers |
+| [VBA Test Setup (Detailed)](developer/ENABLING_VBA_TESTS.md) | Complete VBA guide | Developers |
 
-### Project Documentation
-
-| File | Description | Audience |
-|------|-------------|----------|
-| [Project Complete](PROJECT_COMPLETE.md) | Completion summary | All |
-| [Phase 5 Complete](PHASE5_COMPLETE.md) | Latest phase | Developers |
-| [Bug Remediation Plan](BUG_REMEDIATION_PLAN.md) | Active bugs | Developers |
-| [Edge Case Investigation](EDGE_CASE_INVESTIGATION.md) | Test edge cases | Developers |
-| [Documentation Review](DOCUMENTATION_REVIEW_AND_PLAN.md) | Doc improvement | PMs |
-| [Scripts Refactoring](SCRIPTS_REFACTORING.md) | Historical | Developers |
-| [Publishing Guide](PUBLISHING.md) | Release process | Developers |
-
-### Root Documentation
+### 📁 reference/ - Reference Documentation
 
 | File | Description | Audience |
 |------|-------------|----------|
-| [README](../README.md) | Project overview | All |
-| [ROADMAP](../ROADMAP.md) | Project status | PMs/Devs |
-| [CHANGELOG](../CHANGELOG.md) | Version history | All |
-| [LICENSE](../LICENSE) | MIT license | All |
-| [NOTICE](../NOTICE) | Third-party licenses | All |
+| [Tools Reference](reference/TOOLS_REFERENCE.md) | All 50 tools documented | Users/Devs |
 
-### Archived Documentation
+### 📁 project/ - Project Documentation
 
-Located in [archive/](archive/) directory:
+| File | Description | Audience |
+|------|-------------|----------|
+| [Project Complete](project/PROJECT_COMPLETE.md) | Completion summary | All |
+| [Phase 5 Complete](project/PHASE5_COMPLETE.md) | Latest phase | Developers |
+| [Bug Remediation Plan](project/BUG_REMEDIATION_PLAN.md) | Active bugs | Developers |
+| [Edge Case Investigation](project/EDGE_CASE_INVESTIGATION.md) | Test edge cases | Developers |
+| [Documentation Review](project/DOCUMENTATION_REVIEW_AND_PLAN.md) | Doc improvement | PMs |
+| [Publishing Guide](project/PUBLISHING.md) | Release process | Developers |
 
-- PHASE1_CODE_REVIEW.md
-- PHASE2_*.md (Handoff, Implementation Guide, Code Review)
-- PHASE3_*.md (Planning, Code Review)
-- PHASE4_*.md (Planning, Code Review, Planning Summary)
-- PHASE5_PLANNING.md
-- REFACTORING_SUMMARY.md
-- promptlog.md
+### 📁 adr/ - Architecture Decision Records
 
----
+| File | Description |
+|------|-------------|
+| [README](adr/README.md) | ADR index |
+| [Template](adr/template.md) | ADR template |
+| [ADR-001](adr/ADR-001-adox-for-ddl.md) | Use ADOX for DDL |
+| [ADR-002](adr/ADR-002-com-without-pia.md) | COM without PIAs |
+| [ADR-003](adr/ADR-003-service-layer-design.md) | Service layer design |
+| [ADR-004](adr/ADR-004-stdio-transport.md) | stdio transport |
 
-## Documentation Standards
+### 📁 archive/ - Historical Documentation
 
-All documentation follows these standards:
+- Phase planning documents (Phases 1-5)
+- Code reviews (Phases 1-5)
+- Historical handoffs and guides
+- Scripts refactoring notes
 
-- **[Markdown Style Guide](../.claude/mdk%20style%20guide.md)** - Formatting and structure (LAW)
-- **Last Updated dates** - Every doc has a last updated date
-- **Version numbers** - Docs reference current version (1.0.2)
-- **Cross-linking** - Related docs are linked
-- **Audience labels** - Docs clearly state their audience
+### 📁 Root Documentation
+
+| File | Location | Description |
+|------|----------|-------------|
+| README | `../README.md` | Project overview |
+| CONTRIBUTING | `../CONTRIBUTING.md` | Contribution guide |
+| ROADMAP | `../ROADMAP.md` | Project status |
+| CHANGELOG | `../CHANGELOG.md` | Version history |
+| LICENSE | `../LICENSE` | MIT license |
+| NOTICE | `../NOTICE` | Third-party licenses |
 
 ---
 
@@ -162,42 +168,44 @@ All documentation follows these standards:
 | I want to... | Go to... |
 |--------------|----------|
 | Install the server | [Installation Guide](../packaging/README.md) |
-| Learn to use it | [User Guide](USER_GUIDE.md) or [Tutorial](TUTORIAL.md) |
-| Find a tool | [Tools Reference](TOOLS_REFERENCE.md) |
-| Fix a problem | [FAQ](FAQ.md) |
+| Learn to use it | [User Guide](user/USER_GUIDE.md) or [Tutorial](user/TUTORIAL.md) |
+| Find a tool | [Tools Reference](reference/TOOLS_REFERENCE.md) |
+| Fix a problem | [FAQ](user/FAQ.md) |
 | Contribute code | [Contributing Guide](../CONTRIBUTING.md) |
-| Understand architecture | [API Reference](API_REFERENCE.md) or [ADRs](adr/) |
-| Deploy to production | [Deployment Guide](DEPLOYMENT.md) |
+| Understand architecture | [API Reference](developer/API_REFERENCE.md) or [ADRs](adr/) |
+| Deploy to production | [Deployment Guide](developer/DEPLOYMENT.md) |
 | Check project status | [ROADMAP](../ROADMAP.md) |
 
-### By File Type
+### By Category
 
-- **Guides** - Step-by-step instructions (User Guide, Contributing, Deployment)
-- **References** - Look-up information (Tools, API, FAQ)
-- **Tutorials** - Hands-on learning (Tutorial)
-- **Decisions** - Architecture rationale (ADRs)
-- **Status** - Project tracking (ROADMAP, CHANGELOG, Bug Plan)
+- **User Docs** → `docs/user/` - Installation, guides, tutorials, FAQ
+- **Developer Docs** → `docs/developer/` - API, deployment, packaging, testing
+- **Reference** → `docs/reference/` - Tools reference
+- **Project** → `docs/project/` - Status, completion reports, bug tracking
+- **Architecture** → `docs/adr/` - Decision records
+- **History** → `docs/archive/` - Historical documentation
 
 ---
 
 ## Documentation Statistics
 
-| Category | Count | Status |
+| Category | Files | Status |
 |----------|-------|--------|
 | User Docs | 4 | ✅ Complete |
-| Reference Docs | 2 | ✅ Complete |
-| Developer Docs | 6 | ✅ Complete |
-| Project Docs | 7 | ✅ Complete |
+| Developer Docs | 5 | ✅ Complete |
+| Reference Docs | 1 | ✅ Complete |
+| Project Docs | 6 | ✅ Complete |
+| ADRs | 4 + index | ✅ Complete |
 | Root Docs | 5 | ✅ Complete |
-| ADRs | 4 | ✅ Complete |
-| Archived Docs | 12 | ✅ Complete |
-| **Total** | **40** | **✅ Complete** |
+| Archived Docs | 13 | ✅ Complete |
+| **Total** | **38+** | **✅ Complete** |
 
 ---
 
 ## Recent Updates
 
 **v1.0.2 (2025-10-09):**
+- **Reorganized documentation into clear directory structure**
 - Added comprehensive user documentation (User Guide, Tutorial, FAQ)
 - Added developer documentation (API Reference, Deployment Guide)
 - Added Architecture Decision Records (4 ADRs)
@@ -215,28 +223,42 @@ All documentation follows these standards:
 
 ---
 
+## Documentation Standards
+
+All documentation follows these standards:
+
+- **[Markdown Style Guide](../.claude/mdk%20style%20guide.md)** - Formatting and structure (LAW)
+- **Last Updated dates** - Every doc has a last updated date
+- **Version numbers** - Docs reference current version (1.0.2)
+- **Cross-linking** - Related docs are linked
+- **Audience labels** - Docs clearly state their audience
+- **Organized structure** - Files in appropriate category directories
+
+---
+
 ## Contributing to Documentation
 
 Documentation improvements are welcome! See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
 
 **When adding new documentation:**
-1. Follow the [Markdown Style Guide](../.claude/mdk%20style%20guide.md)
-2. Update this index
-3. Update [NAVIGATION.md](NAVIGATION.md)
-4. Add cross-links to related docs
-5. Include "Last Updated" date
+1. Place in appropriate directory (user/, developer/, reference/, project/)
+2. Follow the [Markdown Style Guide](../.claude/mdk%20style%20guide.md)
+3. Update this index
+4. Update [NAVIGATION.md](user/NAVIGATION.md)
+5. Add cross-links to related docs
+6. Include "Last Updated" date
 
 ---
 
 ## Support
 
 **Questions about documentation:**
-- Check [FAQ](FAQ.md)
-- Review [Navigation Guide](NAVIGATION.md)
+- Check [FAQ](user/FAQ.md)
+- Review [Navigation Guide](user/NAVIGATION.md)
 - Open an [issue](https://github.com/fieldcommissioner/Claude-access-mcp/issues)
 
 ---
 
 **Last Updated:** 2025-10-09
 **Version:** 1.0.2
-**Status:** ✅ Complete - Production Ready
+**Status:** ✅ Complete - Reorganized Structure

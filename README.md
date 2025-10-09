@@ -95,26 +95,26 @@ dotnet test
 ## 📖 Documentation
 
 ### Start Here
-- **[Documentation Navigation](docs/NAVIGATION.md)** - Find any documentation quickly
+- **[Documentation Navigation](docs/user/NAVIGATION.md)** - Find any documentation quickly
 - **[Installation Guide](packaging/README.md)** - Install the .mcpb bundle
-- **[User Guide](docs/USER_GUIDE.md)** - Complete guide for end users
-- **[Tutorial](docs/TUTORIAL.md)** - Hands-on 30-minute walkthrough
+- **[User Guide](docs/user/USER_GUIDE.md)** - Complete guide for end users
+- **[Tutorial](docs/user/TUTORIAL.md)** - Hands-on 30-minute walkthrough
 
 ### Reference
-- **[Tools Reference](docs/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
-- **[API Reference](docs/API_REFERENCE.md)** - Developer API documentation
-- **[FAQ](docs/FAQ.md)** - Frequently asked questions
+- **[Tools Reference](docs/reference/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
+- **[API Reference](docs/developer/API_REFERENCE.md)** - Developer API documentation
+- **[FAQ](docs/user/FAQ.md)** - Frequently asked questions
 
 ### For Developers
 - **[Contributing Guide](CONTRIBUTING.md)** - How to contribute
-- **[Deployment Guide](docs/DEPLOYMENT.md)** - Production deployment
+- **[Deployment Guide](docs/developer/DEPLOYMENT.md)** - Production deployment
 - **[Architecture Decisions](docs/adr/)** - ADRs documenting key decisions
 - **[Project Specification](.claude/project%20specification.md)** - Technical architecture (LAW)
 
 ### Project Status
 - **[ROADMAP](ROADMAP.md)** - Project status and technical debt
 - **[CHANGELOG](CHANGELOG.md)** - Version history
-- **[Project Complete](docs/PROJECT_COMPLETE.md)** - Completion summary
+- **[Project Complete](docs/project/PROJECT_COMPLETE.md)** - Completion summary
 
 ---
 
