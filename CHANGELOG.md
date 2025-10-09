@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned
+- Documentation improvements and reorganization
+- User-focused guides and tutorials
+- Architecture Decision Records (ADRs)
+
+## [1.0.2] - 2025-10-09
+
 ### Fixed
 - **ADOX Schema Caching**: Resolved stale schema cache issues affecting ADOX operations
   - Root cause: ADOX operations create separate connections, leaving OleDb connection with stale schema metadata
@@ -19,10 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Provides clear error message with installation instructions
 - **ADOX Operation Type Parsing**: Added support for snake_case operation types (`add_column`, `modify_column`, etc.)
 - **Test Assertions**: Fixed CreateTable output format and AlterTable JSON structure expectations
+- **DropIndex Race Condition**: Added GC collection and timing delays to resolve test race condition
+
+### Added
+- **VBA Test Documentation**: Comprehensive guides for enabling VBA project access
+  - `docs/ENABLING_VBA_TESTS.md` - Complete security and setup guide
+  - `docs/QUICK_START_VBA_TESTS.md` - Quick reference for developers
+- **Edge Case Investigation**: Documented remaining test edge cases in `docs/EDGE_CASE_INVESTIGATION.md`
 
 ### Known Issues
-- **DropIndex Test**: Index appears to remain visible after drop in test environment (manual verification shows operation succeeds)
-- **Phase1 ExecuteUpdate/ExecuteTransaction**: Pre-existing failures requiring investigation (unrelated to schema caching fixes)
+- 9 Phase 3 VBA tests skip without VBA project access enabled (492/501 passing = 98.2%)
+- 3 edge case tests require further investigation (all non-blocking)
 
 ## [1.0.1] - 2025-10-09
 
@@ -64,5 +78,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive error handling
 - MCPB packaging for Claude Desktop integration
 
-[1.0.1]: https://github.com/yourusername/Claude-Access-MCP/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/yourusername/Claude-Access-MCP/releases/tag/v1.0.0
+[1.0.2]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/fieldcommissioner/Claude-access-mcp/releases/tag/v1.0.0

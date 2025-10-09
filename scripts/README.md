@@ -434,7 +434,7 @@ Total tests: 319     Passed: 309     Failed: 1    Skipped: 9
 
 ```powershell
 # 1. Clone repository (if not done)
-git clone https://github.com/yourusername/Claude-Access-MCP.git
+git clone https://github.com/fieldcommissioner/Claude-access-mcp.git
 cd Claude-Access-MCP
 
 # 2. Bootstrap environment

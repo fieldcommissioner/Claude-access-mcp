@@ -361,7 +361,7 @@ The MS Access MCP Server project has been successfully completed, delivering a c
 **Installation:**
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/Claude-Access-MCP.git
+git clone https://github.com/fieldcommissioner/Claude-access-mcp.git
 
 # Build project
 dotnet build -c Release

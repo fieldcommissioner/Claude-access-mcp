@@ -68,9 +68,13 @@ The Access Database Engine (ACE) is **required** for this server to function. Wi
 
 ### Installation
 
+**For End Users:**
+- See **[Installation Guide](packaging/README.md)** for .mcpb bundle installation in Claude Desktop
+
+**For Developers:**
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/Claude-Access-MCP.git
+git clone https://github.com/fieldcommissioner/Claude-access-mcp.git
 cd Claude-Access-MCP
 
 # Build project
@@ -83,44 +87,34 @@ dotnet test
 # See docs/QUICK_START_VBA_TESTS.md for instructions
 ```
 
-### Configuration
-
-Add to your Claude Desktop configuration (`%APPDATA%\Claude\claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "access-mcp-server": {
-      "type": "stdio",
-      "command": "C:\\path\\to\\Claude-Access-MCP\\src\\MS.Access.MCP.Server\\bin\\Debug\\net8.0-windows\\win-x64\\access-mcp-server.exe",
-      "args": []
-    }
-  }
-}
-```
+**For Contributors:**
+- See **[CONTRIBUTING.md](CONTRIBUTING.md)** for complete setup and development workflow
 
 ---
 
 ## 📖 Documentation
 
-### Project Documentation
-- **[PROJECT_COMPLETE.md](docs/PROJECT_COMPLETE.md)** - Comprehensive project completion summary
-- **[ROADMAP.md](ROADMAP.md)** - Master project tracker, implementation progress
-- **[.claude/project specification.md](.claude/project%20specification.md)** - Complete technical specification (LAW)
+### Start Here
+- **[Documentation Navigation](docs/user/NAVIGATION.md)** - Find any documentation quickly
+- **[Installation Guide](packaging/README.md)** - Install the .mcpb bundle
+- **[User Guide](docs/user/USER_GUIDE.md)** - Complete guide for end users
+- **[Tutorial](docs/user/TUTORIAL.md)** - Hands-on 30-minute walkthrough
 
-### Tool Reference
-- **[TOOLS_REFERENCE.md](docs/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
+### Reference
+- **[Tools Reference](docs/reference/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
+- **[API Reference](docs/developer/API_REFERENCE.md)** - Developer API documentation
+- **[FAQ](docs/user/FAQ.md)** - Frequently asked questions
 
-### Phase Documentation
-- **[PHASE5_COMPLETE.md](docs/PHASE5_COMPLETE.md)** - Phase 5 completion summary (final phase)
-- **[docs/archive/](docs/archive/)** - Historical phase documentation (Phases 1-5)
+### For Developers
+- **[Contributing Guide](CONTRIBUTING.md)** - How to contribute
+- **[Deployment Guide](docs/developer/DEPLOYMENT.md)** - Production deployment
+- **[Architecture Decisions](docs/adr/)** - ADRs documenting key decisions
+- **[Project Specification](.claude/project%20specification.md)** - Technical architecture (LAW)
 
-### Project Guidelines
-
-All development must adhere to:
-- [.claude/project specification.md](.claude/project%20specification.md) - Technical architecture
-- [.claude/dotnet and c# style guide.md](.claude/dotnet%20and%20c%23%20style%20guide.md) - C# coding standards
-- [.claude/mdk style guide.md](.claude/mdk%20style%20guide.md) - Markdown documentation standards
+### Project Status
+- **[ROADMAP](ROADMAP.md)** - Project status and technical debt
+- **[CHANGELOG](CHANGELOG.md)** - Version history
+- **[Project Complete](docs/project/PROJECT_COMPLETE.md)** - Completion summary
 
 ---
 

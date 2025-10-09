@@ -1320,7 +1320,7 @@ public class ProtocolComplianceTests
     <Description>Model Context Protocol server for Microsoft Access database automation</Description>
     <Copyright>Copyright Â© 2025</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/yourusername/access-mcp-server</RepositoryUrl>
+    <RepositoryUrl>https://github.com/fieldcommissioner/Claude-access-mcp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
