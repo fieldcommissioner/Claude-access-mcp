@@ -3,12 +3,12 @@
 **Model Context Protocol server for Microsoft Access database automation**
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.0.1-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.2-blue)]()
 [![Phase](https://img.shields.io/badge/phase-5%20complete-blue)]()
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
 
-> **🔧 v1.0.1 Hotfix (Oct 9, 2025):** Fixed critical bug where `ILogger` parameters were exposed in all 50 tool schemas, causing complete server non-functionality. All tools now work correctly via MCP protocol. See [CHANGELOG.md](CHANGELOG.md) for details.
+> **🐛 v1.0.2 Bug Remediation Sprint 1 (Oct 9, 2025):** Fixed critical database version compatibility issue (BUG-001) affecting 25% of databases and get_database_properties property enumeration (BUG-002). Added ACE version detection, pre-flight compatibility validation, and enhanced error messages. See [BUG_REMEDIATION_PLAN.md](docs/BUG_REMEDIATION_PLAN.md) for details.
 
 ---
 
@@ -38,10 +38,33 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 
 ### Prerequisites
 
+**Required:**
 - Windows 10/11 (64-bit) or Windows Server 2016+
 - [.NET 8.0 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Access Database Engine 2016 Redistributable (64-bit)](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
+- **[Access Database Engine (ACE) 2016 or later (64-bit)](https://www.microsoft.com/download/details.aspx?id=54920)** ⚠️ REQUIRED
+
+**Optional:**
 - [Claude Desktop](https://claude.ai/download) (for MCP integration)
+- Microsoft Access 2016+ (for VBA and Forms/Reports tools)
+
+**⚠️ Important: Access Database Engine Requirements**
+
+The Access Database Engine (ACE) is **required** for this server to function. Without it, all database operations will fail.
+
+- **Minimum Version:** ACE 2016 (recommended for best compatibility)
+- **Architecture:** Must be 64-bit to match the server
+- **Download:** [Microsoft Access Database Engine 2016 Redistributable](https://www.microsoft.com/download/details.aspx?id=54920)
+
+**Version Compatibility:**
+- ✅ ACE 2016/2019/365: Full compatibility with all database formats
+- ⚠️ ACE 2010-2013: Limited compatibility (some Access 2016+ databases may fail)
+- ❌ ACE 2007 or earlier: Not recommended (significant compatibility issues)
+
+**Troubleshooting:**
+- The server performs automatic ACE version detection on startup
+- If ACE is missing or outdated, clear error messages will guide you
+- Check server logs for ACE version and compatibility warnings
+- See [System Requirements](#system-requirements) section below for detailed requirements
 
 ### Installation
 
@@ -280,6 +303,103 @@ dotnet test --filter "FullyQualifiedName~Integration"
 
 ---
 
+## 💻 System Requirements
+
+### Minimum Requirements
+
+**Operating System:**
+- Windows 10 (64-bit) version 1809 or later
+- Windows 11 (64-bit)
+- Windows Server 2016 or later
+
+**Runtime:**
+- .NET 8.0 Runtime (x64)
+- Download: https://dotnet.microsoft.com/download/dotnet/8.0
+
+**Database Engine:**
+- Access Database Engine (ACE) 2010 or later (64-bit)
+- **Minimum:** ACE 2010 (limited compatibility)
+- **Recommended:** ACE 2016 or later (full compatibility)
+- Download: https://www.microsoft.com/download/details.aspx?id=54920
+
+### Recommended Requirements
+
+**For Best Experience:**
+- ACE 2016/2019/365 (latest version)
+- Microsoft Access 2016+ (for VBA and Forms/Reports features)
+- 4GB RAM minimum (8GB recommended for large databases)
+- SSD storage for optimal database performance
+
+### Optional Components
+
+**For Advanced Features:**
+- **Microsoft Access 2016+** - Required for:
+  - VBA code manipulation (Phase 3 tools)
+  - Forms and reports automation (Phase 4 tools)
+  - Advanced COM automation features
+- **Visual Basic for Applications (VBA)** - Included with Access
+
+### Database Format Compatibility
+
+The server automatically detects and validates database compatibility:
+
+| Database Format | ACE 2010 | ACE 2013 | ACE 2016+ | Status |
+|----------------|----------|----------|-----------|---------|
+| Access 97-2003 (.mdb) | ✅ | ✅ | ✅ | Full support |
+| Access 2007-2013 (.accdb) | ✅ | ✅ | ✅ | Full support |
+| Access 2016 (.accdb) | ⚠️ | ⚠️ | ✅ | Requires ACE 2016+ |
+| Access 2019/365 (.accdb) | ❌ | ❌ | ✅ | Requires ACE 2016+ |
+
+**Note:** The server performs automatic compatibility validation on database connection and provides clear error messages if the database format is incompatible with your installed ACE version.
+
+### Compatibility Validation
+
+The server includes built-in diagnostics:
+- **Startup Check:** Detects ACE version on server start
+- **Connection Check:** Validates database compatibility before connecting
+- **Clear Errors:** Provides remediation steps if compatibility issues found
+- **Logging:** Records ACE version and compatibility warnings in logs
+
+### Installation Verification
+
+After installing prerequisites, verify your setup:
+
+```powershell
+# Check .NET version
+dotnet --version
+
+# Check ACE installation (via registry)
+# The server will automatically detect and report ACE version on startup
+
+# Build and run server
+dotnet build
+dotnet run --project src/MS.Access.MCP.Server
+```
+
+The server will log ACE version detection results:
+```
+[INFO] Access Database Engine detected: ACE 2016/2019/365
+[INFO] ACE version is up to date and fully compatible
+```
+
+### Troubleshooting
+
+**ACE Not Detected:**
+1. Download ACE from Microsoft: https://www.microsoft.com/download/details.aspx?id=54920
+2. Install the 64-bit version (matches server architecture)
+3. Restart the MCP server
+4. Check logs for ACE detection confirmation
+
+**Database Compatibility Issues:**
+- Error: "The database you are trying to open requires a newer version of Microsoft Access"
+- **Solution:** Upgrade to ACE 2016 or later, or downgrade database format in Access
+
+**Architecture Mismatch:**
+- Ensure you install 64-bit ACE (not 32-bit)
+- The server is compiled for x64 and requires matching ACE version
+
+---
+
 ## 🤝 Contributing
 
 This is a work-in-progress project. Contributions welcome!
@@ -355,7 +475,7 @@ This project uses several open-source libraries and components. See the [NOTICE]
 
 ---
 
-**Last Updated:** 2025-10-08
-**Version:** 1.0.0 (All 5 Phases Complete - 50 Tools) 🎉
-**Status:** Production Ready
-**Grade:** A+ (Exceptional Quality)
+**Last Updated:** 2025-10-09
+**Version:** 1.0.2 (Bug Remediation Sprint 1 Complete)
+**Status:** Bug Fixes In Progress (Sprint 1 of 2)
+**Next:** Sprint 2 - Test suite remediation
