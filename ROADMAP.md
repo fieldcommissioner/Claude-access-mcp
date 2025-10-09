@@ -395,7 +395,7 @@ All implementation **MUST** adhere to:
 
 ## 🎯 Next Actions
 
-### ✅ PROJECT COMPLETE - All Phases Delivered!
+### ✅ PROJECT COMPLETE - All 5 Core Phases Delivered!
 
 **All 5 phases successfully completed on 2025-10-08**
 
@@ -406,6 +406,20 @@ All implementation **MUST** adhere to:
 - ✅ Phase 4: Forms and Reports (8 tools)
 - ✅ Phase 5: Advanced Database Administration (7 tools)
 - ✅ **Total: 50/50 tools (100%)**
+
+### 🚀 Post-1.0 Enhancement Roadmap
+
+**Version Timeline:**
+- **v1.0.3** (1-2 days) - Claude Code operability verification
+- **v1.1.0** (2-3 days) - LLM context document
+- **v1.2.0** (4 weeks) - Audit/security enhancements (16 new tools)
+
+**Priority Order:**
+1. **Phase 6.1** (NEXT - URGENT): Claude Code Operability
+2. **Phase 6.2** (HIGH): Context Document for LLM Consumption
+3. **Phase 6.3** (MEDIUM-HIGH): Audit Trail and Security Enhancements
+
+**See detailed plans in [Phase Roadmap](#phase-roadmap) section below.**
 
 ### 🐛 Bug Remediation Sprint (URGENT - Before Phase 6)
 
@@ -738,6 +752,364 @@ packaging/
    - Version migration scripts
    - Distribution via package registry
 
+### 🔍 Phase 6.1: Claude Code Operability (NEXT - URGENT)
+
+**Timeline:** 1-2 days
+**Priority:** CRITICAL
+**Status:** 🔴 NOT STARTED
+**Branch:** feature/claude-code-operability
+**Target Version:** 1.0.3 (patch release)
+
+#### Objectives
+
+Ensure the Access MCP Server works correctly within Claude Code environment, not just Claude Desktop. Address potential transport and configuration issues discovered in 2025.
+
+#### Background Research
+
+**Claude Code 2025 Updates:**
+- Remote MCP server support added (HTTP/SSE transport)
+- HTTP servers now recommended over stdio
+- OAuth 2.0 support for cloud services
+- 10K token output limit by default
+- Project-scoped .mcp.json configuration support
+
+**Current Server Status:**
+- ✅ Uses stdio transport (per ADR-004)
+- ✅ MCPB manifest configured for stdio
+- ✅ Tests pass in development environment
+- ⚠️ No Claude Code-specific testing documented
+- ⚠️ Documentation references "Claude Desktop" not "Claude Code"
+- ⚠️ HTTP transport not implemented (may be needed)
+
+#### Implementation Plan
+
+**Phase 6.1.1: Verification & Testing (Day 1)**
+- [ ] Install server in Claude Code (not just Claude Desktop)
+- [ ] Test all 50 tools for basic functionality
+- [ ] Test with representative database operations:
+  - [ ] Connection management
+  - [ ] Schema discovery
+  - [ ] Data operations (query, update, transaction)
+  - [ ] DDL operations (create table, alter, index, relationships)
+  - [ ] VBA operations (list modules, get/set code)
+  - [ ] Forms/Reports (list, inspect, export/import)
+  - [ ] Admin operations (compact, backup, analyze)
+- [ ] Monitor output token sizes (check against 10K limit)
+- [ ] Document any issues or limitations found
+- [ ] Create test report
+
+**Phase 6.1.2: Quick Fixes (Day 1-2, if issues found)**
+- [ ] Fix transport configuration if needed
+- [ ] Adjust output formatting for token limits
+  - [ ] Implement truncation with warnings
+  - [ ] Add pagination for large result sets
+  - [ ] Compress verbose output
+- [ ] Update manifest.json if needed
+- [ ] Add Claude Code-specific error handling
+- [ ] Fix any compatibility issues
+
+**Phase 6.1.3: Documentation Updates (Day 2)**
+- [ ] Change "Claude Desktop" → "Claude Code" throughout documentation
+- [ ] Update README.md installation section
+- [ ] Update packaging/README.md
+- [ ] Update docs/user/USER_GUIDE.md
+- [ ] Update docs/user/TUTORIAL.md
+- [ ] Update manifest.json description
+- [ ] Add Claude Code-specific troubleshooting section
+- [ ] Document output token limit considerations
+
+**Phase 6.1.4: HTTP Transport (Optional - Day 2, if needed)**
+- [ ] Review ADR-004 (stdio transport decision)
+- [ ] Implement HTTP transport option using MCP SDK
+- [ ] Add HTTP configuration to manifest.json
+- [ ] Update Program.cs with HTTP transport registration
+- [ ] Test HTTP mode in Claude Code
+- [ ] Create ADR-004 addendum documenting HTTP addition
+- [ ] Document when to use stdio vs HTTP
+
+#### Key Questions to Answer
+
+1. **Does stdio transport work in Claude Code?** (Expected: Yes)
+2. **Are there output token limit issues?** (10K default)
+3. **Do all 50 tools function correctly?** (Expected: Yes)
+4. **Is HTTP transport needed?** (Possibly for future features)
+5. **Are error messages clear in Claude Code?** (User experience check)
+
+#### Success Criteria
+
+- [ ] Server verified working in Claude Code environment
+- [ ] All 50 tools tested and functional
+- [ ] No output token limit issues (or mitigation implemented)
+- [ ] Documentation updated to reference Claude Code
+- [ ] Test report completed documenting compatibility
+- [ ] Any issues found are fixed
+- [ ] v1.0.3 released (if code changes) or docs updated in v1.0.2
+
+#### Deliverables
+
+1. **Test Report:** Claude Code compatibility assessment
+2. **Documentation Updates:** s/Claude Desktop/Claude Code/g
+3. **Bug Fixes:** Any issues discovered and resolved
+4. **Optional:** HTTP transport implementation
+5. **Version:** 1.0.3 patch release (or doc-only update)
+
+---
+
+### 📚 Phase 6.2: Context Document for LLM Consumption
+
+**Timeline:** 2-3 days
+**Priority:** HIGH
+**Status:** 🔴 NOT STARTED
+**Branch:** feature/llm-context-document
+**Target Version:** 1.1.0 (minor version)
+
+#### Objectives
+
+Create machine-readable documentation that helps LLMs (Claude, GPT-4, etc.) understand how to effectively use the Access MCP Server. This improves tool selection, workflow guidance, and error recovery.
+
+#### Background
+
+**Current Documentation:**
+- ✅ Human-focused: USER_GUIDE.md, TUTORIAL.md, FAQ.md
+- ✅ Developer-focused: API_REFERENCE.md, ADRs
+- ✅ Tool descriptions via [McpServerTool] attributes
+- ❌ No LLM-optimized usage patterns
+- ❌ No workflow guidance for AI assistants
+- ❌ No tool relationship documentation
+
+**What LLMs Need:**
+1. Tool usage patterns (when to use which tools together)
+2. Common workflows (step-by-step for typical tasks)
+3. Tool dependencies and sequencing
+4. Error recovery strategies
+5. Performance optimization guidance
+6. Security and safety considerations
+
+#### Implementation Plan
+
+**Phase 6.2.1: Document Structure Design (Day 1)**
+- [ ] Research MCP context document best practices
+- [ ] Review existing MCP servers for patterns
+- [ ] Design context document structure:
+  ```markdown
+  # Access MCP Server - LLM Context Guide
+
+  ## Quick Reference
+  - Tool categories and purposes
+  - Common usage patterns
+  - Error handling strategies
+
+  ## Workflows
+  - Database exploration (new database)
+  - Data analysis (query and inspect)
+  - Schema modification (DDL operations)
+  - VBA code management
+  - Forms/Reports version control
+  - Database maintenance
+
+  ## Tool Relationships
+  - Prerequisites (connect before query)
+  - Dependencies (create table before create index)
+  - Sequences (common operation chains)
+
+  ## Best Practices
+  - Performance optimization
+  - Security considerations
+  - Error recovery
+  - Output interpretation
+  ```
+
+**Phase 6.2.2: Content Creation (Day 2)**
+- [ ] Create `.claude/llm_context.md` (or similar location)
+- [ ] Document tool categories with usage guidance
+- [ ] Write common workflow patterns:
+  - [ ] "Exploring a new database"
+  - [ ] "Querying and analyzing data"
+  - [ ] "Creating and modifying schema"
+  - [ ] "Managing VBA code"
+  - [ ] "Exporting forms/reports for version control"
+  - [ ] "Database maintenance and health checks"
+- [ ] Document tool relationships and dependencies
+- [ ] Add error recovery strategies
+- [ ] Include performance tips
+- [ ] Add security warnings (SQL injection prevention, etc.)
+
+**Phase 6.2.3: Integration & Testing (Day 3)**
+- [ ] Test document with Claude Code
+- [ ] Verify improved tool selection
+- [ ] Confirm workflow guidance is helpful
+- [ ] Get user feedback on LLM behavior improvements
+- [ ] Refine based on testing
+
+**Phase 6.2.4: Documentation Updates (Day 3)**
+- [ ] Update README.md to reference LLM context
+- [ ] Add to docs/README.md index
+- [ ] Reference from relevant user guides
+- [ ] Update CHANGELOG.md
+
+#### Example Workflow Documentation
+
+```markdown
+### Workflow: Exploring a New Database
+
+**Goal:** Understand structure and contents of an unfamiliar database
+
+**Steps:**
+1. **Connect:** Use `connect_database` with database path
+2. **List Tables:** Use `get_tables` to see all tables
+3. **For each important table:**
+   - Use `get_table_schema` to understand columns and types
+   - Use `get_record_count` to understand data volume
+   - Use `get_indexes` to see performance optimizations
+4. **Check Relationships:** Use `get_relationships` to understand FK constraints
+5. **List Queries:** Use `get_queries` to see saved queries
+6. **Sample Data:** Use `query_data` with "SELECT TOP 10 * FROM [table]"
+
+**Common Patterns:**
+- Start with system tables (MSysObjects) for comprehensive view
+- Check for VBA code: `list_vba_modules`
+- Check for forms/reports: `list_forms`, `list_reports`
+
+**Error Handling:**
+- If connection fails: Check database path and ACE installation
+- If table access denied: May be system table (use `query_system_tables`)
+- If query fails: Check Access SQL syntax vs standard SQL
+```
+
+#### Success Criteria
+
+- [ ] LLM context document created (~500-1000 lines)
+- [ ] 10+ common workflows documented
+- [ ] Tool relationships clearly explained
+- [ ] Error recovery strategies included
+- [ ] Performance guidance provided
+- [ ] Security considerations documented
+- [ ] Tested with Claude Code showing improved behavior
+- [ ] v1.1.0 released
+
+#### Deliverables
+
+1. **`.claude/llm_context.md`** - LLM-optimized context document
+2. **Documentation updates** - Reference new context document
+3. **Test results** - Before/after LLM behavior comparison
+4. **Version:** 1.1.0 minor release
+
+---
+
+### 🔐 Phase 6.3: Audit Trail and Security Enhancements
+
+**Timeline:** 4 weeks (3 implementation + 1 documentation)
+**Priority:** MEDIUM-HIGH (Compliance-driven)
+**Status:** 🔴 NOT STARTED
+**Branch:** feature/audit-security-enhancements
+**Target Version:** 1.2.0 (minor version - new features)
+
+#### Objectives
+
+Implement comprehensive audit trail, security management, and database health tools to support GDPR, HIPAA, SOX, and PCI DSS compliance requirements identified in Access best practices analysis.
+
+#### Background
+
+**Gap Analysis Completed:** See [docs/project/FEATURE_PLAN_AUDIT_SECURITY.md](docs/project/FEATURE_PLAN_AUDIT_SECURITY.md)
+
+**Missing Features Identified:**
+- ❌ No audit trail implementation (Allen Browne method)
+- ❌ No user/role security schema
+- ❌ No permission management
+- ❌ No referential integrity validation
+- ❌ No orphaned record detection
+- ❌ No database health metrics
+- ❌ No data type validation
+
+**Compliance Impact:**
+- **GDPR:** Audit trails for data access/modification
+- **HIPAA:** Access controls and comprehensive audit logging
+- **SOX:** Financial data change tracking and approval workflows
+- **PCI DSS:** Cardholder data access logging
+
+#### Implementation Plan
+
+**Phase 6.3.1: Audit Trail Tools (Week 1)**
+- [ ] Create IAuditSecurityService interface
+- [ ] Implement audit trail service methods
+- [ ] Create AuditSecurityTools class
+- [ ] Implement 6 audit trail tools:
+  - [ ] `create_audit_table` - Allen Browne comprehensive method
+  - [ ] `add_audit_fields` - Simplified CreateBy/ModBy approach
+  - [ ] `create_error_log_table` - Standardized error logging
+  - [ ] `log_audit_event` - Manual audit event logging
+  - [ ] `query_audit_trail` - Audit history queries
+  - [ ] `validate_audit_trail` - Integrity verification
+- [ ] Write 60+ unit tests
+- [ ] Write integration tests
+- [ ] Document tools
+
+**Phase 6.3.2: Security Management Tools (Week 2)**
+- [ ] Implement security management service methods
+- [ ] Implement 5 security tools:
+  - [ ] `create_security_schema` - tblUsers/tblRoles/tblPermissions
+  - [ ] `create_user` - User management
+  - [ ] `assign_role` - Role assignment
+  - [ ] `set_permission` - Object-level permissions
+  - [ ] `check_user_permission` - Permission validation
+- [ ] Write 40+ unit tests
+- [ ] Write integration tests
+- [ ] Document tools
+
+**Phase 6.3.3: Database Health & Validation Tools (Week 3)**
+- [ ] Implement health/validation service methods
+- [ ] Implement 5 health tools:
+  - [ ] `find_orphaned_records` - Referential integrity check
+  - [ ] `validate_referential_integrity` - Comprehensive validation
+  - [ ] `analyze_database_health` - Health assessment
+  - [ ] `get_database_metrics` - Performance metrics
+  - [ ] `validate_data_types` - Data type misuse detection
+- [ ] Write 40+ unit tests
+- [ ] Write integration tests
+- [ ] Document tools
+
+**Phase 6.3.4: Documentation & Release (Week 4)**
+- [ ] Update TOOLS_REFERENCE.md (50 → 66 tools)
+- [ ] Update API_REFERENCE.md with IAuditSecurityService
+- [ ] Create docs/user/AUDIT_SECURITY_GUIDE.md
+- [ ] Update USER_GUIDE.md with audit examples
+- [ ] Update TUTORIAL.md with security scenarios
+- [ ] Create ADR-005-audit-security-design.md
+- [ ] Update CHANGELOG.md
+- [ ] Create v1.2.0 release notes
+- [ ] Package updated MCPB bundle
+- [ ] Create GitHub release
+
+#### Success Criteria
+
+- [ ] All 16 new tools implemented (6 audit + 5 security + 5 health)
+- [ ] 140+ unit tests passing (100% coverage target)
+- [ ] Integration tests passing
+- [ ] Tools documented in TOOLS_REFERENCE.md
+- [ ] Audit trail creates proper Allen Browne structure
+- [ ] Security schema enforces permissions correctly
+- [ ] Health checks detect common issues
+- [ ] Compliance guidance documented
+- [ ] v1.2.0 released
+
+#### Deliverables
+
+1. **New Service:** IAuditSecurityService (Singleton)
+2. **New Tools:** AuditSecurityTools class (16 tools)
+3. **Tests:** 140+ unit tests, integration tests
+4. **Documentation:**
+   - AUDIT_SECURITY_GUIDE.md (new)
+   - ADR-005 (new)
+   - TOOLS_REFERENCE.md (updated 50→66)
+   - API_REFERENCE.md (updated)
+   - USER_GUIDE.md (extended)
+   - TUTORIAL.md (extended)
+5. **Version:** 1.2.0 minor release
+
+**See [docs/project/FEATURE_PLAN_AUDIT_SECURITY.md](docs/project/FEATURE_PLAN_AUDIT_SECURITY.md) for complete details (628 lines).**
+
+---
+
 ### Maintenance Tasks
 
 **Ongoing:**
@@ -994,5 +1366,6 @@ packaging/
 ---
 
 **Last Updated:** 2025-10-09
-**Next Review:** After documentation improvements
+**Next Review:** After Phase 6.1 (Claude Code operability)
 **Version:** 1.0.2 (All phases complete, bug remediation applied)
+**Next Version:** 1.0.3 (Claude Code operability) → 1.1.0 (LLM context) → 1.2.0 (Audit/security)
