@@ -42,7 +42,8 @@ public class AdoxService : IAdoxService
 
             foreach (var modification in modifications)
             {
-                switch (modification.OperationType.ToLowerInvariant())
+                var operationType = modification.OperationType.ToLowerInvariant().Replace("_", "");
+                switch (operationType)
                 {
                     case "addcolumn":
                         AddColumn(columns, modification);

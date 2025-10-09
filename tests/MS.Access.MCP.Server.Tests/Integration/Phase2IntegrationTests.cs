@@ -104,7 +104,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Table '{tableName}' created successfully", text);
+            Assert.Contains($"Successfully created table '{tableName}'", text);
 
             // Verify table exists
             var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
@@ -138,7 +138,12 @@ public class Phase2IntegrationTests : IDisposable
         {
             var operations = new[]
             {
-                new { operation = "add_column", columnName = "Email", dataType = "TEXT", size = 100 }
+                new
+                {
+                    OperationType = "add_column",
+                    ColumnName = "Email",
+                    NewColumnDefinition = new { Name = "Email", DataType = "TEXT", Size = 100 }
+                }
             };
             var operationsJson = JsonSerializer.Serialize(operations);
 

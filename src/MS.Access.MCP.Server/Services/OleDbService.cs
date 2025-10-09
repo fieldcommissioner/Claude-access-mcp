@@ -513,6 +513,36 @@ public class OleDbService : IOleDbService, IDisposable
         return connection;
     }
 
+    /// <summary>
+    /// Refresh connection to clear OleDb schema cache after ADOX operations.
+    /// This is necessary because ADOX creates a separate connection, and the
+    /// existing OleDb connection caches schema metadata.
+    /// </summary>
+    private void RefreshConnectionAfterAdoxOperation(string key)
+    {
+        if (!_connections.TryGetValue(key, out var oldConnection))
+            return;
+
+        var connectionString = oldConnection.ConnectionString;
+        var wasOpen = oldConnection.State == ConnectionState.Open;
+
+        // Dispose old connection
+        oldConnection.Close();
+        oldConnection.Dispose();
+
+        // Create and open new connection
+        var newConnection = new OleDbConnection(connectionString);
+        if (wasOpen)
+        {
+            newConnection.Open();
+        }
+
+        // Replace in dictionary
+        _connections[key] = newConnection;
+
+        _logger.LogDebug("Refreshed connection {Key} to clear schema cache", key);
+    }
+
     private string BuildConnectionString(string path, bool enablePooling)
     {
         var builder = new OleDbConnectionStringBuilder
@@ -651,6 +681,9 @@ public class OleDbService : IOleDbService, IDisposable
         // Use ADOX service to alter table
         _adoxService.AlterTable(connectionString, tableName, modifications);
 
+        // Refresh connection to clear schema cache
+        RefreshConnectionAfterAdoxOperation(key);
+
         _logger.LogInformation("Table {TableName} altered successfully", tableName);
     }
 
@@ -705,6 +738,9 @@ public class OleDbService : IOleDbService, IDisposable
 
         // Use ADOX service to rename table
         _adoxService.RenameTable(connectionString, oldName, newName);
+
+        // Refresh connection to clear schema cache
+        RefreshConnectionAfterAdoxOperation(key);
 
         _logger.LogInformation("Table renamed from {OldName} to {NewName} successfully", oldName, newName);
     }
@@ -818,6 +854,9 @@ public class OleDbService : IOleDbService, IDisposable
         // Use ADOX service to create index
         _adoxService.CreateIndex(connectionString, tableName, definition);
 
+        // Refresh connection to clear schema cache
+        RefreshConnectionAfterAdoxOperation(key);
+
         _logger.LogInformation("Index {IndexName} created successfully on table {TableName}",
             definition.IndexName, tableName);
     }
@@ -845,6 +884,9 @@ public class OleDbService : IOleDbService, IDisposable
 
         // Use ADOX service to drop index
         _adoxService.DropIndex(connectionString, tableName, indexName);
+
+        // Refresh connection to clear schema cache
+        RefreshConnectionAfterAdoxOperation(key);
 
         _logger.LogInformation("Index {IndexName} dropped successfully from table {TableName}",
             indexName, tableName);
