@@ -2,7 +2,7 @@
 
 **Access MCP Server - Claude Desktop Distribution**
 
-Version 1.0.0 | Last Updated: 2025-10-08
+Version 1.0.1 | Last Updated: 2025-10-09
 
 ## Overview
 
@@ -19,7 +19,7 @@ MCPB files (.mcpb) are Desktop Extensions that bundle an entire MCP server—inc
 
 ## Package Details
 
-**File:** `access-mcp-server-v1.0.0.mcpb`
+**File:** `access-mcp-server-1.0.1.mcpb`
 **Size:** 35.8 MB (compressed), 79.5 MB (unpacked)
 **Total Files:** 231
 **Format:** ZIP archive with MCPB manifest
