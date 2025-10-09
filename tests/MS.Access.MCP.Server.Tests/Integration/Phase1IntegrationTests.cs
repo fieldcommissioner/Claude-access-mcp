@@ -400,10 +400,9 @@ public class Phase1IntegrationTests : IDisposable
             enablePooling: false
         );
 
-        _oleDbService.ExecuteNonQuery(
-            _testConnectionKey,
-            "CREATE TABLE TestUpdateTable (ID LONG, Value TEXT(50))"
-        );
+        // Create table using TableManagementTools to avoid SQL syntax issues
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Text\",\"Size\":50}]";
+        TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestUpdateTable", columnsJson);
 
         try
         {
@@ -456,10 +455,9 @@ public class Phase1IntegrationTests : IDisposable
             enablePooling: false
         );
 
-        _oleDbService.ExecuteNonQuery(
-            _testConnectionKey,
-            "CREATE TABLE TestTransactionTable (ID LONG, Value LONG)"
-        );
+        // Create table using TableManagementTools to avoid SQL syntax issues
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Long\"}]";
+        TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestTransactionTable", columnsJson);
 
         try
         {
