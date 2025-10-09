@@ -1520,10 +1520,11 @@ public class ComInteropService : IComInteropService, IDisposable
             // Get Access Application
             app = GetOrCreateApplication(databasePath);
             dynamic currentDb = app.CurrentDb();
-            dynamic currentProject = app.CurrentProject;
+            dynamic? currentProject = null;
 
             try
             {
+                currentProject = app.CurrentProject;
                 // Count objects (with individual error handling for each property)
                 try
                 {
