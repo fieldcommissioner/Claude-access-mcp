@@ -530,6 +530,14 @@ public class OleDbService : IOleDbService, IDisposable
         oldConnection.Close();
         oldConnection.Dispose();
 
+        // Force garbage collection to release any lingering file handles
+        // This helps ensure ADOX changes are fully flushed to disk
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        // Small delay to allow file system to settle
+        System.Threading.Thread.Sleep(100);
+
         // Create and open new connection
         var newConnection = new OleDbConnection(connectionString);
         if (wasOpen)
