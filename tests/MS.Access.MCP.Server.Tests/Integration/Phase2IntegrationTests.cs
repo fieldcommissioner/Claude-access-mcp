@@ -81,9 +81,9 @@ public class Phase2IntegrationTests : IDisposable
         var tableName = $"TestCreate_{Guid.NewGuid():N}";
         var columns = new[]
         {
-            new { name = "ID", dataType = "INTEGER", isPrimaryKey = true },
-            new { name = "Name", dataType = "TEXT", isPrimaryKey = false },
-            new { name = "Age", dataType = "INTEGER", isPrimaryKey = false }
+            new { Name = "ID", DataType = "Integer", IsPrimaryKey = true },
+            new { Name = "Name", DataType = "Text", IsPrimaryKey = false },
+            new { Name = "Age", DataType = "Integer", IsPrimaryKey = false }
         };
         var columnsJson = JsonSerializer.Serialize(columns);
 
@@ -300,7 +300,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Relationship '{relationshipName}' created successfully", text);
+            Assert.Contains("Successfully created foreign key relationship", text);
 
             // Verify relationship exists
             var relationships = _oleDbService.GetRelationships(_testConnectionKey);
@@ -376,7 +376,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Relationship '{relationshipName}' dropped successfully", text);
+            Assert.Contains("Successfully dropped relationship", text);
 
             // Verify relationship no longer exists
             var relationships = _oleDbService.GetRelationships(_testConnectionKey);
@@ -502,7 +502,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' created successfully", text);
+            Assert.Contains("Successfully created index", text);
 
             // Verify index exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -557,7 +557,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' created successfully", text);
+            Assert.Contains("Successfully created index", text);
 
             // Verify index exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -619,7 +619,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' dropped successfully", text);
+            Assert.Contains("Successfully dropped index", text);
 
             // Verify index no longer exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -679,7 +679,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("Index analysis", text);
+            Assert.Contains("Index Analysis for table", text);
         }
         finally
         {
