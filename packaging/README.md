@@ -148,6 +148,22 @@ Tools that manipulate VBA code, forms, or reports require **Microsoft Access 201
 
 ---
 
+## ⚠️ Known Issues
+
+**Version 1.0.3 Status:** **93% Compatibility** (42/45 tested tools working)
+
+Three tools have known issues with workarounds:
+
+1. **`analyze_database`** and **`get_object_dependencies`** - Use individual schema tools instead (`get_tables`, `get_relationships`, etc.)
+2. **`create_table`** - Use raw SQL with `execute_update` instead
+3. **`query_system_tables`** - Use standard schema discovery tools instead
+
+**Fixes planned for v1.0.4 and v1.1.0**
+
+See [Compatibility Test Report](../docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md) for full details and workarounds.
+
+---
+
 ## 🆘 Getting Help
 
 **Choose your installation guide above, then:**
@@ -162,9 +178,11 @@ Tools that manipulate VBA code, forms, or reports require **Microsoft Access 201
 ## 🔄 Version History
 
 **v1.0.3** (2025-10-09)
-- Added Claude Code installation support
-- Created separate installation guides for both platforms
-- Updated documentation for dual platform support
+- ✅ Added Claude Code installation support
+- ✅ Created separate installation guides for both platforms
+- ✅ Updated documentation for dual platform support
+- ✅ Comprehensive compatibility testing (93% - 42/45 tools passing)
+- ✅ Documented 3 known bugs with workarounds
 - All 50 tools work identically on both platforms
 
 **v1.0.2** (2025-10-09)

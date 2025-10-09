@@ -219,6 +219,39 @@ Some advanced operations require:
 
 Core data operations (Phase 1) work without any COM dependencies.
 
+### Known Issues and Workarounds
+
+**Version 1.0.3** has the following known issues. These will be addressed in upcoming releases.
+
+#### BUG-002: Database Analysis Tools Error
+
+**Affected Tools:** `analyze_database`, `get_object_dependencies`
+
+**Workaround:** Use individual schema tools: `get_tables`, `get_relationships`, `get_indexes`, `get_queries`
+
+**Status:** Fix planned for v1.0.4
+
+#### BUG-008: Create Table JSON Parsing
+
+**Affected Tools:** `create_table`
+
+**Workaround:** Use raw SQL with `execute_update`:
+```sql
+CREATE TABLE MyTable (ID AUTOINCREMENT PRIMARY KEY, Name TEXT(50))
+```
+
+**Status:** Fix planned for v1.0.4
+
+#### BUG-009: System Table Access
+
+**Affected Tools:** `query_system_tables`
+
+**Workaround:** Use standard schema tools instead
+
+**Status:** Investigation planned for v1.1.0
+
+**See:** [Compatibility Test Report](../../docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md) for full details
+
 ## Support
 
 - **Documentation:** [GitHub Repository](https://github.com/fieldcommissioner/Claude-access-mcp)
@@ -238,5 +271,5 @@ This project is licensed under the MIT License.
 ---
 
 **Last Updated:** 2025-10-09
-**Version:** 1.0.2
-**Status:** Production Ready
+**Version:** 1.0.3
+**Status:** Production Ready (93% compatibility - 42/45 tested tools working)

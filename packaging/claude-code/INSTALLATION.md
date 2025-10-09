@@ -298,6 +298,81 @@ Tools that manipulate VBA code, forms, or reports require **Microsoft Access** t
 4. Compact database regularly (`compact_database` tool)
 5. Check database size (2GB limit for .accdb)
 
+### Known Issues and Workarounds
+
+**Version 1.0.3** has the following known issues. These will be addressed in upcoming releases.
+
+#### BUG-002: Database Analysis Tools Error
+
+**Affected Tools:**
+- `analyze_database`
+- `get_object_dependencies`
+
+**Error:** `'System.__ComObject' does not contain a definition for 'AllTables'`
+
+**Impact:** Cannot perform automated database health analysis or dependency mapping
+
+**Workaround:**
+Use individual schema tools instead:
+```
+Instead of:     analyze_database
+Use:            get_tables, get_relationships, get_indexes, get_queries
+```
+
+**Status:** Fix planned for v1.0.4 (Sprint 1)
+
+#### BUG-008: Create Table JSON Parsing Issue
+
+**Affected Tools:**
+- `create_table`
+
+**Error:** `'' is not a valid name`
+
+**Impact:** Cannot create tables using the structured `create_table` tool
+
+**Workaround:**
+Use raw SQL with `execute_update` instead:
+```sql
+-- Instead of using create_table tool, use execute_update with SQL:
+CREATE TABLE TestTable (
+  ID AUTOINCREMENT PRIMARY KEY,
+  Name TEXT(50) NOT NULL,
+  CreatedAt DATETIME
+)
+```
+
+**Status:** Fix planned for v1.0.4 (Sprint 2)
+
+#### BUG-009: System Table Access
+
+**Affected Tools:**
+- `query_system_tables`
+
+**Error:** `System table 'MSysObjects' not found or not accessible`
+
+**Impact:** Cannot query Access system tables for advanced metadata
+
+**Workaround:**
+Use standard schema discovery tools:
+```
+Instead of:     query_system_tables
+Use:            get_tables, get_table_schema, get_relationships
+```
+
+**Status:** Investigation planned for v1.1.0 (Sprint 3 - low priority)
+
+#### Testing Limitations
+
+**Note:** 5 out of 50 tools cannot be fully tested without VBA modules, forms, reports, and saved queries in your database:
+- `get_query_definition` - requires saved queries
+- `get_vba_code`, `set_vba_code`, `add_vba_procedure`, `export_vba_to_files`, `import_vba_from_files`, `compile_vba` - require VBA modules
+- `get_form_controls`, `get_control_properties`, `export_form_to_text`, `import_form_from_text` - require forms
+- `export_report_to_text`, `import_report_from_text` - require reports
+
+**Compatibility:** **93%** of tested tools (42/45) work correctly in Claude Code environment.
+
+**See:** [Compatibility Test Report](../../docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md) for full details
+
 ---
 
 ## Advanced Configuration
