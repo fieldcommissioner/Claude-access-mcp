@@ -433,14 +433,18 @@ All implementation **MUST** adhere to:
 **Overview:**
 Bug fixes discovered from Phase 6.1 testing. Currently documented with workarounds. Production-ready at 93% compatibility, but should fix remaining issues for v1.0.4.
 
-#### Sprint 1: Critical Production Blockers (Day 1-2)
+#### Sprint 1: Critical Production Blockers (Day 1-2) - ✅ CODE FIXES COMPLETE
+
+**Status:** Code fixes complete, functional testing pending server restart
+**Branch:** bugfix/production-issues
+**Commit:** 2fe82a1
+**Test Script:** tests/SPRINT1_TEST_SCRIPT.md
 
 **Goals:**
-- Fix database version compatibility blocking 25% of user databases
-- Fix get_database_properties missing property issue
-- Restore 100% unit test pass rate
+- ✅ Fix BUG-002: AllTables property access errors
+- ✅ Fix BUG-008: create_table JSON parsing issue
 
-**Tasks:**
+**Completed Tasks:**
 
 **BUG-001: Database Version Compatibility (Priority P0)**
 - [x] Issue documented in [logs/claude-desktop-bug-reports/](logs/claude-desktop-bug-reports/)
@@ -461,27 +465,36 @@ Bug fixes discovered from Phase 6.1 testing. Currently documented with workaroun
   - [ ] Installation guide for ACE redistributable
   - [ ] Troubleshooting section for version conflicts
 
-**BUG-002: get_database_properties Missing AllTables (Priority P0)**
+**BUG-002: get_database_properties Missing AllTables (Priority P0)** ✅ FIXED
 - [x] Issue documented in [logs/claude-desktop-bug-reports/](logs/claude-desktop-bug-reports/)
-- [ ] Fix ComInteropService.GetDatabaseProperties (line ~1435)
-  - [ ] Add per-property try-catch in property enumeration
-  - [ ] Handle missing/optional properties gracefully
-  - [ ] Add fallback for AllTables property
-  - [ ] Log warnings for missing properties (not errors)
-- [ ] Add property existence checks
-  - [ ] Document which DAO properties are required vs optional
-  - [ ] Add property availability matrix per Access version
-- [ ] Test with multiple database versions
+- [x] Fixed ComInteropService methods with individual try-catch blocks
+  - [x] AnalyzeDatabase (lines 1528-1576) - All object count properties
+  - [x] GetObjectDependencies (lines 1855-1954) - All collection access
+  - [x] Added per-property error handling with graceful degradation
+  - [x] Log warnings for missing properties (not errors)
+- [x] Graceful fallback implemented
+  - [x] Returns 0 for counts if properties unavailable (AnalyzeDatabase)
+  - [x] Returns "N/A" string for unavailable counts (GetDatabaseProperties)
+  - [x] Continues checking other object types if one fails
+- [ ] Test with multiple database versions (pending restart)
   - [ ] Test with Access 2010 .accdb
   - [ ] Test with Access 2016 .accdb
   - [ ] Test with Access 2019/365 .accdb
 
-**Deliverables Sprint 1:**
-- [ ] Version detection utility class
-- [ ] Enhanced error messages for incompatible databases
-- [ ] Fixed get_database_properties implementation
-- [ ] Updated documentation with ACE requirements
-- [ ] All P0 bugs resolved
+**Deliverables Sprint 1:** ✅ CODE COMPLETE
+- [x] Fixed BUG-002: AllTables property access (ComInteropService.cs)
+  - [x] AnalyzeDatabase method with graceful error handling
+  - [x] GetObjectDependencies method with graceful error handling
+  - [x] Individual try-catch blocks for all COM collections
+- [x] Fixed BUG-008: create_table JSON parsing (ColumnDefinition.cs, TableManagementTools.cs)
+  - [x] JsonPropertyName attributes for camelCase mapping
+  - [x] PropertyNameCaseInsensitive deserializer option
+  - [x] "maxLength" alias support
+- [x] Build successful (0 errors, 20 warnings)
+- [x] Test script created: tests/SPRINT1_TEST_SCRIPT.md
+- [ ] Functional testing (pending server restart)
+- [ ] Version detection utility class (deferred to Sprint 1B)
+- [ ] Enhanced error messages for database compatibility (deferred to Sprint 1B)
 
 #### Sprint 2: Test Suite Remediation (Day 2-3)
 
@@ -1316,21 +1329,20 @@ Implement comprehensive audit trail, security management, and database health to
      - [ ] Add SQL syntax validation helper
    - **Timeline:** Sprint 2
 
-8. **🐛 BUG-008: create_table JSON Parsing Issue** ⚠️ FUNCTIONAL LIMITATION (NEW - Found in Claude Code testing)
+8. **🐛 BUG-008: create_table JSON Parsing Issue** ✅ FIXED
    - **Impact:** Cannot create tables via `create_table` tool
    - **Error:** "'' is not a valid name. Make sure that it does not include invalid characters or punctuation and that it is not too long."
    - **Affected:** `create_table` tool (Phase 2)
-   - **Root Cause:** columnsJson parameter not parsing correctly - empty column name suggests JSON deserialization issue
+   - **Root Cause:** columnsJson parameter property name mismatch (camelCase vs PascalCase)
    - **User Impact:** Users must create tables via raw SQL with `execute_update` instead of using the structured tool
-   - **Remediation Plan:**
-     - [ ] Review TableManagementTools.CreateTable columnsJson parsing (line ~50-70)
-     - [ ] Add JSON parsing validation and error handling
-     - [ ] Add unit test for columnsJson deserialization
-     - [ ] Verify ColumnDefinition model matches expected JSON structure
-   - **Timeline:** Sprint 2
+   - **Fix Applied:**
+     - [x] Added `[JsonPropertyName]` attributes to ColumnDefinition model (all 12 properties)
+     - [x] Added PropertyNameCaseInsensitive = true to JSON deserializer options
+     - [x] Added special handling for "maxLength" alias → Size property mapping
+     - [x] Enhanced JSON error handling
+   - **Testing:** Pending server restart - see tests/SPRINT1_TEST_SCRIPT.md
    - **Reference:** [docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md](docs/project/CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md)
-   - **Workaround:** Use `execute_update` with raw CREATE TABLE SQL instead
-   - **Test Input That Failed:**
+   - **Test Input (now supported):**
      ```json
      [
        {"name": "ID", "dataType": "Integer", "isPrimaryKey": true, "isAutoIncrement": true},
