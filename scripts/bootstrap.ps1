@@ -54,6 +54,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+# Refresh environment variables to pick up newly installed tools
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
 # Initialize logging
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $scriptDir = $PSScriptRoot
@@ -125,18 +128,25 @@ Write-Header "Step 1: Checking Prerequisites"
 $allPrereqsMet = $true
 
 # Check .NET SDK
-$allPrereqsMet = $allPrereqsMet -and (Test-Prerequisite ".NET SDK 8.0" {
-    $dotnetVersion = dotnet --version 2>&1
-    if ($dotnetVersion -match "^8\.") {
-        Write-Log "  Version: $dotnetVersion"
-        return $true
+$allPrereqsMet = $allPrereqsMet -and (Test-Prerequisite ".NET SDK" {
+    try {
+        # Refresh environment variables in current session
+        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
+        $dotnetVersion = & dotnet --version 2>&1
+        if ($LASTEXITCODE -eq 0) {
+            Write-Log "  Version: $dotnetVersion"
+            return $true
+        }
+    } catch {
+        # dotnet not found
     }
     return $false
-} "Install .NET 8.0 SDK from https://dotnet.microsoft.com/download")
+} "Install .NET SDK from https://dotnet.microsoft.com/download")
 
 # Check PowerShell version
-$allPrereqsMet = $allPrereqsMet -and (Test-Prerequisite "PowerShell 7.0+" {
-    if ($PSVersionTable.PSVersion.Major -ge 7) {
+$allPrereqsMet = $allPrereqsMet -and (Test-Prerequisite "PowerShell 5.1+" {
+    if ($PSVersionTable.PSVersion.Major -ge 5) {
         Write-Log "  Version: $($PSVersionTable.PSVersion)"
         return $true
     }

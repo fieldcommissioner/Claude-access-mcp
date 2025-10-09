@@ -46,6 +46,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+# Refresh environment variables to pick up dotnet and other tools
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
 # Initialize logging
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $scriptDir = $PSScriptRoot
