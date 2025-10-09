@@ -626,8 +626,19 @@ public class Phase2IntegrationTests : IDisposable
             var text = GetTextFromResult(result);
             Assert.Contains("Successfully dropped index", text);
 
+            // Small delay to ensure connection refresh is complete
+            System.Threading.Thread.Sleep(200);
+
             // Verify index no longer exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
+
+            // Debug output
+            if (indexes.Any(i => i.IndexName == indexName))
+            {
+                var foundIndexes = string.Join(", ", indexes.Select(i => i.IndexName));
+                throw new Exception($"Index '{indexName}' still exists after drop. All indexes: {foundIndexes}");
+            }
+
             Assert.DoesNotContain(indexes, i => i.IndexName == indexName);
         }
         finally

@@ -8,7 +8,7 @@
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
 
-> **🐛 v1.0.2 Bug Remediation Sprint 1 (Oct 9, 2025):** Fixed critical database version compatibility issue (BUG-001) affecting 25% of databases and get_database_properties property enumeration (BUG-002). Added ACE version detection, pre-flight compatibility validation, and enhanced error messages. See [BUG_REMEDIATION_PLAN.md](docs/BUG_REMEDIATION_PLAN.md) for details.
+> **🐛 v1.0.2 Bug Remediation Sprint 2 (Oct 9, 2025):** Fixed ADOX schema caching issue affecting table alterations, renames, and index operations. Resolved Access SQL reserved keyword conflicts and race condition in DropIndex. Test pass rate improved from 96.6% to 98.2% (+8 tests fixed). See [BUG_REMEDIATION_PLAN.md](docs/BUG_REMEDIATION_PLAN.md) for details.
 
 ---
 
@@ -27,9 +27,9 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 ### Quick Stats
 
 - **Tools Implemented:** 50/50 (100%) 🎉
-- **Version:** 1.0.1 (Critical hotfix - ILogger parameter bug fixed)
+- **Version:** 1.0.2 (Bug remediation sprint - ADOX caching and edge cases fixed)
 - **Build Status:** ✅ Passing (0 errors, 19 warnings)
-- **Test Coverage:** 97.6% (489/501 tests passing) - Up from 96.6%
+- **Test Coverage:** 98.2% (492/501 tests passing) - Up from 96.6%
 - **Current Phase:** ✅ All 5 Phases Complete!
 
 ---
@@ -76,8 +76,11 @@ cd Claude-Access-MCP
 # Build project
 dotnet build
 
-# Run tests (when available)
+# Run tests
 dotnet test
+
+# Note: 9 Phase 3 (VBA) tests will skip unless VBA access is enabled
+# See docs/QUICK_START_VBA_TESTS.md for instructions
 ```
 
 ### Configuration

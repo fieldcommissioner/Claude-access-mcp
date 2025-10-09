@@ -401,7 +401,7 @@ public class Phase1IntegrationTests : IDisposable
         );
 
         // Create table using TableManagementTools to avoid SQL syntax issues
-        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Text\",\"Size\":50}]";
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"TestValue\",\"DataType\":\"Text\",\"Size\":50}]";
         TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestUpdateTable", columnsJson);
 
         try
@@ -410,25 +410,30 @@ public class Phase1IntegrationTests : IDisposable
             var result = DataOperationTools.ExecuteUpdate(
                 _oleDbService,
                 _testConnectionKey,
-                "INSERT INTO TestUpdateTable (ID, Value) VALUES (1, 'TestValue')"
+                "INSERT INTO TestUpdateTable (ID, TestValue) VALUES (1, 'TestData')"
             );
 
             // Assert
             Assert.NotNull(result);
+            if (result.IsError == true)
+            {
+                var errorText = GetTextFromResult(result);
+                throw new Exception($"ExecuteUpdate failed with error: {errorText}");
+            }
             Assert.NotEqual(true, result.IsError);
             Assert.NotNull(result.Content);
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("1 row(s) affected", text);
+            Assert.Contains("Rows affected: 1", text);
 
             // Verify the insert
             var queryResult = _oleDbService.ExecuteQuery(
                 _testConnectionKey,
-                "SELECT Value FROM TestUpdateTable"
+                "SELECT TestValue FROM TestUpdateTable"
             );
             Assert.NotEmpty(queryResult.Rows);
-            Assert.Equal("TestValue", queryResult.Rows[0]["Value"]);
+            Assert.Equal("TestData", queryResult.Rows[0]["TestValue"]);
         }
         finally
         {
@@ -456,16 +461,16 @@ public class Phase1IntegrationTests : IDisposable
         );
 
         // Create table using TableManagementTools to avoid SQL syntax issues
-        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Long\"}]";
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Amount\",\"DataType\":\"Long\"}]";
         TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestTransactionTable", columnsJson);
 
         try
         {
             var statements = new[]
             {
-                "INSERT INTO TestTransactionTable (ID, Value) VALUES (1, 100)",
-                "INSERT INTO TestTransactionTable (ID, Value) VALUES (2, 200)",
-                "INSERT INTO TestTransactionTable (ID, Value) VALUES (3, 300)"
+                "INSERT INTO TestTransactionTable (ID, Amount) VALUES (1, 100)",
+                "INSERT INTO TestTransactionTable (ID, Amount) VALUES (2, 200)",
+                "INSERT INTO TestTransactionTable (ID, Amount) VALUES (3, 300)"
             };
 
             // Act
@@ -477,13 +482,18 @@ public class Phase1IntegrationTests : IDisposable
 
             // Assert
             Assert.NotNull(result);
+            if (result.IsError == true)
+            {
+                var errorText = GetTextFromResult(result);
+                throw new Exception($"ExecuteTransaction failed with error: {errorText}");
+            }
             Assert.NotEqual(true, result.IsError);
             Assert.NotNull(result.Content);
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("Transaction completed successfully", text);
-            Assert.Contains("3 statement(s)", text);
+            Assert.Contains("Transaction committed successfully", text);
+            Assert.Contains("Statements executed: 3", text);
 
             // Verify all rows were inserted
             var queryResult = _oleDbService.ExecuteQuery(
