@@ -91,23 +91,37 @@ function Test-Prerequisite {
     param(
         [string]$Name,
         [scriptblock]$Check,
-        [string]$ErrorMessage
+        [string]$ErrorMessage,
+        [switch]$Optional
     )
 
     Write-Host "Checking $Name... " -NoNewline
     try {
         $result = & $Check
         if ($result) {
-            Write-Log "OK - $Name" "SUCCESS"
+            Write-Host "OK" -ForegroundColor Green
+            Write-Log "  $Name detected" "SUCCESS"
             return $true
         } else {
-            Write-Log "MISSING - $Name" "ERROR"
-            Write-Log $ErrorMessage "ERROR"
+            if ($Optional) {
+                Write-Host "NOT FOUND (optional)" -ForegroundColor Yellow
+                Write-Log "  $Name not found (optional)" "WARN"
+            } else {
+                Write-Host "MISSING" -ForegroundColor Red
+                Write-Log "  $Name missing" "ERROR"
+                Write-Log "  $ErrorMessage" "ERROR"
+            }
             return $false
         }
     } catch {
-        Write-Log "ERROR - $Name : $($_.Exception.Message)" "ERROR"
-        Write-Log $ErrorMessage "ERROR"
+        if ($Optional) {
+            Write-Host "NOT FOUND (optional)" -ForegroundColor Yellow
+            Write-Log "  $Name not found: $($_.Exception.Message)" "WARN"
+        } else {
+            Write-Host "ERROR" -ForegroundColor Red
+            Write-Log "  $Name check failed: $($_.Exception.Message)" "ERROR"
+            Write-Log "  $ErrorMessage" "ERROR"
+        }
         return $false
     }
 }
@@ -154,16 +168,31 @@ $allPrereqsMet = $allPrereqsMet -and (Test-Prerequisite "PowerShell 5.1+" {
 } "Install PowerShell 7+ from https://github.com/PowerShell/PowerShell")
 
 # Check Access Database Engine (optional but recommended)
-Test-Prerequisite "Access Database Engine" {
-    $acePath = "C:\Program Files (x86)\Microsoft Office\root\Office16\ACEoledb.DLL"
-    $acePath2 = "C:\Program Files\Microsoft Office\root\Office16\ACEOLEDB.DLL"
-    $acePath3 = "C:\Program Files (x86)\Common Files\Microsoft Shared\OFFICE16\ACEOLEDB.DLL"
-
-    if ((Test-Path $acePath) -or (Test-Path $acePath2) -or (Test-Path $acePath3)) {
+$aceDetected = Test-Prerequisite "Access Database Engine (ADODB)" -Optional {
+    try {
+        # Try to create ADODB Connection - best way to verify ACE is working
+        $conn = New-Object -ComObject ADODB.Connection
+        [System.Runtime.InteropServices.Marshal]::ReleaseComObject($conn) | Out-Null
         return $true
+    } catch {
+        # COM object creation failed - try checking for DLL files
+        $acePaths = @(
+            "C:\Program Files\Microsoft Office\root\Office16\ACEOLEDB.DLL",
+            "C:\Program Files (x86)\Microsoft Office\root\Office16\ACEOLEDB.DLL",
+            "C:\Program Files\Common Files\Microsoft Shared\Office16\ACEOLEDB.DLL",
+            "C:\Program Files (x86)\Common Files\Microsoft Shared\Office16\ACEOLEDB.DLL",
+            "C:\Windows\System32\aceoledb.dll",
+            "C:\Windows\SysWOW64\aceoledb.dll"
+        )
+
+        foreach ($path in $acePaths) {
+            if (Test-Path $path) {
+                return $true
+            }
+        }
+        return $false
     }
-    return $false
-} "Install Access Database Engine 2016 Redistributable (recommended for full functionality)"
+} "Download from: https://www.microsoft.com/en-us/download/details.aspx?id=54920"
 
 if (-not $allPrereqsMet) {
     Write-Log "Critical prerequisites missing. Please install required components." "ERROR"
