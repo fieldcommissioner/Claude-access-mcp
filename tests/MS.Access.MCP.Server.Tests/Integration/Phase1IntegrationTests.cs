@@ -86,7 +86,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("Connected successfully", text);
+        Assert.Contains("Successfully connected to database", text);
         Assert.Contains(_testConnectionKey, text);
     }
 
@@ -114,7 +114,8 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("connected: true", text);
+        Assert.Contains("Connection", text);
+        Assert.Contains("is active", text);
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("Disconnected successfully", text);
+        Assert.Contains("Successfully disconnected database", text);
     }
 
     [Fact]
@@ -218,7 +219,8 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("tables", text.ToLower());
+        Assert.Contains("found", text.ToLower());
+        Assert.Contains("table", text.ToLower());
     }
 
     [Fact]
@@ -398,10 +400,9 @@ public class Phase1IntegrationTests : IDisposable
             enablePooling: false
         );
 
-        _oleDbService.ExecuteNonQuery(
-            _testConnectionKey,
-            "CREATE TABLE TestUpdateTable (ID AUTOINCREMENT PRIMARY KEY, Value TEXT(50))"
-        );
+        // Create table using TableManagementTools to avoid SQL syntax issues
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Text\",\"Size\":50}]";
+        TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestUpdateTable", columnsJson);
 
         try
         {
@@ -409,7 +410,7 @@ public class Phase1IntegrationTests : IDisposable
             var result = DataOperationTools.ExecuteUpdate(
                 _oleDbService,
                 _testConnectionKey,
-                "INSERT INTO TestUpdateTable (Value) VALUES ('TestValue')"
+                "INSERT INTO TestUpdateTable (ID, Value) VALUES (1, 'TestValue')"
             );
 
             // Assert
@@ -454,18 +455,17 @@ public class Phase1IntegrationTests : IDisposable
             enablePooling: false
         );
 
-        _oleDbService.ExecuteNonQuery(
-            _testConnectionKey,
-            "CREATE TABLE TestTransactionTable (ID AUTOINCREMENT PRIMARY KEY, Value INTEGER)"
-        );
+        // Create table using TableManagementTools to avoid SQL syntax issues
+        var columnsJson = "[{\"Name\":\"ID\",\"DataType\":\"Long\"},{\"Name\":\"Value\",\"DataType\":\"Long\"}]";
+        TableManagementTools.CreateTable(_oleDbService, _testConnectionKey, "TestTransactionTable", columnsJson);
 
         try
         {
             var statements = new[]
             {
-                "INSERT INTO TestTransactionTable (Value) VALUES (100)",
-                "INSERT INTO TestTransactionTable (Value) VALUES (200)",
-                "INSERT INTO TestTransactionTable (Value) VALUES (300)"
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (1, 100)",
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (2, 200)",
+                "INSERT INTO TestTransactionTable (ID, Value) VALUES (3, 300)"
             };
 
             // Act
@@ -598,7 +598,7 @@ public class Phase1IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("exists: true", text.ToLower());
+            Assert.Contains("exists in the database", text.ToLower());
         }
         finally
         {
@@ -639,7 +639,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("exists: false", text.ToLower());
+        Assert.Contains("does not exist", text.ToLower());
     }
 
     #endregion

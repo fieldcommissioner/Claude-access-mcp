@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Services;
 using MS.Access.MCP.Server.Configuration;
+using MS.Access.MCP.Server.Utilities;
 
 namespace MS.Access.MCP.Server;
 
@@ -46,10 +47,52 @@ public class Program
 
         // Build and run
         var host = builder.Build();
-        
+
         var logger = host.Services.GetRequiredService<ILogger<Program>>();
-        logger.LogInformation("Access MCP Server v2.0 starting...");
-        
+        logger.LogInformation("Access MCP Server v1.0.2 starting...");
+
+        // Perform startup diagnostics
+        PerformStartupDiagnostics(logger);
+
         await host.RunAsync();
+    }
+
+    /// <summary>
+    /// Performs startup diagnostics to check system compatibility.
+    /// </summary>
+    private static void PerformStartupDiagnostics(ILogger<Program> logger)
+    {
+        logger.LogInformation("Performing startup diagnostics...");
+
+        // Check Access Database Engine installation
+        var aceInfo = AceVersionDetector.GetInstalledVersion();
+
+        if (!aceInfo.IsInstalled)
+        {
+            logger.LogWarning("Access Database Engine (ACE) not detected on this system");
+            logger.LogWarning("Database operations will fail until ACE is installed");
+            logger.LogWarning("Download ACE from: https://www.microsoft.com/download/details.aspx?id=54920");
+        }
+        else
+        {
+            logger.LogInformation("Access Database Engine detected: {Version}", aceInfo.Version);
+
+            if (!aceInfo.IsCompatibleVersion)
+            {
+                logger.LogWarning("Detected ACE version ({Version}) is older than recommended", aceInfo.Version);
+                logger.LogWarning("Some databases may be incompatible. Recommended: ACE 2016 or later");
+                logger.LogWarning("Consider upgrading from: https://www.microsoft.com/download/details.aspx?id=54920");
+            }
+            else if (aceInfo.MajorVersion < 16)
+            {
+                logger.LogInformation("ACE version is compatible but not latest. Consider upgrading to ACE 2016+ for best compatibility");
+            }
+            else
+            {
+                logger.LogInformation("ACE version is up to date and fully compatible");
+            }
+        }
+
+        logger.LogInformation("Startup diagnostics complete");
     }
 }

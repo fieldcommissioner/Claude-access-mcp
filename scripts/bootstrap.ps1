@@ -251,7 +251,7 @@ try {
         $buildOutput | Out-File $bootstrapLog -Append -Encoding UTF8
 
         # Verify binary exists
-        $binaryPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0\MS.Access.MCP.Server.exe"
+        $binaryPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0-windows\win-x64\access-mcp-server.exe"
         if (Test-Path $binaryPath) {
             Write-Log "Binary created: $binaryPath" "SUCCESS"
         } else {

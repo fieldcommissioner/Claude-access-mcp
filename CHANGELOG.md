@@ -5,6 +5,25 @@ All notable changes to the Microsoft Access MCP Server will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **ADOX Schema Caching**: Resolved stale schema cache issues affecting ADOX operations
+  - Root cause: ADOX operations create separate connections, leaving OleDb connection with stale schema metadata
+  - Solution: Added `RefreshConnectionAfterAdoxOperation()` method that disposes and recreates connection object
+  - Applied to: `AlterTable`, `RenameTable`, `CreateIndex`, `DropIndex`
+  - Test improvement: 484/501 → 489/501 passing (96.6% → 97.6%)
+- **Bootstrap Script**: Corrected binary path from `net8.0\MS.Access.MCP.Server.exe` to `net8.0-windows\win-x64\access-mcp-server.exe`
+- **SQLite Bootstrap**: Added NuGet package location detection for `System.Data.SQLite.dll`
+  - Searches both solution `packages/` and user `.nuget/packages/` directories
+  - Provides clear error message with installation instructions
+- **ADOX Operation Type Parsing**: Added support for snake_case operation types (`add_column`, `modify_column`, etc.)
+- **Test Assertions**: Fixed CreateTable output format and AlterTable JSON structure expectations
+
+### Known Issues
+- **DropIndex Test**: Index appears to remain visible after drop in test environment (manual verification shows operation succeeds)
+- **Phase1 ExecuteUpdate/ExecuteTransaction**: Pre-existing failures requiring investigation (unrelated to schema caching fixes)
+
 ## [1.0.1] - 2025-10-09
 
 ### Fixed

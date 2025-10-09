@@ -3,6 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Services;
+using MS.Access.MCP.Server.Utilities;
 
 namespace MS.Access.MCP.Server.Tools;
 
@@ -57,6 +58,43 @@ public static class ConnectionTools
                         }
                     ]
                 };
+            }
+
+            // Validate database compatibility with installed ACE version (only if file exists)
+            if (File.Exists(path))
+            {
+                var compatibilityResult = AceVersionDetector.ValidateDatabaseCompatibility(path);
+                if (!compatibilityResult.IsCompatible)
+                {
+                    var errorMessage = $"Error: Database compatibility issue\n\n" +
+                                     $"{compatibilityResult.ErrorMessage}\n\n" +
+                                     $"Database: {path}\n" +
+                                     $"Required: {compatibilityResult.RequiredVersion}\n" +
+                                     $"Installed: {compatibilityResult.InstalledVersion}";
+
+                    if (compatibilityResult.DetectedFormat != null)
+                    {
+                        errorMessage += $"\nDetected Format: {compatibilityResult.DetectedFormat}";
+                    }
+
+                    if (compatibilityResult.RemediationSteps != null)
+                    {
+                        errorMessage += "\n\nHow to fix:\n" + string.Join("\n", compatibilityResult.RemediationSteps);
+                    }
+
+                    return new CallToolResult
+                    {
+                        IsError = true,
+                        Content =
+                        [
+                            new TextContentBlock
+                            {
+                                Text = errorMessage,
+                                Type = "text"
+                            }
+                        ]
+                    };
+                }
             }
 
             // Defensive: handle nullable parameter

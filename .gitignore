@@ -94,3 +94,5 @@ secrets.json
 packaging/server/
 dist/
 *.mcpb
+# Troubleshooting scripts
+scripts/test-*.ps1

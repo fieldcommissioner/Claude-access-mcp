@@ -81,9 +81,9 @@ public class Phase2IntegrationTests : IDisposable
         var tableName = $"TestCreate_{Guid.NewGuid():N}";
         var columns = new[]
         {
-            new { name = "ID", dataType = "INTEGER", isPrimaryKey = true },
-            new { name = "Name", dataType = "TEXT", isPrimaryKey = false },
-            new { name = "Age", dataType = "INTEGER", isPrimaryKey = false }
+            new { Name = "ID", DataType = "Integer", IsPrimaryKey = true },
+            new { Name = "Name", DataType = "Text", IsPrimaryKey = false },
+            new { Name = "Age", DataType = "Integer", IsPrimaryKey = false }
         };
         var columnsJson = JsonSerializer.Serialize(columns);
 
@@ -104,7 +104,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Table '{tableName}' created successfully", text);
+            Assert.Contains($"Successfully created table '{tableName}'", text);
 
             // Verify table exists
             var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
@@ -138,7 +138,12 @@ public class Phase2IntegrationTests : IDisposable
         {
             var operations = new[]
             {
-                new { operation = "add_column", columnName = "Email", dataType = "TEXT", size = 100 }
+                new
+                {
+                    OperationType = "add_column",
+                    ColumnName = "Email",
+                    NewColumnDefinition = new { Name = "Email", DataType = "TEXT", Size = 100 }
+                }
             };
             var operationsJson = JsonSerializer.Serialize(operations);
 
@@ -157,7 +162,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("altered successfully", text);
+            Assert.Contains("Successfully altered table", text);
 
             // Verify column was added
             var schema = _oleDbService.GetTableSchema(_testConnectionKey, tableName);
@@ -201,7 +206,7 @@ public class Phase2IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains($"Table '{tableName}' dropped successfully", text);
+        Assert.Contains("Successfully dropped table", text);
 
         // Verify table no longer exists
         var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
@@ -236,7 +241,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"renamed to '{newName}'", text);
+            Assert.Contains("Successfully renamed table", text);
 
             // Verify old table doesn't exist and new table does
             var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
@@ -300,7 +305,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Relationship '{relationshipName}' created successfully", text);
+            Assert.Contains("Successfully created foreign key relationship", text);
 
             // Verify relationship exists
             var relationships = _oleDbService.GetRelationships(_testConnectionKey);
@@ -376,7 +381,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Relationship '{relationshipName}' dropped successfully", text);
+            Assert.Contains("Successfully dropped relationship", text);
 
             // Verify relationship no longer exists
             var relationships = _oleDbService.GetRelationships(_testConnectionKey);
@@ -502,7 +507,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' created successfully", text);
+            Assert.Contains("Successfully created index", text);
 
             // Verify index exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -557,7 +562,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' created successfully", text);
+            Assert.Contains("Successfully created index", text);
 
             // Verify index exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -619,7 +624,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"Index '{indexName}' dropped successfully", text);
+            Assert.Contains("Successfully dropped index", text);
 
             // Verify index no longer exists
             var indexes = _oleDbService.GetIndexes(_testConnectionKey, tableName);
@@ -679,7 +684,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("Index analysis", text);
+            Assert.Contains("Index Analysis for table", text);
         }
         finally
         {

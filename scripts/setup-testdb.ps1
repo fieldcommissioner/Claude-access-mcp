@@ -225,8 +225,20 @@ if ($createSqlite) {
             Remove-Item $sqliteDbPath -Force
         }
 
+        # Try to find System.Data.SQLite.dll from NuGet packages
+        $sqliteDllPaths = @(
+            (Get-ChildItem -Path (Join-Path $solutionDir "packages") -Filter "System.Data.SQLite.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName,
+            (Get-ChildItem -Path "$env:USERPROFILE\.nuget\packages\system.data.sqlite.core" -Filter "System.Data.SQLite.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+        )
+
+        $sqliteDll = $sqliteDllPaths | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+
+        if (-not $sqliteDll) {
+            throw "System.Data.SQLite.dll not found. Install via: Install-Package System.Data.SQLite.Core"
+        }
+
         # Load SQLite assembly
-        Add-Type -Path "System.Data.SQLite.dll" -ErrorAction SilentlyContinue
+        Add-Type -Path $sqliteDll -ErrorAction Stop
 
         # Create SQLite database
         $connectionString = "Data Source=$sqliteDbPath;Version=3;"

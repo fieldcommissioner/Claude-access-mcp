@@ -1367,13 +1367,58 @@ public class ComInteropService : IComInteropService, IDisposable
                     _logger.LogDebug(ex, "Could not read DAO properties");
                 }
 
-                // Get object counts using CurrentProject
+                // Get object counts using CurrentProject (with individual error handling)
                 dynamic currentProject = app.CurrentProject;
-                properties["Objects.TableCount"] = currentProject.AllTables.Count;
-                properties["Objects.QueryCount"] = currentDb.QueryDefs.Count;
-                properties["Objects.FormCount"] = currentProject.AllForms.Count;
-                properties["Objects.ReportCount"] = currentProject.AllReports.Count;
-                properties["Objects.ModuleCount"] = currentProject.AllModules.Count;
+
+                try
+                {
+                    properties["Objects.TableCount"] = currentProject.AllTables.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllTables.Count property");
+                    properties["Objects.TableCount"] = "N/A";
+                }
+
+                try
+                {
+                    properties["Objects.QueryCount"] = currentDb.QueryDefs.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read QueryDefs.Count property");
+                    properties["Objects.QueryCount"] = "N/A";
+                }
+
+                try
+                {
+                    properties["Objects.FormCount"] = currentProject.AllForms.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllForms.Count property");
+                    properties["Objects.FormCount"] = "N/A";
+                }
+
+                try
+                {
+                    properties["Objects.ReportCount"] = currentProject.AllReports.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllReports.Count property");
+                    properties["Objects.ReportCount"] = "N/A";
+                }
+
+                try
+                {
+                    properties["Objects.ModuleCount"] = currentProject.AllModules.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllModules.Count property");
+                    properties["Objects.ModuleCount"] = "N/A";
+                }
 
                 if (currentProject != null)
                     Marshal.ReleaseComObject(currentProject);
