@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Services;
@@ -20,16 +19,12 @@ public static class ConnectionTools
     [Description("Connect to a Microsoft Access database (.accdb or .mdb file) with a unique connection key")]
     public static CallToolResult ConnectDatabase(
         IOleDbService oleDbService,
-        ILogger logger,
         string path,
         string key,
         bool? enablePooling = true)
     {
         try
         {
-            logger.LogInformation(
-                "Attempting to connect to database at {Path} with key {Key}", 
-                path, key);
 
             // Validate parameters
             if (string.IsNullOrWhiteSpace(path))
@@ -70,10 +65,6 @@ public static class ConnectionTools
             // Attempt connection
             oleDbService.Connect(key, path, pooling);
 
-            logger.LogInformation(
-                "Successfully connected to {Path} with key {Key}", 
-                path, key);
-
             return new CallToolResult
             {
                 Content =
@@ -91,8 +82,6 @@ public static class ConnectionTools
         }
         catch (FileNotFoundException ex)
         {
-            logger.LogError(ex, "Database file not found: {Path}", path);
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -110,8 +99,6 @@ public static class ConnectionTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("already exists"))
         {
-            logger.LogWarning("Connection key {Key} already in use", key);
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -129,8 +116,6 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to connect to database");
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -155,12 +140,10 @@ public static class ConnectionTools
     [Description("Disconnect from an Access database and release the connection")]
     public static CallToolResult DisconnectDatabase(
         IOleDbService oleDbService,
-        ILogger logger,
         string key)
     {
         try
         {
-            logger.LogInformation("Attempting to disconnect database with key {Key}", key);
 
             // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
@@ -182,8 +165,6 @@ public static class ConnectionTools
             // Attempt disconnection
             oleDbService.Disconnect(key);
 
-            logger.LogInformation("Successfully disconnected database with key {Key}", key);
-
             return new CallToolResult
             {
                 Content =
@@ -198,8 +179,6 @@ public static class ConnectionTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning("Connection key {Key} not found", key);
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -216,8 +195,6 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to disconnect database");
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -239,12 +216,10 @@ public static class ConnectionTools
     [McpServerTool]
     [Description("List all active database connections with their keys, paths, and connection times")]
     public static CallToolResult ListConnections(
-        IConnectionRegistry registry,
-        ILogger logger)
+        IConnectionRegistry registry)
     {
         try
         {
-            logger.LogDebug("Retrieving list of active connections");
 
             var connections = registry.GetAllConnections().ToList();
 
@@ -286,8 +261,6 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve connection list");
-            
             return new CallToolResult
             {
                 IsError = true,
@@ -310,12 +283,10 @@ public static class ConnectionTools
     [Description("Check if a specific database connection is active and ready")]
     public static CallToolResult IsConnected(
         IOleDbService oleDbService,
-        ILogger logger,
         string key)
     {
         try
         {
-            logger.LogDebug("Checking connection status for key {Key}", key);
 
             // Validate parameter
             if (string.IsNullOrWhiteSpace(key))
@@ -353,8 +324,6 @@ public static class ConnectionTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to check connection status");
-            
             return new CallToolResult
             {
                 IsError = true,

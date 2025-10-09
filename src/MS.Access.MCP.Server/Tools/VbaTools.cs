@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
@@ -22,7 +21,6 @@ public static class VbaTools
     [Description("List all VBA modules (standard, class, form) in an Access database with metadata")]
     public static CallToolResult ListVbaModules(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -44,9 +42,6 @@ public static class VbaTools
             // List modules
             var modules = comInteropService.ListVbaModules(databasePath);
             var moduleList = modules.ToList();
-
-            logger.LogInformation("Found {Count} VBA modules in {Path}", moduleList.Count, databasePath);
-
             // Format response
             var modulesData = moduleList.Select(m => new
             {
@@ -62,7 +57,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -71,7 +65,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to list VBA modules in {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to list VBA modules",
@@ -86,7 +79,6 @@ public static class VbaTools
     [Description("Retrieve VBA source code from a specific module in an Access database")]
     public static CallToolResult GetVbaCode(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string moduleName)
     {
@@ -112,17 +104,12 @@ public static class VbaTools
 
             // Get VBA code
             var code = comInteropService.GetVbaCode(databasePath, moduleName);
-
-            logger.LogInformation("Retrieved VBA code from module {Module} in {Path}",
-                moduleName, databasePath);
-
             return CallToolResultFactory.Success(
                 $"Retrieved VBA code from module '{moduleName}'",
                 new { ModuleName = moduleName, Code = code, LineCount = code.Split('\n').Length });
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -131,7 +118,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("module"))
         {
-            logger.LogWarning(ex, "Module {Module} not found in {Path}", moduleName, databasePath);
             return CallToolResultFactory.Error(
                 "ModuleNotFound",
                 $"Module '{moduleName}' not found in database",
@@ -139,7 +125,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get VBA code from module {Module}", moduleName);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 $"Failed to get VBA code from module '{moduleName}'",
@@ -154,7 +139,6 @@ public static class VbaTools
     [Description("Set or replace VBA source code in a specific module")]
     public static CallToolResult SetVbaCode(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string moduleName,
         string code)
@@ -183,16 +167,12 @@ public static class VbaTools
             comInteropService.SetVbaCode(databasePath, moduleName, code ?? string.Empty);
 
             int lineCount = (code ?? string.Empty).Split('\n').Length;
-            logger.LogInformation("Set VBA code in module {Module} ({Lines} lines) in {Path}",
-                moduleName, lineCount, databasePath);
-
             return CallToolResultFactory.Success(
                 $"Successfully set VBA code in module '{moduleName}'",
                 new { ModuleName = moduleName, LineCount = lineCount });
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -201,7 +181,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("protected"))
         {
-            logger.LogWarning(ex, "Module {Module} is protected", moduleName);
             return CallToolResultFactory.Error(
                 "ModuleProtected",
                 $"Module '{moduleName}' is protected and cannot be modified",
@@ -209,7 +188,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to set VBA code in module {Module}", moduleName);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 $"Failed to set VBA code in module '{moduleName}'",
@@ -224,7 +202,6 @@ public static class VbaTools
     [Description("Add a new Sub, Function, or Property procedure to a VBA module")]
     public static CallToolResult AddVbaProcedure(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string moduleName,
         string procedureName,
@@ -274,10 +251,6 @@ public static class VbaTools
             // Add procedure
             comInteropService.AddVbaProcedure(databasePath, moduleName, procedureName,
                 procedureType, code ?? string.Empty);
-
-            logger.LogInformation("Added {Type} procedure {Procedure} to module {Module}",
-                procedureType, procedureName, moduleName);
-
             return CallToolResultFactory.Success(
                 $"Successfully added {procedureType} '{procedureName}' to module '{moduleName}'",
                 new
@@ -289,7 +262,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -298,8 +270,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to add procedure {Procedure} to module {Module}",
-                procedureName, moduleName);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 $"Failed to add procedure '{procedureName}'",
@@ -314,7 +284,6 @@ public static class VbaTools
     [Description("Export all VBA modules to text files (.bas, .cls, .frm) for version control")]
     public static CallToolResult ExportVbaToFiles(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string exportPath)
     {
@@ -340,10 +309,6 @@ public static class VbaTools
 
             // Export modules
             var exportedFiles = comInteropService.ExportVbaToFiles(databasePath, exportPath);
-
-            logger.LogInformation("Exported {Count} VBA modules to {Path}",
-                exportedFiles.Count, exportPath);
-
             return CallToolResultFactory.Success(
                 $"Successfully exported {exportedFiles.Count} VBA module(s) to '{exportPath}'",
                 exportedFiles.Select(kvp => new
@@ -354,7 +319,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -363,7 +327,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to export VBA modules from {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to export VBA modules",
@@ -378,7 +341,6 @@ public static class VbaTools
     [Description("Import VBA modules from text files (.bas, .cls, .frm) into an Access database")]
     public static CallToolResult ImportVbaFromFiles(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath,
         string importPath)
     {
@@ -412,17 +374,12 @@ public static class VbaTools
             // Import modules
             var importedModules = comInteropService.ImportVbaFromFiles(databasePath, importPath);
             var moduleList = importedModules.ToList();
-
-            logger.LogInformation("Imported {Count} VBA modules from {Path}",
-                moduleList.Count, importPath);
-
             return CallToolResultFactory.Success(
                 $"Successfully imported {moduleList.Count} VBA module(s) from '{importPath}'",
                 moduleList.Select(name => new { ModuleName = name }));
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -431,7 +388,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to import VBA modules to {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to import VBA modules",
@@ -446,7 +402,6 @@ public static class VbaTools
     [Description("List all VBA references (libraries) in an Access database VBA project")]
     public static CallToolResult GetVbaReferences(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -467,9 +422,6 @@ public static class VbaTools
             // Get references
             var references = comInteropService.GetVbaReferences(databasePath);
             var refList = references.ToList();
-
-            logger.LogInformation("Found {Count} VBA references in {Path}", refList.Count, databasePath);
-
             // Format response
             var referencesData = refList.Select(r => new
             {
@@ -488,7 +440,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -497,7 +448,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get VBA references from {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to get VBA references",
@@ -512,7 +462,6 @@ public static class VbaTools
     [Description("Check for broken or missing VBA references in an Access database")]
     public static CallToolResult CheckBrokenReferences(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -533,10 +482,6 @@ public static class VbaTools
             // Check broken references
             var brokenReferences = comInteropService.CheckBrokenReferences(databasePath);
             var brokenList = brokenReferences.ToList();
-
-            logger.LogInformation("Found {Count} broken VBA references in {Path}",
-                brokenList.Count, databasePath);
-
             // Format response
             if (brokenList.Count == 0)
             {
@@ -558,7 +503,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -567,7 +511,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to check broken references in {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to check broken references",
@@ -582,7 +525,6 @@ public static class VbaTools
     [Description("Compile all VBA code in an Access database and report compilation errors")]
     public static CallToolResult CompileVba(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -602,10 +544,6 @@ public static class VbaTools
 
             // Compile VBA
             var result = comInteropService.CompileVba(databasePath);
-
-            logger.LogInformation("VBA compilation {Status} for {Path}",
-                result.Success ? "succeeded" : "failed", databasePath);
-
             if (result.Success)
             {
                 return CallToolResultFactory.Success(
@@ -634,7 +572,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -643,7 +580,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to compile VBA in {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to compile VBA project",
@@ -658,7 +594,6 @@ public static class VbaTools
     [Description("Get VBA project properties including name, description, protection status, and counts")]
     public static CallToolResult GetVbaProjectProperties(
         IComInteropService comInteropService,
-        ILogger logger,
         string databasePath)
     {
         try
@@ -678,10 +613,6 @@ public static class VbaTools
 
             // Get project properties
             var projectInfo = comInteropService.GetVbaProjectProperties(databasePath);
-
-            logger.LogInformation("Retrieved VBA project properties for {Name} in {Path}",
-                projectInfo.Name, databasePath);
-
             return CallToolResultFactory.Success(
                 $"Retrieved VBA project properties for '{projectInfo.Name}'",
                 new
@@ -697,7 +628,6 @@ public static class VbaTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Trust access"))
         {
-            logger.LogWarning(ex, "VBA project access denied for {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "VbaAccessDenied",
                 "Access to VBA project is not trusted",
@@ -706,7 +636,6 @@ public static class VbaTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get VBA project properties from {Path}", databasePath);
             return CallToolResultFactory.Error(
                 "OperationFailed",
                 "Failed to get VBA project properties",

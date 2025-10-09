@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Moq;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
@@ -10,13 +9,9 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class SchemaDiscoveryToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public SchemaDiscoveryToolsTests()
+        public SchemaDiscoveryToolsTests()
     {
-        _mockOleDbService = new Mock<IOleDbService>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockOleDbService = new Mock<IOleDbService>();    }
 
     #region GetTables Tests
 
@@ -34,7 +29,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -58,7 +52,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -80,7 +73,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             false);
 
@@ -100,7 +92,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!);
 
         // Assert
@@ -123,7 +114,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -158,7 +148,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTableSchema(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -177,7 +166,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTableSchema(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName);
 
@@ -197,7 +185,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTableSchema(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!);
 
@@ -222,7 +209,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetTableSchema(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -254,7 +240,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetIndexes(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -279,7 +264,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetIndexes(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -297,7 +281,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetIndexes(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName);
 
@@ -317,7 +300,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetIndexes(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!);
 
@@ -358,7 +340,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetRelationships(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -381,7 +362,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetRelationships(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -398,7 +378,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetRelationships(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!);
 
         // Assert
@@ -430,7 +409,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueries(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -453,7 +431,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueries(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -470,7 +447,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueries(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!);
 
         // Assert
@@ -505,7 +481,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueryDefinition(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             queryName);
 
@@ -524,7 +499,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueryDefinition(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             queryName);
 
@@ -544,7 +518,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueryDefinition(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             queryName!);
 
@@ -569,7 +542,6 @@ public class SchemaDiscoveryToolsTests
         // Act
         var result = SchemaDiscoveryTools.GetQueryDefinition(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             queryName);
 

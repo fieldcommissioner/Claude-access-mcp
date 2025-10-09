@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Models;
@@ -12,13 +11,9 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class IndexToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public IndexToolsTests()
+        public IndexToolsTests()
     {
-        _mockOleDbService = new Mock<IOleDbService>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockOleDbService = new Mock<IOleDbService>();    }
 
     private static string GetTextFromResult(CallToolResult result)
     {
@@ -47,7 +42,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -81,7 +75,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -115,7 +108,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -150,7 +142,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -180,7 +171,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             tableName,
             indexName,
@@ -206,7 +196,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName!,
             indexName,
@@ -232,7 +221,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName!,
@@ -260,7 +248,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -288,7 +275,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -316,7 +302,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -344,7 +329,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -374,7 +358,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -406,7 +389,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.CreateIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName,
@@ -441,7 +423,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName);
@@ -463,7 +444,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             "TestTable",
             "IX_Test");
@@ -483,7 +463,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             tableName!,
             "IX_Test");
@@ -503,7 +482,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             "TestTable",
             indexName!);
@@ -529,7 +507,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName);
@@ -553,7 +530,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "TestTable",
             "IX_Test");
@@ -583,7 +559,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.DropIndex(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName,
             indexName);
@@ -621,7 +596,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -642,7 +616,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!,
             "TestTable");
 
@@ -661,7 +634,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             "test_connection",
             tableName!);
 
@@ -685,7 +657,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 
@@ -708,7 +679,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             "TestTable");
 
@@ -736,7 +706,6 @@ public class IndexToolsTests
         // Act
         var result = IndexTools.AnalyzeIndexUsage(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key,
             tableName);
 

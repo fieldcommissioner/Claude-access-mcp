@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Protocol;
@@ -19,8 +18,7 @@ public class Phase1IntegrationTests : IDisposable
     private readonly string _testDatabasePath;
     private readonly IOleDbService _oleDbService;
     private readonly IConnectionRegistry _connectionRegistry;
-    private readonly ILogger _logger;
-    private readonly string _testConnectionKey;
+        private readonly string _testConnectionKey;
 
     public Phase1IntegrationTests()
     {
@@ -45,9 +43,7 @@ public class Phase1IntegrationTests : IDisposable
         _connectionRegistry = new ConnectionRegistry();
         var options = Options.Create(new AccessMcpOptions());
         var logger = NullLogger<OleDbService>.Instance;
-        _oleDbService = new OleDbService(_connectionRegistry, new AdoxService(NullLogger<AdoxService>.Instance), options, logger);
-        _logger = NullLogger.Instance;
-        _testConnectionKey = $"test_{Guid.NewGuid():N}";
+        _oleDbService = new OleDbService(_connectionRegistry, new AdoxService(NullLogger<AdoxService>.Instance), options, logger);        _testConnectionKey = $"test_{Guid.NewGuid():N}";
     }
 
     private static string GetTextFromResult(CallToolResult result)
@@ -78,7 +74,6 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -101,7 +96,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -110,7 +104,6 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = ConnectionTools.IsConnected(
             _oleDbService,
-            _logger,
             _testConnectionKey
         );
 
@@ -130,7 +123,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -139,7 +131,6 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _oleDbService,
-            _logger,
             _testConnectionKey
         );
 
@@ -162,14 +153,12 @@ public class Phase1IntegrationTests : IDisposable
 
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             key1,
             enablePooling: false
         );
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             key2,
             enablePooling: false
@@ -179,8 +168,7 @@ public class Phase1IntegrationTests : IDisposable
         {
             // Act
             var result = ConnectionTools.ListConnections(
-                _connectionRegistry,
-                _logger
+                _connectionRegistry
             );
 
             // Assert
@@ -211,7 +199,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -220,7 +207,6 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = SchemaDiscoveryTools.GetTables(
             _oleDbService,
-            _logger,
             _testConnectionKey,
             excludeSystem: false
         );
@@ -241,7 +227,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -258,7 +243,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = SchemaDiscoveryTools.GetTableSchema(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "TestSchemaTable"
             );
@@ -294,7 +278,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -315,7 +298,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = SchemaDiscoveryTools.GetIndexes(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "TestIndexTable"
             );
@@ -353,7 +335,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -378,7 +359,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = DataOperationTools.QueryData(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "SELECT * FROM TestQueryTable ORDER BY ID"
             );
@@ -413,7 +393,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -429,7 +408,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = DataOperationTools.ExecuteUpdate(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "INSERT INTO TestUpdateTable (Value) VALUES ('TestValue')"
             );
@@ -471,7 +449,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -494,7 +471,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = DataOperationTools.ExecuteTransaction(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 statements
             );
@@ -536,7 +512,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -564,7 +539,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = DataOperationTools.GetRecordCount(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "TestCountTable"
             );
@@ -598,7 +572,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -614,7 +587,6 @@ public class Phase1IntegrationTests : IDisposable
             // Act
             var result = DataOperationTools.TableExists(
                 _oleDbService,
-                _logger,
                 _testConnectionKey,
                 "TestExistsTable"
             );
@@ -648,7 +620,6 @@ public class Phase1IntegrationTests : IDisposable
         // Arrange
         ConnectionTools.ConnectDatabase(
             _oleDbService,
-            _logger,
             _testDatabasePath,
             _testConnectionKey,
             enablePooling: false
@@ -657,7 +628,6 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = DataOperationTools.TableExists(
             _oleDbService,
-            _logger,
             _testConnectionKey,
             "NonExistentTable"
         );

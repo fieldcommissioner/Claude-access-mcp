@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
@@ -22,7 +21,6 @@ public static class IndexTools
     [Description("Create an index on a table to improve query performance")]
     public static CallToolResult CreateIndex(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName,
         string indexName,
@@ -72,7 +70,6 @@ public static class IndexTools
             }
             catch (JsonException ex)
             {
-                logger.LogError(ex, "Failed to parse columns JSON for index {IndexName}", indexName);
                 return CallToolResultFactory.Error(
                     "InvalidSchema",
                     "Invalid JSON format for columns",
@@ -101,11 +98,6 @@ public static class IndexTools
 
             // Create index via service
             oleDbService.CreateIndex(key, tableName, indexDef);
-
-            logger.LogInformation(
-                "Successfully created index {IndexName} on table {TableName} ({ColumnCount} columns)",
-                indexName, tableName, columns.Count);
-
             // Format success response
             var indexData = new
             {
@@ -123,7 +115,6 @@ public static class IndexTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -138,7 +129,6 @@ public static class IndexTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create index {IndexName} on table {TableName}", indexName, tableName);
             return CallToolResultFactory.Error(
                 "InvalidSchema",
                 "Error creating index",
@@ -154,7 +144,6 @@ public static class IndexTools
     [Description("Delete an index from a table")]
     public static CallToolResult DropIndex(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName,
         string indexName)
@@ -188,17 +177,11 @@ public static class IndexTools
 
             // Drop index via service
             oleDbService.DropIndex(key, tableName, indexName);
-
-            logger.LogInformation(
-                "Successfully dropped index {IndexName} from table {TableName}",
-                indexName, tableName);
-
             return CallToolResultFactory.Success(
                 $"Successfully dropped index '{indexName}' from table '{tableName}'. Warning: Queries using this index may perform slower");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -213,7 +196,6 @@ public static class IndexTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to drop index {IndexName} from table {TableName}", indexName, tableName);
             return CallToolResultFactory.Error(
                 "ConstraintViolation",
                 "Error dropping index",
@@ -229,7 +211,6 @@ public static class IndexTools
     [Description("Analyze indexes on a table and provide performance recommendations")]
     public static CallToolResult AnalyzeIndexUsage(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName)
     {
@@ -257,18 +238,12 @@ public static class IndexTools
 
             // Analyze via service
             var analysis = oleDbService.AnalyzeIndexUsage(key, tableName);
-
-            logger.LogInformation(
-                "Analyzed index usage for table {TableName} on connection {Key}",
-                tableName, key);
-
             return CallToolResultFactory.Success(
                 $"Index Analysis for table '{tableName}'",
                 analysis);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -283,7 +258,6 @@ public static class IndexTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to analyze indexes for table {TableName}", tableName);
             return CallToolResultFactory.Error(
                 "QueryFailed",
                 "Error analyzing indexes",

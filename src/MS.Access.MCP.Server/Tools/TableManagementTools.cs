@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using MS.Access.MCP.Server.Models;
@@ -22,7 +21,6 @@ public static class TableManagementTools
     [Description("Create a new table in the database with specified columns and properties")]
     public static CallToolResult CreateTable(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName,
         string columnsJson)
@@ -62,7 +60,6 @@ public static class TableManagementTools
             }
             catch (JsonException ex)
             {
-                logger.LogError(ex, "Failed to parse columns JSON for table {TableName}", tableName);
                 return CallToolResultFactory.Error(
                     "InvalidSchema",
                     "Invalid JSON format for columns",
@@ -88,9 +85,6 @@ public static class TableManagementTools
 
             // Create table via service
             oleDbService.CreateTable(key, tableDefinition);
-
-            logger.LogInformation("Successfully created table {TableName} on connection {Key}", tableName, key);
-
             // Format success response
             var columnsData = columns.Select(c => new
             {
@@ -108,7 +102,6 @@ public static class TableManagementTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -123,7 +116,6 @@ public static class TableManagementTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create table {TableName} on connection {Key}", tableName, key);
             return CallToolResultFactory.Error(
                 "InvalidSchema",
                 "Error creating table",
@@ -139,7 +131,6 @@ public static class TableManagementTools
     [Description("Modify an existing table by adding, modifying, or dropping columns")]
     public static CallToolResult AlterTable(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName,
         string modificationsJson)
@@ -180,7 +171,6 @@ public static class TableManagementTools
             }
             catch (JsonException ex)
             {
-                logger.LogError(ex, "Failed to parse modifications JSON for table {TableName}", tableName);
                 return CallToolResultFactory.Error(
                     "InvalidSchema",
                     "Invalid JSON format for modifications",
@@ -189,11 +179,6 @@ public static class TableManagementTools
 
             // Alter table via service
             oleDbService.AlterTable(key, tableName, modifications);
-
-            logger.LogInformation(
-                "Successfully altered table {TableName} on connection {Key} with {Count} modifications",
-                tableName, key, modifications.Length);
-
             // Format success response
             var modificationsData = modifications.Select(m => new
             {
@@ -207,7 +192,6 @@ public static class TableManagementTools
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -222,7 +206,6 @@ public static class TableManagementTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to alter table {TableName} on connection {Key}", tableName, key);
             return CallToolResultFactory.Error(
                 "InvalidSchema",
                 "Error altering table",
@@ -238,7 +221,6 @@ public static class TableManagementTools
     [Description("Delete a table from the database (WARNING: destroys all data)")]
     public static CallToolResult DropTable(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string tableName)
     {
@@ -269,17 +251,11 @@ public static class TableManagementTools
 
             // Drop table via service
             oleDbService.DropTable(key, tableName);
-
-            logger.LogInformation(
-                "Successfully dropped table {TableName} from connection {Key} (had {Count} records)",
-                tableName, key, recordCount);
-
             return CallToolResultFactory.Success(
                 $"Successfully dropped table '{tableName}'. Deleted {recordCount:N0} record(s). Warning: This operation cannot be undone");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -294,7 +270,6 @@ public static class TableManagementTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to drop table {TableName} on connection {Key}", tableName, key);
             return CallToolResultFactory.Error(
                 "QueryFailed",
                 "Error dropping table",
@@ -310,7 +285,6 @@ public static class TableManagementTools
     [Description("Rename an existing table in the database")]
     public static CallToolResult RenameTable(
         IOleDbService oleDbService,
-        ILogger logger,
         string key,
         string oldName,
         string newName)
@@ -353,17 +327,11 @@ public static class TableManagementTools
 
             // Rename table via service
             oleDbService.RenameTable(key, oldName, newName);
-
-            logger.LogInformation(
-                "Successfully renamed table from {OldName} to {NewName} on connection {Key}",
-                oldName, newName, key);
-
             return CallToolResultFactory.Success(
                 $"Successfully renamed table from '{oldName}' to '{newName}'. Update any queries or relationships that reference this table");
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
         {
-            logger.LogWarning(ex, "Connection not found: {Key}", key);
             return CallToolResultFactory.Error(
                 "ConnectionNotFound",
                 $"Connection '{key}' not found",
@@ -378,7 +346,6 @@ public static class TableManagementTools
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to rename table from {OldName} to {NewName} on connection {Key}", oldName, newName, key);
             return CallToolResultFactory.Error(
                 "QueryFailed",
                 "Error renaming table",

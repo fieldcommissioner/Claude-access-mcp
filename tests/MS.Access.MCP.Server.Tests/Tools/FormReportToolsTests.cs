@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Moq;
 using MS.Access.MCP.Server.Models;
@@ -11,16 +10,12 @@ namespace MS.Access.MCP.Server.Tests.Tools;
 public class FormReportToolsTests : IDisposable
 {
     private readonly Mock<IComInteropService> _mockComInteropService;
-    private readonly Mock<ILogger> _mockLogger;
-    private readonly string _validDatabasePath;
+        private readonly string _validDatabasePath;
     private readonly string _validFilePath;
 
     public FormReportToolsTests()
     {
-        _mockComInteropService = new Mock<IComInteropService>();
-        _mockLogger = new Mock<ILogger>();
-
-        // Create a temporary file to simulate a valid database path
+        _mockComInteropService = new Mock<IComInteropService>();        // Create a temporary file to simulate a valid database path
         _validDatabasePath = Path.GetTempFileName();
         File.WriteAllText(_validDatabasePath, "test");
 
@@ -68,7 +63,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListForms(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -88,7 +82,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListForms(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert
@@ -106,7 +99,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListForms(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path);
 
         // Assert
@@ -126,7 +118,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListForms(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -146,7 +137,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListForms(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -176,7 +166,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListReports(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -196,7 +185,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListReports(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!);
 
         // Assert
@@ -214,7 +202,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListReports(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path);
 
         // Assert
@@ -234,7 +221,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ListReports(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath);
 
         // Assert
@@ -266,7 +252,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetFormControls(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName);
 
@@ -287,7 +272,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetFormControls(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "frmTest");
 
@@ -306,7 +290,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetFormControls(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName!);
 
@@ -328,7 +311,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetFormControls(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName);
 
@@ -350,7 +332,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetFormControls(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName);
 
@@ -389,7 +370,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetControlProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName,
             controlName);
@@ -411,7 +391,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetControlProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "frmTest",
             "txtTest");
@@ -431,7 +410,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetControlProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName!,
             "txtTest");
@@ -451,7 +429,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetControlProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "frmTest",
             controlName!);
@@ -475,7 +452,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.GetControlProperties(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName,
             controlName);
@@ -506,7 +482,6 @@ public class FormReportToolsTests : IDisposable
             // Act
             var result = FormReportTools.ExportFormToText(
                 _mockComInteropService.Object,
-                _mockLogger.Object,
                 _validDatabasePath,
                 formName,
                 outputPath);
@@ -536,7 +511,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ExportFormToText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "frmTest",
             "output.txt");
@@ -556,7 +530,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ExportFormToText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName!,
             "output.txt");
@@ -576,7 +549,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ExportFormToText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "frmTest",
             outputPath!);
@@ -603,7 +575,6 @@ public class FormReportToolsTests : IDisposable
             // Act
             var result = FormReportTools.ExportFormToText(
                 _mockComInteropService.Object,
-                _mockLogger.Object,
                 _validDatabasePath,
                 formName,
                 outputPath);
@@ -638,7 +609,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportFormFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName,
             _validFilePath);
@@ -660,7 +630,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportFormFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "frmTest",
             _validFilePath);
@@ -680,7 +649,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportFormFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             formName!,
             _validFilePath);
@@ -700,7 +668,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportFormFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "frmTest",
             inputPath!);
@@ -720,7 +687,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportFormFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "frmTest",
             inputPath);
@@ -751,7 +717,6 @@ public class FormReportToolsTests : IDisposable
             // Act
             var result = FormReportTools.ExportReportToText(
                 _mockComInteropService.Object,
-                _mockLogger.Object,
                 _validDatabasePath,
                 reportName,
                 outputPath);
@@ -781,7 +746,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ExportReportToText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "rptTest",
             "output.txt");
@@ -808,7 +772,6 @@ public class FormReportToolsTests : IDisposable
             // Act
             var result = FormReportTools.ExportReportToText(
                 _mockComInteropService.Object,
-                _mockLogger.Object,
                 _validDatabasePath,
                 reportName,
                 outputPath);
@@ -843,7 +806,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportReportFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             reportName,
             _validFilePath);
@@ -865,7 +827,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportReportFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             path!,
             "rptTest",
             _validFilePath);
@@ -885,7 +846,6 @@ public class FormReportToolsTests : IDisposable
         // Act
         var result = FormReportTools.ImportReportFromText(
             _mockComInteropService.Object,
-            _mockLogger.Object,
             _validDatabasePath,
             "rptTest",
             inputPath);

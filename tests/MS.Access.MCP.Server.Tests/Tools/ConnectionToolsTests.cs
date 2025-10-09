@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Moq;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
@@ -11,14 +10,10 @@ public class ConnectionToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
     private readonly Mock<IConnectionRegistry> _mockConnectionRegistry;
-    private readonly Mock<ILogger> _mockLogger;
-
-    public ConnectionToolsTests()
+        public ConnectionToolsTests()
     {
         _mockOleDbService = new Mock<IOleDbService>();
-        _mockConnectionRegistry = new Mock<IConnectionRegistry>();
-        _mockLogger = new Mock<ILogger>();
-    }
+        _mockConnectionRegistry = new Mock<IConnectionRegistry>();    }
 
     #region ConnectDatabase Tests
 
@@ -37,7 +32,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             path,
             key,
             enablePooling);
@@ -65,7 +59,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             path,
             key,
             null);
@@ -89,7 +82,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             path!,
             key);
 
@@ -114,7 +106,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             path,
             key!);
 
@@ -141,7 +132,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.ConnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             path,
             key);
 
@@ -168,7 +158,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -188,7 +177,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!);
 
         // Assert
@@ -211,7 +199,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -239,8 +226,7 @@ public class ConnectionToolsTests
 
         // Act
         var result = ConnectionTools.ListConnections(
-            _mockConnectionRegistry.Object,
-            _mockLogger.Object);
+            _mockConnectionRegistry.Object);
 
         // Assert
         Assert.NotNull(result);
@@ -261,8 +247,7 @@ public class ConnectionToolsTests
 
         // Act
         var result = ConnectionTools.ListConnections(
-            _mockConnectionRegistry.Object,
-            _mockLogger.Object);
+            _mockConnectionRegistry.Object);
 
         // Assert
         Assert.NotNull(result);
@@ -279,8 +264,7 @@ public class ConnectionToolsTests
 
         // Act
         var result = ConnectionTools.ListConnections(
-            _mockConnectionRegistry.Object,
-            _mockLogger.Object);
+            _mockConnectionRegistry.Object);
 
         // Assert
         Assert.NotNull(result);
@@ -304,7 +288,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.IsConnected(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -326,7 +309,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.IsConnected(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
@@ -343,7 +325,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.IsConnected(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key!);
 
         // Assert
@@ -366,7 +347,6 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.IsConnected(
             _mockOleDbService.Object,
-            _mockLogger.Object,
             key);
 
         // Assert
