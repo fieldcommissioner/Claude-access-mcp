@@ -2,7 +2,7 @@
 
 **Model Context Protocol server for Microsoft Access database automation**
 
-Version 1.0.2
+Version 1.0.3
 
 ## Overview
 
