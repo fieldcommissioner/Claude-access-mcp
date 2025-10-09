@@ -204,11 +204,57 @@ dotnet test tests/MS.Access.MCP.Server.Tests/MS.Access.MCP.Server.Tests.csproj -
 
 ### Problem: COM exception "Cannot access VBProject"
 
+**Error Message:**
+```
+Programmatic Access to Visual Basic Project is not trusted
+HRESULT = 0x800A17B4 (-2146822220)
+```
+
 **Solution:**
-- Ensure you followed all steps exactly
-- Verify the checkbox is checked in Trust Center
-- Try creating a new database manually and accessing Developer tab
-- Check Windows Event Viewer for Access errors
+1. **Check Trust Center setting:**
+   - Ensure the checkbox is checked in Trust Center
+   - Try unchecking, clicking OK, reopening, and checking again
+
+2. **Check for Group Policy override:**
+   ```powershell
+   # Check if corporate policy is blocking VBA access
+   $policyKey = "HKLM:\Software\Policies\Microsoft\Office\16.0\Access\Security"
+   if (Test-Path $policyKey) {
+       $value = (Get-ItemProperty -Path $policyKey -Name "AccessVBOM" -ErrorAction SilentlyContinue).AccessVBOM
+       if ($value -eq 0) {
+           Write-Host "❌ Group Policy is blocking VBA access"
+           Write-Host "   Contact your IT administrator"
+       } elseif ($value -eq 1) {
+           Write-Host "✅ Group Policy allows VBA access"
+       } else {
+           Write-Host "ℹ️ No Group Policy restriction found"
+       }
+   } else {
+       Write-Host "ℹ️ No Group Policy restriction found"
+   }
+   ```
+
+3. **Check user setting:**
+   ```powershell
+   # Verify user-level registry setting
+   $userKey = "HKCU:\Software\Microsoft\Office\16.0\Access\Security"
+   if (Test-Path $userKey) {
+       $value = (Get-ItemProperty -Path $userKey -Name "AccessVBOM" -ErrorAction SilentlyContinue).AccessVBOM
+       if ($value -eq 1) {
+           Write-Host "✅ User setting is enabled"
+       } else {
+           Write-Host "❌ User setting is disabled or not set"
+           Write-Host "   Re-enable via Access Trust Center"
+       }
+   } else {
+       Write-Host "⚠️ Registry key not found - setting may not have been applied"
+   }
+   ```
+
+4. **Other checks:**
+   - Try creating a new database manually and accessing Developer tab
+   - Check Windows Event Viewer for Access errors
+   - Ensure Access is fully closed before running tests
 
 ### Problem: Access crashes when running tests
 
@@ -300,25 +346,66 @@ Without this setting enabled:
 
 ### Registry Location (For Reference Only)
 
-**⚠️ DO NOT modify registry directly!**
+**⚠️ DO NOT modify registry directly - use Access UI only!**
 
 For informational purposes, the setting is stored at:
+
+**User-level setting (HKEY_CURRENT_USER):**
 ```
-HKEY_CURRENT_USER\Software\Microsoft\Office\<version>.0\Access\Security
-Value: AccessVBOM
-Type: DWORD
+Path: HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Access\Security
+Value Name: AccessVBOM
+Type: REG_DWORD (32-bit)
+Values:
   0 = Disabled (default, secure)
   1 = Enabled (allows VBA access)
 ```
 
-**Always use the Access UI to change this setting.**
+**Policy-level override (HKEY_LOCAL_MACHINE):**
+```
+Path: HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Office\16.0\Access\Security
+Value Name: AccessVBOM
+Type: REG_DWORD (32-bit)
+Values:
+  0 = Disabled (overrides user setting)
+  1 = Enabled
+```
+
+**Important Notes:**
+- If `HKEY_LOCAL_MACHINE` value is set to `0`, the user-level setting is ignored
+- Group Policy (HKLM) takes precedence over user preferences (HKCU)
+- In corporate environments, IT policy may prevent enabling this setting
+- Version `16.0` is used for Office 2016/2019/365/2024
+
+**Why not modify registry directly?**
+1. **Security risk**: Scripts that modify this setting could be weaponized by malware
+2. **Bypass controls**: Could circumvent corporate security policies
+3. **No audit trail**: Manual UI changes are logged in Office telemetry
+4. **Group Policy override**: HKLM policy may block registry changes anyway
+5. **Best practice**: Microsoft's official guidance is to use UI settings
+
+**Always use the Access UI (Trust Center) to change this setting.**
 
 ---
 
 ## FAQ
 
-**Q: Why don't the tests enable this automatically?**
-A: Security. Programmatically enabling VBA trust would be an attack vector that malware could exploit.
+**Q: Why don't the tests enable this automatically via registry/PowerShell?**
+
+A: **Security and best practices.** While it's technically possible to modify the registry value programmatically, this would be irresponsible for several critical reasons:
+
+1. **Attack Vector Creation**: Any script that modifies AccessVBOM could be weaponized by malware to silently enable VBA access, then inject malicious code into Office documents.
+
+2. **Bypasses User Consent**: Microsoft designed this as a user-controlled setting requiring explicit acknowledgment through the UI. Automating it bypasses the security warning built into the Trust Center.
+
+3. **Policy Circumvention**: In corporate environments, Group Policy (HKLM) may disable this setting. A script that modifies HKCU would teach users to bypass corporate security policies.
+
+4. **No Audit Trail**: UI changes are logged in Office telemetry. Registry scripts bypass this audit mechanism.
+
+5. **Microsoft's Guidance**: Microsoft's official documentation explicitly states this is a "per-user and per-application setting" that "denies access by default" to prevent "unauthorized programs" from creating "self-replicating code."
+
+6. **Ethical Responsibility**: As a development tool, we have a responsibility not to normalize risky security practices, even for testing purposes.
+
+**The correct approach:** Require developers to make an informed, conscious decision through the official UI, understanding the risks they're accepting.
 
 **Q: Can I run some Phase 3 tests without VBA access?**
 A: No. All Phase 3 tests require VBA project access. They use COM Interop to interact with the VBA object model.
