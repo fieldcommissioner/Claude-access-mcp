@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MS.Access.MCP.Server.Models;
 using MS.Access.MCP.Server.Services;
+using MS.Access.MCP.Server.Tests.Utilities;
 using Xunit;
 
 namespace MS.Access.MCP.Server.Tests.Integration;
@@ -30,7 +31,7 @@ public class Phase3IntegrationTests : IDisposable
             "tests", "TestData", "test-vba-database.accdb");
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void ListVbaModules_WithRealDatabase_ReturnsModules()
     {
         // This test would verify:
@@ -55,7 +56,7 @@ public class Phase3IntegrationTests : IDisposable
         // Would verify specific modules exist in test database
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void GetVbaCode_WithRealModule_ReturnsCode()
     {
         // This test would verify:
@@ -79,7 +80,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.NotEmpty(code);
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void SetVbaCode_WithRealModule_UpdatesCode()
     {
         // This test would verify:
@@ -104,7 +105,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.Contains("TestProcedure", retrievedCode);
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void ExportImportVba_Roundtrip_PreservesCode()
     {
         // This test would verify:
@@ -142,7 +143,7 @@ public class Phase3IntegrationTests : IDisposable
         }
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void CompileVba_WithValidCode_Succeeds()
     {
         // This test would verify:
@@ -165,7 +166,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.Empty(result.Errors);
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void GetVbaReferences_WithRealDatabase_ReturnsReferences()
     {
         // This test would verify:
@@ -192,7 +193,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.Contains(refList, r => r.Name.Contains("Access"));
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void CheckBrokenReferences_WithHealthyDatabase_ReturnsNone()
     {
         // This test would verify:
@@ -216,7 +217,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.Empty(brokenList);
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void GetVbaProjectProperties_WithRealDatabase_ReturnsProperties()
     {
         // This test would verify:
@@ -240,7 +241,7 @@ public class Phase3IntegrationTests : IDisposable
         Assert.True(projectInfo.ReferenceCount >= 0);
     }
 
-    [Fact(Skip = "Requires Microsoft Access installation and VBA trust settings")]
+    [SkipIfVbaAccessNotEnabled]
     public void ComInteropService_MultipleOperations_CleansUpProperly()
     {
         // This test would verify:
