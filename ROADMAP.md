@@ -407,12 +407,160 @@ All implementation **MUST** adhere to:
 - ✅ Phase 5: Advanced Database Administration (7 tools)
 - ✅ **Total: 50/50 tools (100%)**
 
-### 🚀 Phase 6: MCPB Packaging for Claude Desktop (IN PROGRESS)
+### 🐛 Bug Remediation Sprint (URGENT - Before Phase 6)
+
+**Timeline:** 2-3 days
+**Priority:** CRITICAL
+**Status:** ⚠️ Active - User-reported bugs blocking production readiness
+**Branch:** bugfix/claude-desktop-issues
+
+**Overview:**
+Critical bug fixes discovered from real-world Claude Desktop usage. Must be resolved before MCPB packaging and distribution.
+
+#### Sprint 1: Critical Production Blockers (Day 1-2)
+
+**Goals:**
+- Fix database version compatibility blocking 25% of user databases
+- Fix get_database_properties missing property issue
+- Restore 100% unit test pass rate
+
+**Tasks:**
+
+**BUG-001: Database Version Compatibility (Priority P0)**
+- [x] Issue documented in [logs/claude-desktop-bug-reports/](logs/claude-desktop-bug-reports/)
+- [ ] Create ACE version detection utility
+  - [ ] Registry check for Access Database Engine installation
+  - [ ] Version number extraction (2010/2013/2016/2019/365)
+  - [ ] Database format version detection (Access 2000/2003/2007+/2016+)
+- [ ] Implement version compatibility validator
+  - [ ] Pre-flight check before database operations
+  - [ ] Clear error messages with remediation steps
+  - [ ] Link to ACE download (https://www.microsoft.com/download/)
+- [ ] Add startup diagnostics
+  - [ ] Log detected ACE version on server start
+  - [ ] Warn if ACE version is old (<2016)
+  - [ ] Provide upgrade recommendations
+- [ ] Documentation updates
+  - [ ] System requirements (minimum ACE 2016)
+  - [ ] Installation guide for ACE redistributable
+  - [ ] Troubleshooting section for version conflicts
+
+**BUG-002: get_database_properties Missing AllTables (Priority P0)**
+- [x] Issue documented in [logs/claude-desktop-bug-reports/](logs/claude-desktop-bug-reports/)
+- [ ] Fix ComInteropService.GetDatabaseProperties (line ~1435)
+  - [ ] Add per-property try-catch in property enumeration
+  - [ ] Handle missing/optional properties gracefully
+  - [ ] Add fallback for AllTables property
+  - [ ] Log warnings for missing properties (not errors)
+- [ ] Add property existence checks
+  - [ ] Document which DAO properties are required vs optional
+  - [ ] Add property availability matrix per Access version
+- [ ] Test with multiple database versions
+  - [ ] Test with Access 2010 .accdb
+  - [ ] Test with Access 2016 .accdb
+  - [ ] Test with Access 2019/365 .accdb
+
+**Deliverables Sprint 1:**
+- [ ] Version detection utility class
+- [ ] Enhanced error messages for incompatible databases
+- [ ] Fixed get_database_properties implementation
+- [ ] Updated documentation with ACE requirements
+- [ ] All P0 bugs resolved
+
+#### Sprint 2: Test Suite Remediation (Day 2-3)
+
+**Goals:**
+- Fix all 27 failing tests
+- Achieve 100% test pass rate
+- Stabilize ADOX COM Interop
+
+**Tasks:**
+
+**BUG-003: Integration Test Assertion Failures (17 tests)**
+- [ ] Update Phase1IntegrationTests assertions
+  - [ ] Fix IsConnected output format expectations
+  - [ ] Fix DisconnectDatabase output format
+  - [ ] Fix GetTables output format
+  - [ ] Fix TableExists output format
+- [ ] Update Phase2IntegrationTests assertions
+  - [ ] Fix CreateTable output format
+  - [ ] Fix AlterTable output format
+  - [ ] Fix DropTable output format
+  - [ ] Fix RenameTable output format
+- [ ] Document standard CallToolResult output format
+  - [ ] Create output format specification
+  - [ ] Add format validation helper
+
+**BUG-004: ADOX CreateIndex COM Errors (5 tests)**
+- [ ] Fix AdoxService.CreateIndex (line 355-369)
+  - [ ] Review ADOX.Index.Columns parameter types
+  - [ ] Fix field vs column reference assignment
+  - [ ] Add COM parameter validation
+  - [ ] Add better error handling for COM exceptions
+- [ ] Add integration tests for index creation edge cases
+
+**BUG-005: ADOX CreateRelationship COM Errors (3 tests)**
+- [ ] Fix AdoxService.CreateRelationship (line 148-172)
+  - [ ] Review ADOX.Key parameter types
+  - [ ] Fix RelatedColumn property assignment
+  - [ ] Pre-validate foreign key columns exist
+  - [ ] Add better COM exception messages
+- [ ] Add integration tests for relationship edge cases
+
+**BUG-006: DatabaseAdminTools Mock Failures (8 tests)**
+- [ ] Review DatabaseAdminToolsTests mock expectations
+  - [ ] Fix BackupDatabase test setup
+  - [ ] Fix CompactDatabase test setup
+  - [ ] Fix GetDatabaseProperties test setup
+  - [ ] Fix AnalyzeDatabase test setup
+  - [ ] Fix SplitDatabase test setup
+  - [ ] Fix QuerySystemTables test setup
+  - [ ] Fix GetObjectDependencies test setup
+- [ ] Ensure tool validation doesn't break tests
+
+**BUG-007: SQL Syntax Errors (2 tests)**
+- [ ] Fix ExecuteUpdate_WithInsert test SQL
+  - [ ] Review Access SQL data type syntax
+  - [ ] Fix DDL statement formatting
+- [ ] Fix ExecuteTransaction test SQL
+  - [ ] Review multi-statement transaction syntax
+  - [ ] Add SQL validation helper
+
+**Deliverables Sprint 2:**
+- [ ] All 27 failing tests fixed
+- [ ] 100% test pass rate (485/485)
+- [ ] ADOX COM Interop stabilized
+- [ ] Test output format documentation
+- [ ] Updated integration test suite
+
+#### Success Criteria
+
+**Sprint 1:**
+- [x] All P0 bugs analyzed and remediation plans created
+- [ ] Database version compatibility working
+- [ ] get_database_properties working with all DB versions
+- [ ] Clear error messages for incompatible databases
+- [ ] Documentation updated
+
+**Sprint 2:**
+- [ ] 485/485 tests passing (100%)
+- [ ] Zero critical bugs remaining
+- [ ] ADOX operations stable
+- [ ] Integration tests updated to match output formats
+
+**Overall:**
+- [ ] Ready for Phase 6 MCPB packaging
+- [ ] Production-ready codebase
+- [ ] User-facing error messages helpful
+- [ ] All Claude Desktop bugs resolved
+
+### 🚀 Phase 6: MCPB Packaging for Claude Desktop (BLOCKED - Waiting for Bug Fixes)
 
 **Timeline:** 3-5 days
 **Priority:** HIGH
-**Status:** ✅ Planning Complete - Ready for Implementation
+**Status:** 🔴 BLOCKED - Waiting for bug remediation sprint completion
 **Branch:** feature/mcpb-packaging
+**Dependencies:** Bug remediation sprint must complete first
 
 #### Objectives
 
@@ -606,24 +754,136 @@ packaging/
 
 ---
 
-## 🔧 Technical Debt
+## 🔧 Technical Debt & Bug Remediation
 
-### High Priority
+### Critical Priority (P0 - Production Blockers)
 
-1. **❌ No Test Coverage** - 0 unit tests, 0 integration tests (BLOCKING release)
-2. **⚠️ No CI/CD Pipeline** - Manual builds only (should automate)
+**Status:** Active bugs found in production use via Claude Desktop
 
-### Medium Priority
+1. **🐛 BUG-001: Database Version Compatibility Issue** ⚠️ BLOCKING
+   - **Impact:** 25% of user databases incompatible (1 of 4 test databases)
+   - **Error:** "The database you are trying to open requires a newer version of Microsoft Access"
+   - **Affected:** Access 2019/365 databases with newer format features
+   - **Root Cause:** Access Database Engine version mismatch (server may be 2016 or earlier)
+   - **User Impact:** Cannot analyze/manipulate newer .accdb files
+   - **Remediation Plan:**
+     - [ ] Detect Access Database Engine version at startup
+     - [ ] Add version compatibility check before database operations
+     - [ ] Provide clear error message with ACE installation instructions
+     - [ ] Document minimum/recommended Access Database Engine versions
+     - [ ] Consider bundling ACE redistributable or detection script
+   - **Timeline:** Sprint 1 (High Priority)
+   - **Reference:** [logs/claude-desktop-bug-reports/version_compatibility_test.md](logs/claude-desktop-bug-reports/version_compatibility_test.md)
 
-4. **⚠️ No error telemetry** - Should log errors to monitoring system
-5. **⚠️ Connection pooling not validated** - Needs load testing
-6. **⚠️ No performance benchmarks** - Should establish baselines
+2. **🐛 BUG-002: get_database_properties - AllTables Property Missing** ⚠️ NON-BLOCKING
+   - **Impact:** Database property retrieval incomplete
+   - **Error:** AllTables property not found in DAO.Properties
+   - **Affected:** `get_database_properties` tool (Phase 5)
+   - **Root Cause:** DAO property access pattern may be incorrect
+   - **User Impact:** Missing metadata in database analysis
+   - **Remediation Plan:**
+     - [ ] Review DAO.Database.Properties enumeration logic
+     - [ ] Add try-catch per property to handle missing properties gracefully
+     - [ ] Document which properties are optional vs required
+     - [ ] Add fallback methods for missing properties
+   - **Timeline:** Sprint 1
+   - **Reference:** [logs/claude-desktop-bug-reports/debug_branch_checkpoint.md](logs/claude-desktop-bug-reports/debug_branch_checkpoint.md)
 
-### Low Priority
+### High Priority (P1 - Test Failures)
 
-7. **ℹ️ No documentation for end users** - Only developer docs exist
-8. **ℹ️ No example databases** - Should provide samples
-9. **ℹ️ AccessSqlHelper not implemented** - Could reduce code duplication
+**Status:** 27 integration/unit test failures discovered (92.6% pass rate - down from 100%)
+
+3. **🐛 BUG-003: Integration Test Assertion Format Failures**
+   - **Impact:** 17 integration tests failing due to assertion mismatches
+   - **Failed Tests:**
+     - `IsConnected_AfterConnect_ReturnsTrue` - Looking for "connected: true"
+     - `DisconnectDatabase_AfterConnect_Succeeds` - Looking for "Disconnected successfully"
+     - `GetTables_WithRealDatabase_ReturnsSystemAndUserTables` - Looking for "tables"
+     - `TableExists_*` tests - Looking for "exists: true/false"
+     - Multiple Phase 2 tests with similar assertion issues
+   - **Root Cause:** Output format changes in CallToolResult (emojis removed in refactor)
+   - **User Impact:** Tests don't validate actual output format
+   - **Remediation Plan:**
+     - [ ] Update all integration test assertions to match actual output
+     - [ ] Standardize expected output format documentation
+     - [ ] Add output format validation tests
+   - **Timeline:** Sprint 2
+
+4. **🐛 BUG-004: ADOX CreateIndex COM Exception**
+   - **Impact:** 5 tests failing with COM Interop errors
+   - **Error:** "Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another"
+   - **Failed Tests:**
+     - `CreateIndex_WithSingleColumn_CreatesSuccessfully`
+     - `CreateIndex_WithMultipleColumns_CreatesSuccessfully`
+     - `AnalyzeIndexUsage_ForTableWithIndexes_ReturnsAnalysis`
+     - `DropIndex_ForExistingIndex_DropsSuccessfully`
+   - **Root Cause:** ADOX Index creation API parameter type mismatch
+   - **Remediation Plan:**
+     - [ ] Review AdoxService.CreateIndex parameter types (line 355-369)
+     - [ ] Fix column field assignment in ADOX Index creation
+     - [ ] Add parameter type validation before COM calls
+   - **Timeline:** Sprint 2
+   - **Reference:** [src/MS.Access.MCP.Server/Services/AdoxService.cs:355](src/MS.Access.MCP.Server/Services/AdoxService.cs#L355)
+
+5. **🐛 BUG-005: ADOX CreateRelationship COM Exception**
+   - **Impact:** 3 tests failing with COM errors
+   - **Error:** "Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another"
+   - **Failed Tests:**
+     - `CreateRelationship_WithValidTables_CreatesSuccessfully`
+     - `GetRelationshipDetails_ForExistingRelationship_ReturnsDetails`
+     - `DropRelationship_ForExistingRelationship_DropsSuccessfully`
+   - **Root Cause:** ADOX Key creation API parameter issues
+   - **Remediation Plan:**
+     - [ ] Review AdoxService.CreateRelationship parameter types (line 148-172)
+     - [ ] Fix foreign key column assignment
+     - [ ] Validate related table columns exist before relationship creation
+   - **Timeline:** Sprint 2
+   - **Reference:** [src/MS.Access.MCP.Server/Services/AdoxService.cs:148](src/MS.Access.MCP.Server/Services/AdoxService.cs#L148)
+
+6. **🐛 BUG-006: DatabaseAdminTools Unit Test Mock Failures**
+   - **Impact:** 5 unit tests failing due to incorrect mock expectations
+   - **Failed Tests:**
+     - `BackupDatabase_WithValidPaths_ReturnsSuccess`
+     - `CompactDatabase_WithValidPath_ReturnsSuccess`
+     - `CompactDatabase_WithBackupPath_CreatesBackupAndCompacts`
+     - `GetDatabaseProperties_WithValidPath_ReturnsProperties`
+     - `AnalyzeDatabase_WithValidPath_ReturnsAnalysis`
+     - `SplitDatabase_WithValidPaths_ReturnsSplitResult`
+     - `QuerySystemTables_WithValidParameters_ReturnsData`
+     - `GetObjectDependencies_WithValidParameters_ReturnsDependencies`
+   - **Root Cause:** Unit tests expect tool to call service methods, but tools may have validation that short-circuits
+   - **Remediation Plan:**
+     - [ ] Review DatabaseAdminToolsTests mock expectations
+     - [ ] Fix tool validation logic or test setup
+     - [ ] Ensure tests match actual tool behavior
+   - **Timeline:** Sprint 2
+   - **Reference:** [tests/MS.Access.MCP.Server.Tests/Tools/DatabaseAdminToolsTests.cs](tests/MS.Access.MCP.Server.Tests/Tools/DatabaseAdminToolsTests.cs)
+
+7. **🐛 BUG-007: SQL Syntax Errors in Integration Tests**
+   - **Impact:** 2 integration tests failing with OleDb syntax errors
+   - **Error:** "Syntax error in field definition"
+   - **Failed Tests:**
+     - `ExecuteUpdate_WithInsert_InsertsRow`
+     - `ExecuteTransaction_WithMultipleStatements_CommitsAll`
+   - **Root Cause:** SQL DDL syntax incompatible with Access SQL dialect
+   - **Remediation Plan:**
+     - [ ] Review test SQL statements
+     - [ ] Fix Access SQL syntax (likely data type or constraint issues)
+     - [ ] Add SQL syntax validation helper
+   - **Timeline:** Sprint 2
+
+### Medium Priority (P2 - Code Quality)
+
+8. **⚠️ No error telemetry** - Should log errors to monitoring system
+9. **⚠️ Connection pooling not validated** - Needs load testing
+10. **⚠️ No performance benchmarks** - Should establish baselines
+11. **⚠️ 20 compiler warnings** - Nullable reference warnings in COM Interop code
+
+### Low Priority (P3 - Enhancements)
+
+12. **ℹ️ No documentation for end users** - Only developer docs exist
+13. **ℹ️ No example databases** - Should provide samples
+14. **ℹ️ AccessSqlHelper not implemented** - Could reduce code duplication
 
 ---
 
