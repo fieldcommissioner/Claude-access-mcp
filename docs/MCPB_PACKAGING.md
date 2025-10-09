@@ -150,7 +150,7 @@ To build and package in one step:
 
 ### For End Users
 
-1. **Download** the `.mcpb` file from [GitHub Releases](https://github.com/yourusername/Claude-Access-MCP/releases)
+1. **Download** the `.mcpb` file from [GitHub Releases](https://github.com/fieldcommissioner/Claude-access-mcp/releases)
 
 2. **Install in Claude Desktop:**
    - Open Claude Desktop

@@ -31,7 +31,7 @@ Access MCP Server enables Claude and other AI assistants to directly interact wi
 
 ### Option 1: Install via .mcpb Bundle (Recommended)
 
-1. **Download** the latest `access-mcp-server-v1.0.0.mcpb` file from [GitHub Releases](https://github.com/yourusername/Claude-Access-MCP/releases)
+1. **Download** the latest `access-mcp-server-v1.0.0.mcpb` file from [GitHub Releases](https://github.com/fieldcommissioner/Claude-access-mcp/releases)
 
 2. **Install in Claude Desktop:**
    - Open Claude Desktop
@@ -221,8 +221,8 @@ Core data operations (Phase 1) work without any COM dependencies.
 
 ## Support
 
-- **Documentation:** [GitHub Repository](https://github.com/yourusername/Claude-Access-MCP)
-- **Issues:** [GitHub Issues](https://github.com/yourusername/Claude-Access-MCP/issues)
+- **Documentation:** [GitHub Repository](https://github.com/fieldcommissioner/Claude-access-mcp)
+- **Issues:** [GitHub Issues](https://github.com/fieldcommissioner/Claude-access-mcp/issues)
 - **Specification:** See project documentation for detailed API reference
 
 ## License

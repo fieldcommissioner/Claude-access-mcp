@@ -70,7 +70,7 @@ The Access Database Engine (ACE) is **required** for this server to function. Wi
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/Claude-Access-MCP.git
+git clone https://github.com/fieldcommissioner/Claude-access-mcp.git
 cd Claude-Access-MCP
 
 # Build project
