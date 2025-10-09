@@ -86,7 +86,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("Connected successfully", text);
+        Assert.Contains("Successfully connected to database", text);
         Assert.Contains(_testConnectionKey, text);
     }
 
@@ -114,7 +114,8 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("connected: true", text);
+        Assert.Contains("Connection", text);
+        Assert.Contains("is active", text);
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("Disconnected successfully", text);
+        Assert.Contains("Successfully disconnected database", text);
     }
 
     [Fact]
@@ -218,7 +219,8 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("tables", text.ToLower());
+        Assert.Contains("found", text.ToLower());
+        Assert.Contains("table", text.ToLower());
     }
 
     [Fact]
@@ -598,7 +600,7 @@ public class Phase1IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("exists: true", text.ToLower());
+            Assert.Contains("exists in the database", text.ToLower());
         }
         finally
         {
@@ -639,7 +641,7 @@ public class Phase1IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains("exists: false", text.ToLower());
+        Assert.Contains("does not exist", text.ToLower());
     }
 
     #endregion

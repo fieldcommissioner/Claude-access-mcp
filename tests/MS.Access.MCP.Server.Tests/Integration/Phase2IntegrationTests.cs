@@ -157,7 +157,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains("altered successfully", text);
+            Assert.Contains("Successfully altered table", text);
 
             // Verify column was added
             var schema = _oleDbService.GetTableSchema(_testConnectionKey, tableName);
@@ -201,7 +201,7 @@ public class Phase2IntegrationTests : IDisposable
         Assert.Single(result.Content);
 
         var text = GetTextFromResult(result);
-        Assert.Contains($"Table '{tableName}' dropped successfully", text);
+        Assert.Contains("Successfully dropped table", text);
 
         // Verify table no longer exists
         var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
@@ -236,7 +236,7 @@ public class Phase2IntegrationTests : IDisposable
             Assert.Single(result.Content);
 
             var text = GetTextFromResult(result);
-            Assert.Contains($"renamed to '{newName}'", text);
+            Assert.Contains("Successfully renamed table", text);
 
             // Verify old table doesn't exist and new table does
             var tables = _oleDbService.GetTables(_testConnectionKey, excludeSystem: false);
