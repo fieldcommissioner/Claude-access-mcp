@@ -76,8 +76,11 @@ cd Claude-Access-MCP
 # Build project
 dotnet build
 
-# Run tests (when available)
+# Run tests
 dotnet test
+
+# Note: 9 Phase 3 (VBA) tests will skip unless VBA access is enabled
+# See docs/QUICK_START_VBA_TESTS.md for instructions
 ```
 
 ### Configuration
