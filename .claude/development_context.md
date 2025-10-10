@@ -1551,6 +1551,51 @@ JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
 - Update API_REFERENCE.md for new tools
 - Keep README.md current
 
+### 11. Using Parameterized Queries After DDL Operations
+
+**Symptom:** "Data type mismatch in criteria expression" errors when inserting data into newly created tables
+
+**Root Cause:** Access/OleDb parameterized queries are unreliable after DDL operations (CREATE TABLE, CREATE INDEX, ALTER TABLE). The OleDb connection caches schema metadata that becomes stale after schema modifications, causing parameter binding issues.
+
+**When This Happens:**
+- Immediately after creating a table with CREATE TABLE
+- Immediately after adding indexes with ADOX CreateIndex
+- Immediately after ALTER TABLE operations
+- Even after calling `RefreshConnectionAfterAdoxOperation()`
+
+**Fix:**
+Use non-parameterized SQL with embedded values instead of `?` placeholders:
+
+```csharp
+// ❌ BAD - Parameterized query after CREATE TABLE
+var sql = "INSERT INTO NewTable (Name, CreatedDate) VALUES (?, ?)";
+_oleDbService.ExecuteNonQuery(key, sql, new List<object?> { name, DateTime.Now });
+
+// ✅ GOOD - Embedded values
+var name = "John Doe".Replace("'", "''");  // Escape single quotes
+var now = DateTime.Now;
+var sql = $"INSERT INTO NewTable (Name, CreatedDate) " +
+          $"VALUES ('{name}', #{now:MM/dd/yyyy HH:mm:ss}#)";
+_oleDbService.ExecuteNonQuery(key, sql);
+```
+
+**Access Date Literal Format:**
+- Use `#MM/dd/yyyy HH:mm:ss#` syntax for DateTime values
+- Example: `#10/10/2025 14:30:00#`
+
+**String Escaping:**
+- Replace single quotes with two single quotes: `value.Replace("'", "''")`
+- Example: `"O'Brien"` becomes `"O''Brien"`
+
+**Additional Considerations:**
+- Add `RefreshConnectionAfterAdoxOperation(key)` after all DDL operations
+- Add `RefreshConnectionAfterAdoxOperation(key)` after CREATE TABLE (even with pure SQL DDL)
+- For rapid successive INSERT operations, add a small delay (50-1000ms) if timestamp uniqueness is required
+- This issue was discovered during Phase 6.3.1 audit trail implementation (Sprint 2)
+
+**Why Connection Refresh Isn't Enough:**
+Even with proper connection refresh after DDL operations, the OleDb provider maintains internal schema caches that don't fully clear. Non-parameterized queries bypass these caches by not requiring schema-based parameter binding.
+
 ---
 
 ## Additional Resources
@@ -1575,6 +1620,6 @@ JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
 
 ---
 
-**Last Updated:** 2025-10-10
+**Last Updated:** 2025-10-10 (Added Pitfall #11: Parameterized Queries After DDL)
 **Version:** 1.1.0
 **Questions?** Open an issue on GitHub or refer to CONTRIBUTING.md
