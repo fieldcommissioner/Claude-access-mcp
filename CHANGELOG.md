@@ -8,9 +8,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Phase 6.2: LLM Context Document for improved AI assistant guidance
 - Phase 6.3: Audit Trail and Security Enhancements (v1.2.0)
 - Sprint 3: Comprehensive Test Database Creation
+
+## [1.1.0] - 2025-10-10
+
+### Added
+- **LLM Context Guide** (`.claude/llm_context.md`) - Comprehensive guide (~1,100 lines) for AI assistants
+  - 10 tool categories with detailed usage patterns
+  - 10+ common workflows (database exploration, querying, schema changes, VBA management, debugging)
+  - Tool relationship mapping (prerequisites, dependencies, compatibility)
+  - Error recovery strategies for 8 common error patterns
+  - Performance optimization guidance
+  - Security considerations (SQL injection prevention, data protection)
+- **Development Context Guide** (`.claude/development_context.md`) - Guide for developers using Claude Code (~1,200 lines)
+  - Project architecture overview
+  - Development workflows (building, testing, debugging MCP servers)
+  - Sprint 1 debugging lessons learned (binary caching, process management)
+  - Testing strategies (unit, integration, manual, CI/CD)
+  - Complete guide for adding new tools (8-step process)
+  - COM Interop best practices
+  - Release process walkthrough
+- **Enhanced Release Automation:**
+  - Multi-platform packaging (MCPB + Claude Code) in single workflow
+  - Automated changelog generation script (`scripts/Generate-Changelog.ps1`)
+  - Both packages now include `llm_context.md` for AI assistant guidance
+  - Enhanced release notes with installation instructions for both clients
+- **Claude Code Package:** New installation package with:
+  - `.mcp.json` configuration template
+  - `INSTALLATION.md` comprehensive guide (3 installation methods)
+  - Binary, dependencies, and llm_context.md
+- **Documentation:**
+  - `docs/developer/RELEASE_PROCESS_SUMMARY.md` - Complete release workflow documentation
+  - Updated `VERSION_MANAGEMENT.md` with automated release process
+  - Updated `CONTRIBUTING.md` with release process reference
+
+### Changed
+- **Release workflow** (`.github/workflows/release.yml`):
+  - Now creates both MCPB and Claude Code packages
+  - Copies `llm_context.md` to both packages before packaging
+  - Enhanced release notes (download table, system requirements, dual installation methods)
+  - Job renamed to "Build and Release Multi-Platform Packages"
+- **Package contents:** Both MCPB and Claude Code packages now ship with `llm_context.md`
+- Tool count in release notes updated to **52 tools** (added 2 diagnostic tools in v1.0.5)
+
+### Documentation
+- Comprehensive LLM usage context for improved AI assistant tool selection
+- Developer context for Claude Code contributors
+- Release process documentation with automated workflows
+- Installation guides for both Claude Desktop and Claude Code
 
 ## [1.0.5] - 2025-10-10
 
@@ -130,6 +176,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive error handling
 - MCPB packaging for Claude Desktop integration
 
+[1.1.0]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.3...v1.0.5
 [1.0.3]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.1...v1.0.3
 [1.0.1]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.0...v1.0.1
