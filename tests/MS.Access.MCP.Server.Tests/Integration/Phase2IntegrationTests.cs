@@ -142,7 +142,7 @@ public class Phase2IntegrationTests : IDisposable
                 {
                     OperationType = "add_column",
                     ColumnName = "Email",
-                    NewColumnDefinition = new { Name = "Email", DataType = "TEXT", Size = 100 }
+                    NewColumnDefinition = new { name = "Email", dataType = "TEXT", size = 100 }
                 }
             };
             var operationsJson = JsonSerializer.Serialize(operations);

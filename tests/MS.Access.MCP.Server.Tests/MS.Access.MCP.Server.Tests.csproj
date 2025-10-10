@@ -25,4 +25,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MS.Access.MCP.Server\MS.Access.MCP.Server.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
