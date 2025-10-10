@@ -486,6 +486,39 @@ Bug fixes discovered from Phase 6.1 testing. Currently documented with workaroun
   - [ ] Test with Access 2016 .accdb
   - [ ] Test with Access 2019/365 .accdb
 
+**BUG-010: MSACCESS.EXE File Locks After Disconnect (Priority P0)** ✅ FIXED
+- [x] Issue: COM Interop MSACCESS.EXE processes persist after disconnect, maintaining file locks
+- [x] Impact: Blocks git operations, file manipulation, database compaction
+- [x] Root Cause: app.Quit() doesn't guarantee process termination, processes orphaned
+- [x] Fixed ComInteropService.cs with process management
+  - [x] Added _processIds dictionary to track MSACCESS.EXE process IDs
+  - [x] Enhanced GetOrCreateApplication() to capture PID after COM instance creation
+  - [x] Enhanced CloseApplication() with verified process termination
+    - [x] Waits up to 5 seconds for graceful exit via app.Quit()
+    - [x] Force kills process if it doesn't exit gracefully
+    - [x] Proper cleanup of _processIds dictionary
+  - [x] Added public CloseDatabase() method for external callers
+  - [x] Added public KillOrphanedProcesses() method for cleanup
+- [x] Fixed ConnectionTools.DisconnectDatabase() for usability
+  - [x] Now closes both ADO.NET and COM Interop connections
+  - [x] Calls comInteropService.CloseDatabase() on disconnect
+  - [x] File locks fully released when user disconnects
+  - [x] Enhanced message confirms both connection types closed
+- [x] Created kill_orphaned_access_processes MCP tool
+  - [x] Exposes cleanup functionality to Claude/users
+  - [x] Returns count of processes killed
+  - [x] Useful for manual cleanup after abnormal termination
+- [x] Fixed build and restart scripts
+  - [x] Restart-MCPServer.ps1 now kills BEFORE building (prevents binary lock)
+  - [x] mcp-build.ps1 validation paths corrected for win-x64 RID
+- [x] Build successful (0 errors, 1 warning)
+- [x] Functional testing complete (100% success)
+  - [x] Process tracking verified (MSACCESS.EXE PID captured)
+  - [x] Process termination verified (process killed after 5s timeout)
+  - [x] Orphaned process cleanup tested (killed process 42376)
+  - [x] Disconnect behavior tested (process terminated on disconnect)
+  - [x] File lock release verified (no processes remain)
+
 **Deliverables Sprint 1:** ✅ COMPLETE
 - [x] Fixed BUG-002: AllTables property access (ComInteropService.cs)
   - [x] AnalyzeDatabase method with graceful error handling
@@ -497,14 +530,20 @@ Bug fixes discovered from Phase 6.1 testing. Currently documented with workaroun
   - [x] PropertyNameCaseInsensitive deserializer option
   - [x] "maxLength" alias support
   - [x] Tested camelCase and PascalCase JSON (Tests 4-5 passed)
+- [x] Fixed BUG-010: MSACCESS.EXE file locks (ComInteropService.cs, ConnectionTools.cs)
+  - [x] Process tracking and verified termination
+  - [x] Enhanced disconnect_database to close COM connections
+  - [x] kill_orphaned_access_processes MCP tool created
+  - [x] Build and restart script fixes
+  - [x] Tested and verified working (100% file lock release)
 - [x] Created diagnostic tools for server refresh
   - [x] DiagnosticTools.cs with get_server_info MCP tool
   - [x] Restart-MCPServer.ps1 script (kill-rebuild-restart automation)
   - [x] Version synchronization (1.0.3 across all files)
   - [x] SPRINT1_DEBUG_NOTES.md with solutions documented
-- [x] Build successful (0 errors, 19 warnings)
+- [x] Build successful (0 errors, 1 warning)
 - [x] Test script created: tests/SPRINT1_TEST_SCRIPT.md
-- [x] Functional testing complete (6/6 tests passed - 100%)
+- [x] Functional testing complete (6/6 original tests + BUG-010 tests passed - 100%)
 
 **Test Results:**
 - ✅ Test 1: get_database_properties - PASS (graceful degradation working)

@@ -18,7 +18,8 @@ public class Phase1IntegrationTests : IDisposable
     private readonly string _testDatabasePath;
     private readonly IOleDbService _oleDbService;
     private readonly IConnectionRegistry _connectionRegistry;
-        private readonly string _testConnectionKey;
+    private readonly IComInteropService _comInteropService;
+    private readonly string _testConnectionKey;
 
     public Phase1IntegrationTests()
     {
@@ -43,7 +44,9 @@ public class Phase1IntegrationTests : IDisposable
         _connectionRegistry = new ConnectionRegistry();
         var options = Options.Create(new AccessMcpOptions());
         var logger = NullLogger<OleDbService>.Instance;
-        _oleDbService = new OleDbService(_connectionRegistry, new AdoxService(NullLogger<AdoxService>.Instance), options, logger);        _testConnectionKey = $"test_{Guid.NewGuid():N}";
+        _oleDbService = new OleDbService(_connectionRegistry, new AdoxService(NullLogger<AdoxService>.Instance), options, logger);
+        _comInteropService = new ComInteropService(NullLogger<ComInteropService>.Instance);
+        _testConnectionKey = $"test_{Guid.NewGuid():N}";
     }
 
     private static string GetTextFromResult(CallToolResult result)
@@ -132,6 +135,8 @@ public class Phase1IntegrationTests : IDisposable
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _oleDbService,
+            _connectionRegistry,
+            _comInteropService,
             _testConnectionKey
         );
 

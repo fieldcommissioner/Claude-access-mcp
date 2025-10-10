@@ -11,7 +11,7 @@
     and prevent hot reloading after builds.
 
 .PARAMETER BuildFirst
-    If specified, runs 'dotnet build' before killing the server process.
+    If specified, rebuilds the project after killing the server process.
 
 .PARAMETER VerifyKilled
     If specified, checks that all server processes are terminated before continuing.
@@ -28,15 +28,15 @@
 
 .EXAMPLE
     .\Restart-MCPServer.ps1 -BuildFirst
-    Builds the project (Release configuration), then kills all MCP server processes.
+    Kills all MCP server processes, then rebuilds the project (Release configuration).
 
 .EXAMPLE
     .\Restart-MCPServer.ps1 -BuildFirst -Configuration Debug
-    Builds Debug configuration, then kills all MCP server processes.
+    Kills all MCP server processes, then rebuilds in Debug configuration.
 
 .EXAMPLE
     .\Restart-MCPServer.ps1 -BuildFirst -VerifyKilled
-    Builds, kills processes, and verifies termination.
+    Kills processes, rebuilds the project, and verifies termination.
 
 .NOTES
     After running this script, you must restart Claude Code or Claude Desktop
@@ -73,7 +73,33 @@ function Write-Error2 {
     Write-Host "[ERROR] $Message" -ForegroundColor Red
 }
 
-# Step 1: Build if requested
+# Step 1: Kill all MCP server processes FIRST (to unlock binary for rebuild)
+Write-Info "Searching for access-mcp-server.exe processes..."
+
+$processes = Get-Process -Name "access-mcp-server" -ErrorAction SilentlyContinue
+
+if ($processes) {
+    Write-Info "Found $($processes.Count) process(es)"
+
+    foreach ($proc in $processes) {
+        Write-Info "Killing process: PID=$($proc.Id), Started=$($proc.StartTime)"
+        try {
+            Stop-Process -Id $proc.Id -Force
+            Write-Success "Killed process $($proc.Id)"
+        } catch {
+            Write-Error2 "Failed to kill process $($proc.Id): $_"
+        }
+    }
+
+    # Wait for processes to terminate
+    Write-Info "Waiting 2 seconds for cleanup..."
+    Start-Sleep -Seconds 2
+
+} else {
+    Write-Warning2 "No access-mcp-server.exe processes found"
+}
+
+# Step 2: Build if requested (AFTER killing processes to avoid binary lock)
 if ($BuildFirst) {
     Write-Info "Building project using mcp-build.ps1 ($Configuration configuration)..."
 
@@ -109,32 +135,6 @@ if ($BuildFirst) {
         Write-Error2 "Build error: $_"
         exit 1
     }
-}
-
-# Step 2: Kill all MCP server processes
-Write-Info "Searching for access-mcp-server.exe processes..."
-
-$processes = Get-Process -Name "access-mcp-server" -ErrorAction SilentlyContinue
-
-if ($processes) {
-    Write-Info "Found $($processes.Count) process(es)"
-
-    foreach ($proc in $processes) {
-        Write-Info "Killing process: PID=$($proc.Id), Started=$($proc.StartTime)"
-        try {
-            Stop-Process -Id $proc.Id -Force
-            Write-Success "Killed process $($proc.Id)"
-        } catch {
-            Write-Error2 "Failed to kill process $($proc.Id): $_"
-        }
-    }
-
-    # Wait for processes to terminate
-    Write-Info "Waiting 2 seconds for cleanup..."
-    Start-Sleep -Seconds 2
-
-} else {
-    Write-Warning2 "No access-mcp-server.exe processes found"
 }
 
 # Step 3: Verify processes are killed (if requested)
