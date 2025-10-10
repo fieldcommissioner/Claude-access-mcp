@@ -153,7 +153,7 @@ public class McpSchemaValidationTests
     }
 
     [Fact]
-    public void ToolCount_ShouldBe50()
+    public void ToolCount_ShouldBe52()
     {
         // Arrange
         var toolTypes = Assembly.GetAssembly(typeof(ConnectionTools))!
@@ -171,8 +171,8 @@ public class McpSchemaValidationTests
             totalToolCount += toolMethods.Count();
         }
 
-        // Assert - Per the bug report, we should have exactly 50 tools
-        Assert.Equal(50, totalToolCount);
+        // Assert - 52 tools total (added get_server_info and kill_orphaned_access_processes in Sprint 1)
+        Assert.Equal(52, totalToolCount);
     }
 
     [Fact]
