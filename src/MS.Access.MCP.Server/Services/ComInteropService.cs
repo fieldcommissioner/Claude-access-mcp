@@ -1619,6 +1619,16 @@ public class ComInteropService : IComInteropService, IDisposable
                 _logger.LogInformation("Database analysis complete. File size: {Size}MB, Tables: {Tables}, Forms: {Forms}",
                     result.FileSize / 1024 / 1024, result.TableCount, result.FormCount);
             }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not access CurrentProject properties");
+                // Set defaults if CurrentProject access failed
+                result.TableCount = 0;
+                result.FormCount = 0;
+                result.ReportCount = 0;
+                result.ModuleCount = 0;
+                result.QueryCount = 0;
+            }
             finally
             {
                 if (currentProject != null)
