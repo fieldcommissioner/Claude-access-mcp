@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "access-mcp-server": {
+      "command": "${PACKAGE_DIR}/access-mcp-server.exe",
+      "args": [],
+      "env": {}
+    }
+  }
+}

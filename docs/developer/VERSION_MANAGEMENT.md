@@ -28,9 +28,9 @@ We follow [Semantic Versioning 2.0.0](https://semver.org/):
 - `1.2.x` - Audit trail and security enhancements
 - `2.0.x` - Major architectural changes or breaking API changes
 
-## Local Version Bump
+## Automated Version Management (v1.1.0+)
 
-### Using PowerShell Script (Recommended)
+### Version Updates: Update-Version.ps1
 
 The `Update-Version.ps1` script automatically updates version numbers, dates, and metadata across all project files.
 
@@ -163,37 +163,48 @@ gh workflow run version-bump.yml -f version=1.0.5 -f create_pr=false
 gh workflow run version-bump.yml -f version=1.0.5 -f create_pr=true
 ```
 
-## Release Process
+## Release Process (Enhanced in v1.1.0)
+
+### Quick Release Steps
 
 1. **Update version numbers:**
    ```powershell
-   .\scripts\Update-Version.ps1 -NewVersion "1.0.5"
+   .\scripts\Update-Version.ps1 -NewVersion "1.1.0"
    ```
 
-2. **Review and commit:**
+2. **Generate changelog** (v1.1.0+):
+   ```powershell
+   .\scripts\Generate-Changelog.ps1 -Since "v1.0.5" -Output file
+   ```
+
+3. **Review and commit:**
    ```bash
    git diff
    git add -A
-   git commit -m "chore: bump version to 1.0.5"
+   git commit -m "chore: bump version to 1.1.0"
    ```
 
-3. **Tag release:**
+4. **Tag and push** (triggers automated release):
    ```bash
-   git tag v1.0.5 -a -m "Release v1.0.5: Sprint 2 Test Suite Remediation Complete"
+   git tag v1.1.0 -a -m "Release v1.1.0: Context Documents + Enhanced Releases"
    git push origin master --tags
    ```
 
-4. **Create GitHub Release:**
-   - Go to **Releases** on GitHub
-   - Click **Draft a new release**
-   - Select tag `v1.0.5`
-   - Generate release notes
-   - Publish release
+5. **Automated packaging** (v1.1.0+):
+   - GitHub Actions workflow triggered by tag push
+   - Creates MCPB package (Claude Desktop) with llm_context.md
+   - Creates Claude Code package (.zip) with llm_context.md
+   - Uploads both packages to GitHub Release
+   - Generates enhanced release notes
 
-5. **Update project boards/issues:**
-   - Close completed milestone
-   - Update project board status
-   - Link release in relevant issues
+6. **Verify release:**
+   - Check GitHub Actions completed successfully
+   - Download and test both packages
+   - Verify installations in Claude Desktop and Claude Code
+
+### Detailed Documentation
+
+See [RELEASE_PROCESS_SUMMARY.md](RELEASE_PROCESS_SUMMARY.md) for complete release workflow.
 
 ## Troubleshooting
 

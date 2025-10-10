@@ -417,8 +417,8 @@ All implementation **MUST** adhere to:
 
 **Version Timeline:**
 - **v1.0.3** ✅ COMPLETE - Claude Code operability verified, documentation updated
-- **v1.0.4** (2-3 days) - Bug remediation (Sprints 1-2)
-- **v1.1.0** (2-3 days) - LLM context document
+- **v1.0.5** ✅ COMPLETE - Bug remediation Sprints 1 & 2, 100% test pass rate
+- **v1.1.0** (5-6 days, IN PROGRESS) - Context documents + Enhanced release automation
 - **v1.2.0** (4 weeks) - Audit/security enhancements (16 new tools)
 
 **Priority Order:**
@@ -426,8 +426,8 @@ All implementation **MUST** adhere to:
 2. ✅ **Sprint 1 Bug Remediation** COMPLETE: BUG-002, BUG-008, BUG-010 fixed and tested (100% pass rate)
 3. ✅ **Sprint 2 Test Suite Remediation** COMPLETE: All test failures fixed (492/492 passing)
 4. ✅ **Merge to Master** COMPLETE: v1.0.5 tagged and released (Oct 10, 2025)
-5. **Phase 6.2** (NEXT - HIGH): Context Document for LLM Consumption (includes debugging workflows)
-6. **Phase 6.3** (MEDIUM-HIGH): Audit Trail and Security Enhancements
+5. 🟢 **Phase 6.2** (IN PROGRESS - HIGH): Context Documents + Enhanced Release Automation (v1.1.0)
+6. **Phase 6.3** (MEDIUM-HIGH): Audit Trail and Security Enhancements (v1.2.0)
 7. **Sprint 3** (MEDIUM): Comprehensive Test Database Creation
 
 **See detailed plans in [Phase Roadmap](#phase-roadmap) section below.**
@@ -978,17 +978,19 @@ Ensure the Access MCP Server works correctly within Claude Code environment, not
 
 ---
 
-### 📚 Phase 6.2: Context Document for LLM Consumption
+### 📚 Phase 6.2: Context Documents for AI and Developers
 
-**Timeline:** 2-3 days
+**Timeline:** 5-6 days
 **Priority:** HIGH
-**Status:** 🔴 NOT STARTED
-**Branch:** feature/llm-context-document
+**Status:** 🟢 IN PROGRESS
+**Branch:** feature/v1.1.0-context-and-releases
 **Target Version:** 1.1.0 (minor version)
 
 #### Objectives
 
-Create machine-readable documentation that helps LLMs (Claude, GPT-4, etc.) understand how to effectively use the Access MCP Server. This improves tool selection, workflow guidance, and error recovery.
+Create two complementary context documents:
+1. **LLM Usage Context** - Help AI assistants understand how to effectively use the Access MCP Server (improves tool selection, workflow guidance, and error recovery)
+2. **Development Context** - Help developers using Claude Code to contribute to this project (architecture, debugging, testing, release workflows)
 
 #### Background
 
@@ -1010,72 +1012,60 @@ Create machine-readable documentation that helps LLMs (Claude, GPT-4, etc.) unde
 
 #### Implementation Plan
 
-**Phase 6.2.1: Document Structure Design (Day 1)**
-- [ ] Research MCP context document best practices
-- [ ] Review existing MCP servers for patterns
-- [ ] Design context document structure:
-  ```markdown
-  # Access MCP Server - LLM Context Guide
-
-  ## Quick Reference
-  - Tool categories and purposes
-  - Common usage patterns
-  - Error handling strategies
-
-  ## Workflows
-  - Database exploration (new database)
-  - Data analysis (query and inspect)
-  - Schema modification (DDL operations)
-  - VBA code management
-  - Forms/Reports version control
-  - Database maintenance
-
-  ## Tool Relationships
-  - Prerequisites (connect before query)
-  - Dependencies (create table before create index)
-  - Sequences (common operation chains)
-
-  ## Best Practices
-  - Performance optimization
-  - Security considerations
-  - Error recovery
-  - Output interpretation
-  ```
-
-**Phase 6.2.2: Content Creation (Day 2)**
-- [ ] Create `.claude/llm_context.md` (or similar location)
-- [ ] Document tool categories with usage guidance
-- [ ] Write common workflow patterns:
-  - [ ] "Exploring a new database"
-  - [ ] "Querying and analyzing data"
-  - [ ] "Creating and modifying schema"
-  - [ ] "Managing VBA code"
-  - [ ] "Exporting forms/reports for version control"
-  - [ ] "Database maintenance and health checks"
-- [ ] Document tool relationships and dependencies
-- [ ] Add error recovery strategies
-- [ ] Include performance tips
-- [ ] Add security warnings (SQL injection prevention, etc.)
-- [ ] **Developer debugging workflows** (based on Sprint 1 experience):
-  - [ ] "Testing bug fixes with MCP server refresh"
-  - [ ] "Using get_server_info to verify binary versions"
-  - [ ] "Build configuration management (Debug vs Release)"
-  - [ ] "Server restart workflow for code changes"
-  - [ ] "Binary caching troubleshooting"
-  - [ ] "Alternative testing methods (unit tests, standalone runs)"
-
-**Phase 6.2.3: Integration & Testing (Day 3)**
+**Phase 6.2a: LLM Usage Context (Day 1-2)**
+- [x] Research MCP context document best practices
+- [ ] Create `.claude/llm_context.md` with:
+  - [ ] Tool categories and when to use each
+  - [ ] 10+ common workflows:
+    - [ ] Exploring a new database
+    - [ ] Querying and analyzing data
+    - [ ] Creating and modifying schema
+    - [ ] Managing VBA code
+    - [ ] Exporting forms/reports for version control
+    - [ ] Database maintenance and health checks
+    - [ ] Testing bug fixes with MCP server refresh
+    - [ ] Using get_server_info to verify binary versions
+    - [ ] Server restart workflow for code changes
+    - [ ] Alternative testing methods
+  - [ ] Tool relationship mapping (prerequisites, dependencies, sequences)
+  - [ ] Error recovery strategies
+  - [ ] Performance optimization guidance
+  - [ ] Security considerations (SQL injection prevention, etc.)
 - [ ] Test document with Claude Code
 - [ ] Verify improved tool selection
-- [ ] Confirm workflow guidance is helpful
-- [ ] Get user feedback on LLM behavior improvements
-- [ ] Refine based on testing
+- [ ] Update documentation references
 
-**Phase 6.2.4: Documentation Updates (Day 3)**
-- [ ] Update README.md to reference LLM context
-- [ ] Add to docs/README.md index
-- [ ] Reference from relevant user guides
-- [ ] Update CHANGELOG.md
+**Phase 6.2b: Development Context (Day 3)**
+- [ ] Create `.claude/development_context.md` with:
+  - [ ] Project architecture overview
+  - [ ] Development workflows:
+    - [ ] Building and testing
+    - [ ] Debugging MCP servers (Sprint 1 lessons)
+    - [ ] Using get_server_info for binary verification
+    - [ ] Server restart workflows
+    - [ ] Binary caching troubleshooting
+  - [ ] Testing strategies (unit, integration, manual)
+  - [ ] Release process walkthrough
+  - [ ] Common pitfalls and solutions
+  - [ ] How to add new tools
+  - [ ] COM Interop best practices
+- [ ] Reference from CONTRIBUTING.md
+
+**Phase 6.4: Enhanced Release Automation (Day 4-5)**
+- [ ] Create `packaging/claude-code/.mcp.json` configuration template
+- [ ] Create `packaging/claude-code/INSTALLATION.md` guide
+- [ ] Update `.github/workflows/release.yml`:
+  - [ ] Add Claude Code package creation (zip with binary + .mcp.json)
+  - [ ] Include `llm_context.md` in MCPB package
+  - [ ] Include `llm_context.md` in Claude Code package
+  - [ ] Enhance release notes (system requirements, known issues, both installation methods)
+- [ ] Create `scripts/Generate-Changelog.ps1` automation
+- [ ] Update release workflow to run changelog generation
+- [ ] Create `docs/developer/RELEASE_PROCESS.md`
+- [ ] Update `VERSION_MANAGEMENT.md` and `CONTRIBUTING.md`
+- [ ] Test release workflow end-to-end (create rc1 tag)
+- [ ] Verify both packages created with llm_context.md included
+- [ ] Tag v1.1.0 release
 
 #### Example Workflow Documentation
 
@@ -1108,21 +1098,36 @@ Create machine-readable documentation that helps LLMs (Claude, GPT-4, etc.) unde
 
 #### Success Criteria
 
-- [ ] LLM context document created (~500-1000 lines)
-- [ ] 10+ common workflows documented
-- [ ] Tool relationships clearly explained
-- [ ] Error recovery strategies included
-- [ ] Performance guidance provided
-- [ ] Security considerations documented
+- [ ] `.claude/llm_context.md` created with 10+ workflows (~500-1000 lines)
+- [ ] `.claude/development_context.md` created with debugging guides (~800-1200 lines)
+- [ ] Release workflow creates 2 packages (MCPB + Claude Code)
+- [ ] Both packages include `llm_context.md` in their root
+- [ ] Release notes include system requirements and installation for both clients
+- [ ] Changelog automation script working
+- [ ] Both packages tested and functional
+- [ ] Documentation updated
 - [ ] Tested with Claude Code showing improved behavior
 - [ ] v1.1.0 released
 
 #### Deliverables
 
-1. **`.claude/llm_context.md`** - LLM-optimized context document
-2. **Documentation updates** - Reference new context document
-3. **Test results** - Before/after LLM behavior comparison
-4. **Version:** 1.0.5 minor release
+**Documentation:**
+1. **`.claude/llm_context.md`** (new) - LLM-optimized context document - **SHIPS IN BOTH PACKAGES**
+2. **`.claude/development_context.md`** (new) - Developer context for Claude Code contributors
+3. **`docs/developer/RELEASE_PROCESS.md`** (new) - Complete release workflow documentation
+4. **Updated:** VERSION_MANAGEMENT.md, CONTRIBUTING.md, README.md
+
+**Packaging:**
+5. **`packaging/claude-code/.mcp.json`** (new) - Claude Code configuration template
+6. **`packaging/claude-code/INSTALLATION.md`** (new) - Installation guide
+
+**Automation:**
+7. **Updated:** `.github/workflows/release.yml` - Multi-platform packaging with llm_context.md inclusion
+8. **`scripts/Generate-Changelog.ps1`** (new) - Automated changelog generation
+
+**Release:**
+9. **v1.1.0 GitHub release** with both package types
+10. **CHANGELOG.md** updated with v1.1.0 changes
 
 ---
 

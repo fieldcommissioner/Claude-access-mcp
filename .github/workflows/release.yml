@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-release:
-    name: Build and Release MCPB Package
+    name: Build and Release Multi-Platform Packages
     runs-on: windows-latest
 
     permissions:
@@ -49,6 +49,12 @@ jobs:
     - name: Run tests
       run: dotnet test --no-build --configuration Release --filter "FullyQualifiedName!~Integration" --verbosity normal
 
+    - name: Copy LLM context to packaging directory
+      run: |
+        Copy-Item ".claude\llm_context.md" "packaging\llm_context.md"
+        Write-Host "Copied llm_context.md to packaging directory for MCPB bundle"
+      shell: pwsh
+
     - name: Build MCPB package
       run: |
         cd packaging
@@ -69,34 +75,155 @@ jobs:
         }
       shell: pwsh
 
+    - name: Build Claude Code package
+      run: |
+        $version = "${{ steps.get_version.outputs.version }}"
+        $packageName = "access-mcp-server-claude-code-v$version"
+        $packageDir = "dist\claude-code-temp"
+        $zipPath = "dist\$packageName.zip"
+
+        # Create temporary packaging directory
+        New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
+
+        # Copy binary and dependencies
+        Copy-Item "packaging\server\*" $packageDir -Recurse -Force
+
+        # Copy Claude Code configuration files
+        Copy-Item "packaging\claude-code\.mcp.json" $packageDir
+        Copy-Item "packaging\claude-code\INSTALLATION.md" $packageDir
+
+        # Copy LLM context document
+        Copy-Item ".claude\llm_context.md" $packageDir
+
+        # Create README for package
+        @"
+        # Access MCP Server for Claude Code v$version
+
+        See INSTALLATION.md for installation instructions.
+
+        Included files:
+        - access-mcp-server.exe (MCP server binary)
+        - *.dll (dependencies)
+        - .mcp.json (configuration template)
+        - llm_context.md (AI assistant guide)
+        - INSTALLATION.md (installation guide)
+
+        License: MIT
+        "@ | Out-File "$packageDir\README.txt" -Encoding UTF8
+
+        # Create zip archive
+        Compress-Archive -Path "$packageDir\*" -DestinationPath $zipPath -Force
+
+        # Verify and report
+        if (Test-Path $zipPath) {
+          $size = (Get-Item $zipPath).Length / 1MB
+          Write-Host "Claude Code package created: $zipPath"
+          Write-Host "Size: $([Math]::Round($size, 2)) MB"
+        } else {
+          Write-Error "Claude Code package not found: $zipPath"
+          exit 1
+        }
+
+        # Cleanup temp directory
+        Remove-Item $packageDir -Recurse -Force
+      shell: pwsh
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v1
       with:
         files: |
           dist/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb
+          dist/access-mcp-server-claude-code-v${{ steps.get_version.outputs.version }}.zip
         generate_release_notes: true
         body: |
           ## Access MCP Server ${{ github.ref_name }}
 
-          **Download:** [access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb)
+          Microsoft Access MCP Server provides 52 comprehensive tools for database operations, schema management, VBA code manipulation, forms/reports automation, and database administration.
 
-          ### Installation
+          ### 📦 Download Packages
+
+          Choose the package for your MCP client:
+
+          | Package | Client | File Size | Download |
+          |---------|--------|-----------|----------|
+          | **MCPB Bundle** | Claude Desktop | ~50 MB | [access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/access-mcp-server-v${{ steps.get_version.outputs.version }}.mcpb) |
+          | **Claude Code Package** | Claude Code | ~50 MB | [access-mcp-server-claude-code-v${{ steps.get_version.outputs.version }}.zip](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/access-mcp-server-claude-code-v${{ steps.get_version.outputs.version }}.zip) |
+
+          Both packages include `llm_context.md` - a comprehensive guide for AI assistants on how to effectively use this MCP server.
+
+          ### 🚀 Installation
+
+          #### Claude Desktop (.mcpb)
 
           1. Download the `.mcpb` file above
-          2. Open Claude Desktop → Settings → Developer → Extensions
+          2. Open Claude Desktop → Settings → Developer → MCP Servers
           3. Click "Install from file" and select the downloaded file
           4. Restart Claude Desktop
+          5. Verify installation by asking Claude: "List available MCP servers"
 
-          ### Changes
+          #### Claude Code (.zip)
+
+          **Method 1: CLI (Recommended)**
+          ```bash
+          # Extract zip to permanent location (e.g., C:\Program Files\Access-MCP-Server\)
+          # Navigate to extracted directory
+          cd "C:\Program Files\Access-MCP-Server"
+
+          # Add MCP server to Claude Code
+          claude mcp add access-mcp-server --scope user
+
+          # Restart Claude Code
+          ```
+
+          **Method 2: Manual Configuration**
+          1. Extract zip to permanent location
+          2. Edit `%APPDATA%\Claude\claude_code_config.json`
+          3. Add server configuration (see INSTALLATION.md in package)
+          4. Restart Claude Code
+
+          For detailed installation instructions, see `INSTALLATION.md` included in the Claude Code package.
+
+          ### 📋 System Requirements
+
+          **Required:**
+          - Windows 10/11 (x64)
+          - .NET 8.0 (bundled - no separate installation needed)
+          - Access Database Engine 2016 Redistributable (64-bit) - [Download](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
+
+          **Optional (for advanced features):**
+          - Microsoft Access 2016+ - Required for VBA manipulation and Forms/Reports tools
+
+          ### ✨ What's New
 
           See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md) for full details.
+
+          ### 🛠️ Tools Included
+
+          - **Phase 1:** Core Data Operations (15 tools)
+          - **Phase 2:** Schema Management (10 tools)
+          - **Phase 3:** VBA Code Manipulation (10 tools) - Requires Access
+          - **Phase 4:** Forms and Reports (8 tools) - Requires Access
+          - **Phase 5:** Advanced Administration (7 tools)
+          - **Diagnostics:** Server and process management (2 tools)
+
+          **Total:** 52 tools
+
+          ### 📚 Documentation
+
+          - **User Guide:** [docs/user/USER_GUIDE.md](https://github.com/${{ github.repository }}/blob/master/docs/user/USER_GUIDE.md)
+          - **API Reference:** [docs/reference/API_REFERENCE.md](https://github.com/${{ github.repository }}/blob/master/docs/reference/API_REFERENCE.md)
+          - **Contributing:** [CONTRIBUTING.md](https://github.com/${{ github.repository }}/blob/master/CONTRIBUTING.md)
+
+          ### 🐛 Known Issues
+
+          None for this release. See [Issues](https://github.com/${{ github.repository }}/issues) for open bugs.
 
           ---
 
           **Platform:** Windows x64
           **Runtime:** .NET 8.0 (bundled)
-          **Tools:** 50
           **License:** MIT
+          **Repository:** [fieldcommissioner/Claude-access-mcp](https://github.com/${{ github.repository }})
         draft: false
         prerelease: false
       env:
