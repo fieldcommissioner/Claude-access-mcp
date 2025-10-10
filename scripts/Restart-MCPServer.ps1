@@ -16,6 +16,9 @@
 .PARAMETER VerifyKilled
     If specified, checks that all server processes are terminated before continuing.
 
+.PARAMETER Configuration
+    Build configuration (Debug or Release). Default: Release
+
 .PARAMETER ProjectPath
     Path to the .csproj file. Default: src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj
 
@@ -25,7 +28,11 @@
 
 .EXAMPLE
     .\Restart-MCPServer.ps1 -BuildFirst
-    Builds the project, then kills all MCP server processes.
+    Builds the project (Release configuration), then kills all MCP server processes.
+
+.EXAMPLE
+    .\Restart-MCPServer.ps1 -BuildFirst -Configuration Debug
+    Builds Debug configuration, then kills all MCP server processes.
 
 .EXAMPLE
     .\Restart-MCPServer.ps1 -BuildFirst -VerifyKilled
@@ -39,6 +46,8 @@
 param(
     [switch]$BuildFirst,
     [switch]$VerifyKilled,
+    [ValidateSet("Debug", "Release")]
+    [string]$Configuration = "Release",
     [string]$ProjectPath = "src\MS.Access.MCP.Server\MS.Access.MCP.Server.csproj"
 )
 
@@ -66,15 +75,15 @@ function Write-Error2 {
 
 # Step 1: Build if requested
 if ($BuildFirst) {
-    Write-Info "Building project using mcp-build.ps1..."
+    Write-Info "Building project using mcp-build.ps1 ($Configuration configuration)..."
 
     try {
         $scriptDir = Split-Path -Parent $PSScriptRoot
         $buildScript = Join-Path $scriptDir "scripts\mcp-build.ps1"
 
         if (Test-Path $buildScript) {
-            # Use the proper build script
-            $buildResult = & $buildScript -SkipValidation 2>&1
+            # Use the proper build script with specified configuration
+            $buildResult = & $buildScript -Configuration $Configuration -SkipValidation 2>&1
 
             if ($LASTEXITCODE -eq 0) {
                 Write-Success "Build completed successfully"
@@ -86,7 +95,7 @@ if ($BuildFirst) {
         } else {
             # Fallback to dotnet build if build script not found
             Write-Warning2 "mcp-build.ps1 not found, using dotnet build as fallback"
-            $buildResult = & dotnet build $ProjectPath 2>&1
+            $buildResult = & dotnet build $ProjectPath --configuration $Configuration 2>&1
 
             if ($LASTEXITCODE -eq 0) {
                 Write-Success "Build completed successfully"
