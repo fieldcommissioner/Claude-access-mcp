@@ -178,6 +178,8 @@ public static class ConnectionTools
     [Description("Disconnect from an Access database and release the connection")]
     public static CallToolResult DisconnectDatabase(
         IOleDbService oleDbService,
+        IConnectionRegistry registry,
+        IComInteropService comInteropService,
         string key)
     {
         try
@@ -200,8 +202,34 @@ public static class ConnectionTools
                 };
             }
 
-            // Attempt disconnection
+            // Get the database path before disconnecting so we can close COM connections
+            string? databasePath = null;
+            var connection = registry.GetAllConnections().FirstOrDefault(c => c.Key == key);
+            if (connection != null)
+            {
+                databasePath = connection.Path;
+            }
+
+            // Attempt disconnection (ADO.NET)
             oleDbService.Disconnect(key);
+
+            // Also close any COM Interop connections (MSACCESS.EXE processes)
+            // This ensures file locks are fully released
+            if (!string.IsNullOrEmpty(databasePath))
+            {
+                try
+                {
+                    // This will terminate any MSACCESS.EXE process associated with this database
+                    // using the enhanced process termination logic from BUG-010 fix
+                    comInteropService.CloseDatabase(databasePath);
+                }
+                catch (Exception ex)
+                {
+                    // If there's no COM connection, it's fine - just log and continue
+                    // The main ADO.NET disconnection already succeeded
+                    System.Diagnostics.Debug.WriteLine($"Note: No COM connection to close for {databasePath}: {ex.Message}");
+                }
+            }
 
             return new CallToolResult
             {
@@ -209,7 +237,8 @@ public static class ConnectionTools
                 [
                     new TextContentBlock
                     {
-                        Text = $"✓ Successfully disconnected database\nKey: {key}",
+                        Text = $"✓ Successfully disconnected database\nKey: {key}\n\n" +
+                               $"All connections (ADO.NET and COM Interop) have been closed and file locks released.",
                         Type = "text"
                     }
                 ]

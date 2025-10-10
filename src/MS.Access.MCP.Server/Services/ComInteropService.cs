@@ -2251,6 +2251,16 @@ public class ComInteropService : IComInteropService, IDisposable
     }
 
     /// <summary>
+    /// Close COM Interop connection to a specific database, terminating any MSACCESS.EXE processes.
+    /// This is the public API for releasing database COM resources.
+    /// </summary>
+    public void CloseDatabase(string databasePath)
+    {
+        _logger.LogInformation("Closing COM Interop connection for database: {Path}", databasePath);
+        CloseApplication(databasePath);
+    }
+
+    /// <summary>
     /// Kill all orphaned MSACCESS.EXE processes that are not tracked by this service.
     /// This is a cleanup method for cases where processes were left behind.
     /// </summary>

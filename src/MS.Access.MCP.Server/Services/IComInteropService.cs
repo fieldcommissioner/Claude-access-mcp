@@ -210,6 +210,13 @@ public interface IComInteropService
     // ========== PROCESS MANAGEMENT ==========
 
     /// <summary>
+    /// Close COM Interop connection to a specific database, terminating any MSACCESS.EXE processes.
+    /// Call this when disconnecting from a database to ensure file locks are fully released.
+    /// </summary>
+    /// <param name="databasePath">Path to the database to close</param>
+    void CloseDatabase(string databasePath);
+
+    /// <summary>
     /// Kill all orphaned MSACCESS.EXE processes that are not actively tracked.
     /// Useful for cleanup after abnormal termination or file lock issues.
     /// </summary>

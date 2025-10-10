@@ -10,10 +10,14 @@ public class ConnectionToolsTests
 {
     private readonly Mock<IOleDbService> _mockOleDbService;
     private readonly Mock<IConnectionRegistry> _mockConnectionRegistry;
-        public ConnectionToolsTests()
+    private readonly Mock<IComInteropService> _mockComInteropService;
+
+    public ConnectionToolsTests()
     {
         _mockOleDbService = new Mock<IOleDbService>();
-        _mockConnectionRegistry = new Mock<IConnectionRegistry>();    }
+        _mockConnectionRegistry = new Mock<IConnectionRegistry>();
+        _mockComInteropService = new Mock<IComInteropService>();
+    }
 
     #region ConnectDatabase Tests
 
@@ -158,6 +162,8 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
+            _mockConnectionRegistry.Object,
+            _mockComInteropService.Object,
             key);
 
         // Assert
@@ -177,6 +183,8 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
+            _mockConnectionRegistry.Object,
+            _mockComInteropService.Object,
             key!);
 
         // Assert
@@ -199,6 +207,8 @@ public class ConnectionToolsTests
         // Act
         var result = ConnectionTools.DisconnectDatabase(
             _mockOleDbService.Object,
+            _mockConnectionRegistry.Object,
+            _mockComInteropService.Object,
             key);
 
         // Assert
