@@ -14,7 +14,7 @@
 
 ## 📋 Overview
 
-Access MCP Server enables AI assistants (like Claude) to directly interact with Microsoft Access databases through the Model Context Protocol. It provides **50 tools** across **5 phases** for complete database automation.
+Access MCP Server enables AI assistants (like Claude) to directly interact with Microsoft Access databases through the Model Context Protocol. It provides **52 tools** across **5 phases** plus diagnostic tools for complete database automation.
 
 ### Features
 
@@ -101,7 +101,7 @@ dotnet test
 - **[Tutorial](docs/user/TUTORIAL.md)** - Hands-on 30-minute walkthrough
 
 ### Reference
-- **[Tools Reference](docs/reference/TOOLS_REFERENCE.md)** - Complete reference for all 50 tools
+- **[Tools Reference](docs/reference/TOOLS_REFERENCE.md)** - Complete reference for all 52 tools
 - **[API Reference](docs/developer/API_REFERENCE.md)** - Developer API documentation
 - **[FAQ](docs/user/FAQ.md)** - Frequently asked questions
 
@@ -273,7 +273,7 @@ const sysTables = await claude.useTool("query_system_tables", {
 // Returns: low-level Access metadata
 ```
 
-For complete examples of all 50 tools, see [ROADMAP.md](ROADMAP.md).
+For complete examples of all 52 tools, see [ROADMAP.md](ROADMAP.md).
 
 ---
 
