@@ -39,6 +39,7 @@ public class Program
         builder.Services.AddSingleton<IAdoxService, AdoxService>();
         builder.Services.AddSingleton<IOleDbService, OleDbService>();
         builder.Services.AddSingleton<IComInteropService, ComInteropService>();
+        builder.Services.AddSingleton<IAuditSecurityService, AuditSecurityService>();
 
         // Configure MCP server
         builder.Services
