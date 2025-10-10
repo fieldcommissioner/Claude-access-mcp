@@ -66,23 +66,35 @@ function Write-Error2 {
 
 # Step 1: Build if requested
 if ($BuildFirst) {
-    Write-Info "Building project: $ProjectPath"
+    Write-Info "Building project using mcp-build.ps1..."
 
     try {
-        $buildResult = & dotnet build $ProjectPath 2>&1
+        $scriptDir = Split-Path -Parent $PSScriptRoot
+        $buildScript = Join-Path $scriptDir "scripts\mcp-build.ps1"
 
-        if ($LASTEXITCODE -eq 0) {
-            Write-Success "Build completed successfully"
+        if (Test-Path $buildScript) {
+            # Use the proper build script
+            $buildResult = & $buildScript -SkipValidation 2>&1
 
-            # Show warning count
-            $warningCount = ($buildResult | Select-String "Warning\(s\)" | Select-Object -First 1).ToString()
-            if ($warningCount) {
-                Write-Info $warningCount
+            if ($LASTEXITCODE -eq 0) {
+                Write-Success "Build completed successfully"
+            } else {
+                Write-Error2 "Build failed with exit code $LASTEXITCODE"
+                Write-Host $buildResult
+                exit 1
             }
         } else {
-            Write-Error2 "Build failed with exit code $LASTEXITCODE"
-            Write-Host $buildResult
-            exit 1
+            # Fallback to dotnet build if build script not found
+            Write-Warning2 "mcp-build.ps1 not found, using dotnet build as fallback"
+            $buildResult = & dotnet build $ProjectPath 2>&1
+
+            if ($LASTEXITCODE -eq 0) {
+                Write-Success "Build completed successfully"
+            } else {
+                Write-Error2 "Build failed with exit code $LASTEXITCODE"
+                Write-Host $buildResult
+                exit 1
+            }
         }
     } catch {
         Write-Error2 "Build error: $_"
