@@ -446,5 +446,5 @@ Thank you for contributing to Access MCP Server!
 
 ---
 
-**Last Updated:** 2025-10-09
-**Version:** 1.0.2
+**Last Updated:** 2025-10-10
+**Version:** 1.0.5

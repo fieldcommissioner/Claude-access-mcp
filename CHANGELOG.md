@@ -8,35 +8,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Documentation improvements and reorganization
-- User-focused guides and tutorials
-- Architecture Decision Records (ADRs)
+- Phase 6.2: LLM Context Document for improved AI assistant guidance
+- Phase 6.3: Audit Trail and Security Enhancements (v1.2.0)
+- Sprint 3: Comprehensive Test Database Creation
 
-## [1.0.2] - 2025-10-09
+## [1.0.5] - 2025-10-10
 
 ### Fixed
-- **ADOX Schema Caching**: Resolved stale schema cache issues affecting ADOX operations
-  - Root cause: ADOX operations create separate connections, leaving OleDb connection with stale schema metadata
-  - Solution: Added `RefreshConnectionAfterAdoxOperation()` method that disposes and recreates connection object
-  - Applied to: `AlterTable`, `RenameTable`, `CreateIndex`, `DropIndex`
-  - Test improvement: 484/501 → 489/501 passing (96.6% → 97.6%)
-- **Bootstrap Script**: Corrected binary path from `net8.0\MS.Access.MCP.Server.exe` to `net8.0-windows\win-x64\access-mcp-server.exe`
-- **SQLite Bootstrap**: Added NuGet package location detection for `System.Data.SQLite.dll`
-  - Searches both solution `packages/` and user `.nuget/packages/` directories
-  - Provides clear error message with installation instructions
-- **ADOX Operation Type Parsing**: Added support for snake_case operation types (`add_column`, `modify_column`, etc.)
-- **Test Assertions**: Fixed CreateTable output format and AlterTable JSON structure expectations
-- **DropIndex Race Condition**: Added GC collection and timing delays to resolve test race condition
+- **BUG-010: MSACCESS.EXE File Locks** - CRITICAL usability fix
+  - Issue: COM Interop MSACCESS.EXE processes persisted after disconnect, blocking git operations
+  - Solution: Implemented process tracking and verified termination in ComInteropService
+  - Added `_processIds` dictionary to track MSACCESS.EXE process IDs
+  - Enhanced `CloseApplication()` with 5-second grace period + force kill
+  - Enhanced `DisconnectDatabase()` to close both ADO.NET and COM Interop connections
+  - File locks now fully released on disconnect
+- **Sprint 2: Test Suite Remediation** - 100% pass rate achieved (492/492 active tests)
+  - Fixed tool count validation (50 → 52 tools after Sprint 1 diagnostic tools)
+  - Fixed test concurrency issues - disabled parallel execution due to OleDb thread safety
+  - Created `xunit.runner.json` for serial test execution
+  - Fixed AlterTable test JSON property names (camelCase vs PascalCase)
 
 ### Added
-- **VBA Test Documentation**: Comprehensive guides for enabling VBA project access
-  - `docs/ENABLING_VBA_TESTS.md` - Complete security and setup guide
-  - `docs/QUICK_START_VBA_TESTS.md` - Quick reference for developers
-- **Edge Case Investigation**: Documented remaining test edge cases in `docs/EDGE_CASE_INVESTIGATION.md`
+- **Automated Version Management** - Infrastructure for consistent versioning
+  - Created `docs/developer/VERSION_MANAGEMENT.md` with versioning workflow
+  - Centralized version tracking in `.csproj` file
+- **New MCP Tool:** `kill_orphaned_access_processes` - Cleanup tool for orphaned MSACCESS.EXE processes
+- **Enhanced Scripts:**
+  - `Restart-MCPServer.ps1` - Now kills processes BEFORE build to prevent binary locks
+  - `mcp-build.ps1` - Fixed validation paths for win-x64 RID
 
-### Known Issues
-- 9 Phase 3 VBA tests skip without VBA project access enabled (492/501 passing = 98.2%)
-- 3 edge case tests require further investigation (all non-blocking)
+### Changed
+- **DisconnectDatabase behavior** - Now closes both connection types (ADO.NET + COM) for better UX
+- **Test execution** - All tests now run serially to avoid OleDb thread safety issues
+
+## [1.0.3] - 2025-10-09
+
+### Added
+- **Phase 6.1: Claude Code Operability** - Comprehensive compatibility verification
+  - Tested all 50 tools in Claude Code environment
+  - Created `CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md` with detailed results
+  - 93% compatibility (42/45 testable tools passing)
+  - Documented known bugs (BUG-002, BUG-008, BUG-009) with workarounds
+- **Sprint 1: Bug Fixes** - Critical production bugs resolved
+  - BUG-001: Database version compatibility detection and validation
+  - BUG-002: AllTables property access - graceful degradation for missing COM properties
+  - BUG-008: create_table JSON parsing - added JsonPropertyName attributes
+- **MCP Server Diagnostics:**
+  - New `get_server_info` tool for server version/status verification
+  - `Restart-MCPServer.ps1` script for kill-rebuild-restart automation
+  - Binary mismatch detection (warns if disk binary is newer than running)
+- **Documentation Reorganization** - Complete docs restructure
+  - Created `docs/user/`, `docs/developer/`, `docs/reference/`, `docs/project/` structure
+  - Added `NAVIGATION.md` for easy documentation discovery
+  - Added `USER_GUIDE.md`, `TUTORIAL.md`, `FAQ.md`
+  - Added `API_REFERENCE.md`, `DEPLOYMENT.md`
+  - Archived historical planning documents to `docs/archive/`
+- **VBA Test Documentation:**
+  - `docs/developer/ENABLING_VBA_TESTS.md` - Complete security and setup guide
+  - `docs/developer/QUICK_START_VBA_TESTS.md` - Quick reference for developers
+- **Integration Tests:**
+  - Phase 4 (Forms/Reports) integration tests
+  - Phase 5 (Admin) integration tests
+  - MS Access installation detection for conditional test skipping
+
+### Fixed
+- **Sprint 2: ADOX Schema Caching** - Resolved stale schema cache issues
+  - Root cause: ADOX operations create separate connections, leaving OleDb with stale metadata
+  - Solution: Added `RefreshConnectionAfterAdoxOperation()` method
+  - Applied to: `AlterTable`, `RenameTable`, `CreateIndex`, `DropIndex`
+  - Test improvement: 484/501 → 489/501 passing (96.6% → 97.6%)
+- **Sprint 2: Test Fixes** - Multiple test failure resolutions
+  - Fixed assertion format mismatches in integration tests
+  - Fixed ADOX COM parameter type errors
+  - Fixed SQL syntax issues (Access SQL reserved keywords)
+  - Fixed DropIndex race condition with GC collection and timing delays
+- **Bootstrap Script** - Corrected binary path for win-x64 RID
+- **Repository URLs** - Updated all GitHub URLs to correct location
+
+### Changed
+- Test pass rate: 484/501 (96.6%) → 492/501 (98.2%)
+- 9 VBA tests intentionally skip without VBA project access enabled
+- All repository references updated to `fieldcommissioner/Claude-access-mcp`
 
 ## [1.0.1] - 2025-10-09
 
@@ -78,6 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive error handling
 - MCPB packaging for Claude Desktop integration
 
-[1.0.2]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.1...v1.0.2
+[1.0.5]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.3...v1.0.5
+[1.0.3]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.1...v1.0.3
 [1.0.1]: https://github.com/fieldcommissioner/Claude-access-mcp/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/fieldcommissioner/Claude-access-mcp/releases/tag/v1.0.0
