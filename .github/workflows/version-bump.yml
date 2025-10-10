@@ -1,0 +1,113 @@
+name: Version Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New version (e.g., 1.0.5)'
+        required: true
+        type: string
+      create_pr:
+        description: 'Create pull request instead of direct commit'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump-version:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Validate version format
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version }}"
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[a-zA-Z0-9]+)?$') {
+            Write-Error "Invalid version format: $version (expected: X.Y.Z or X.Y.Z-suffix)"
+            exit 1
+          }
+          Write-Host "✓ Version format valid: $version"
+
+      - name: Run version update script
+        shell: pwsh
+        run: |
+          .\scripts\Update-Version.ps1 -NewVersion "${{ inputs.version }}"
+
+      - name: Check for changes
+        id: check_changes
+        shell: pwsh
+        run: |
+          $changes = git status --porcelain
+          if ($changes) {
+            Write-Host "Changes detected:"
+            Write-Host $changes
+            echo "has_changes=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "No changes detected"
+            echo "has_changes=false" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Create pull request
+        if: steps.check_changes.outputs.has_changes == 'true' && inputs.create_pr == true
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: bump version to ${{ inputs.version }}"
+          title: "chore: bump version to ${{ inputs.version }}"
+          body: |
+            ## Version Bump: ${{ inputs.version }}
+
+            This PR updates version numbers across the project:
+            - `src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj`
+            - `packaging/manifest.json`
+            - `ROADMAP.md`
+            - `README.md` (if applicable)
+
+            **Automated by:** GitHub Actions workflow_dispatch
+            **Triggered by:** @${{ github.actor }}
+
+            ### Review Checklist:
+            - [ ] Version numbers are correct in all files
+            - [ ] ROADMAP.md reflects current status
+            - [ ] No unintended changes included
+
+            ### Next Steps:
+            After merging this PR:
+            1. Tag the release: `git tag v${{ inputs.version }}`
+            2. Push the tag: `git push origin v${{ inputs.version }}`
+            3. Create GitHub release from tag
+          branch: version-bump-${{ inputs.version }}
+          delete-branch: true
+          labels: |
+            version-bump
+            automated
+
+      - name: Commit and push directly
+        if: steps.check_changes.outputs.has_changes == 'true' && inputs.create_pr == false
+        shell: pwsh
+        run: |
+          git add -A
+          git commit -m "chore: bump version to ${{ inputs.version }}"
+          git push
+          Write-Host "✓ Version bump committed and pushed to ${{ github.ref_name }}"
+
+      - name: No changes needed
+        if: steps.check_changes.outputs.has_changes == 'false'
+        shell: pwsh
+        run: |
+          Write-Host "✓ No changes needed - already at version ${{ inputs.version }}"

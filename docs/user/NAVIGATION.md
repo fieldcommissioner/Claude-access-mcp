@@ -182,12 +182,13 @@
 ### docs/ - Developer Resources
 | File | Audience | Purpose |
 |------|----------|---------|
-| [ENABLING_VBA_TESTS.md](ENABLING_VBA_TESTS.md) | Developers | Detailed VBA test setup with security warnings |
-| [QUICK_START_VBA_TESTS.md](QUICK_START_VBA_TESTS.md) | Developers | Quick 5-minute VBA test setup |
-| [EDGE_CASE_INVESTIGATION.md](EDGE_CASE_INVESTIGATION.md) | Developers | Edge case analysis and investigation |
-| [MCPB_PACKAGING.md](MCPB_PACKAGING.md) | Developers | MCPB bundle creation guide |
-| [PUBLISHING.md](PUBLISHING.md) | Developers | Release and publishing process |
-| [SCRIPTS_REFACTORING.md](SCRIPTS_REFACTORING.md) | Developers | Historical script refactoring notes |
+| [ENABLING_VBA_TESTS.md](../developer/ENABLING_VBA_TESTS.md) | Developers | Detailed VBA test setup with security warnings |
+| [QUICK_START_VBA_TESTS.md](../developer/QUICK_START_VBA_TESTS.md) | Developers | Quick 5-minute VBA test setup |
+| [EDGE_CASE_INVESTIGATION.md](../project/EDGE_CASE_INVESTIGATION.md) | Developers | Edge case analysis and investigation |
+| [MCPB_PACKAGING.md](../developer/MCPB_PACKAGING.md) | Developers | MCPB bundle creation guide |
+| [VERSION_MANAGEMENT.md](../developer/VERSION_MANAGEMENT.md) | Developers | Version bumping and release workflow |
+| [PUBLISHING.md](../project/PUBLISHING.md) | Developers | Release and publishing process |
+| [SCRIPTS_REFACTORING.md](../archive/SCRIPTS_REFACTORING.md) | Developers | Historical script refactoring notes |
 
 ### docs/archive/ - Historical Documentation
 | Type | Files | Purpose |
@@ -247,7 +248,10 @@
 → [ENABLING_VBA_TESTS.md](ENABLING_VBA_TESTS.md) (VBA tests) or [BUG_REMEDIATION_PLAN.md](BUG_REMEDIATION_PLAN.md) (known issues)
 
 ### "How do I package for distribution?"
-→ [MCPB_PACKAGING.md](MCPB_PACKAGING.md)
+→ [MCPB_PACKAGING.md](../developer/MCPB_PACKAGING.md)
+
+### "How do I bump the version?"
+→ [VERSION_MANAGEMENT.md](../developer/VERSION_MANAGEMENT.md)
 
 ---
 

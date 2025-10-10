@@ -110,6 +110,7 @@ docs/
 | [API Reference](developer/API_REFERENCE.md) | Developer API docs | Developers |
 | [Deployment Guide](developer/DEPLOYMENT.md) | Production deployment | Devs/Ops |
 | [MCPB Packaging](developer/MCPB_PACKAGING.md) | Bundle creation | Developers |
+| [Version Management](developer/VERSION_MANAGEMENT.md) | Version bumping workflow | Developers |
 | [VBA Test Setup (Quick)](developer/QUICK_START_VBA_TESTS.md) | Quick VBA setup | Developers |
 | [VBA Test Setup (Detailed)](developer/ENABLING_VBA_TESTS.md) | Complete VBA guide | Developers |
 
@@ -192,13 +193,13 @@ docs/
 | Category | Files | Status |
 |----------|-------|--------|
 | User Docs | 4 | ✅ Complete |
-| Developer Docs | 5 | ✅ Complete |
+| Developer Docs | 6 | ✅ Complete |
 | Reference Docs | 1 | ✅ Complete |
 | Project Docs | 6 | ✅ Complete |
 | ADRs | 4 + index | ✅ Complete |
 | Root Docs | 5 | ✅ Complete |
 | Archived Docs | 13 | ✅ Complete |
-| **Total** | **38+** | **✅ Complete** |
+| **Total** | **39+** | **✅ Complete** |
 
 ---
 

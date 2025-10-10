@@ -2,7 +2,7 @@
     "manifest_version":  "0.2",
     "name":  "access-mcp-server",
     "display_name":  "Microsoft Access MCP Server",
-    "version":  "1.0.3",
+    "version": "1.0.5",
     "description":  "Model Context Protocol server for Microsoft Access database automation. Provides 50 tools for database operations, schema management, VBA code manipulation, forms/reports automation, and database administration. Works with Claude Desktop (MCPB) and Claude Code (CLI).",
     "long_description":  "Access MCP Server enables AI assistants to directly interact with Microsoft Access databases through the Model Context Protocol. It provides 50 comprehensive tools across 5 phases: Core Data Operations (15 tools), Schema Management (10 tools), VBA Code Manipulation (10 tools), Forms and Reports Automation (8 tools), and Advanced Database Administration (7 tools). Supports both Claude Desktop (MCPB bundle) and Claude Code (CLI configuration).",
     "author":  {

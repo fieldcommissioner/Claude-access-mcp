@@ -979,7 +979,7 @@ Ensure the Access MCP Server works correctly within Claude Code environment, not
 2. ✅ **Documentation Updates:** Both installation docs updated with known issues
 3. ✅ **Bug Documentation:** 3 bugs documented with clear workarounds
 4. ⏭️ **HTTP transport:** Deferred (stdio works perfectly, not needed for v1.0.3)
-5. ✅ **Version:** 1.0.3 documentation complete, ready for release
+5. ✅ **Version:** 1.0.5 documentation complete, ready for release
 
 ---
 
@@ -1127,7 +1127,7 @@ Create machine-readable documentation that helps LLMs (Claude, GPT-4, etc.) unde
 1. **`.claude/llm_context.md`** - LLM-optimized context document
 2. **Documentation updates** - Reference new context document
 3. **Test results** - Before/after LLM behavior comparison
-4. **Version:** 1.1.0 minor release
+4. **Version:** 1.0.5 minor release
 
 ---
 
@@ -1239,7 +1239,7 @@ Implement comprehensive audit trail, security management, and database health to
    - API_REFERENCE.md (updated)
    - USER_GUIDE.md (extended)
    - TUTORIAL.md (extended)
-5. **Version:** 1.2.0 minor release
+5. **Version:** 1.0.5 minor release
 
 **See [docs/project/FEATURE_PLAN_AUDIT_SECURITY.md](docs/project/FEATURE_PLAN_AUDIT_SECURITY.md) for complete details (628 lines).**
 
@@ -1547,5 +1547,5 @@ Implement comprehensive audit trail, security management, and database health to
 
 **Last Updated:** 2025-10-09
 **Next Review:** After Bug Remediation Sprint or Phase 6.2 (LLM Context)
-**Version:** 1.0.3 (Claude Code operability verified - production ready)
+**Version:** 1.0.5 (Claude Code operability verified - production ready)
 **Next Version:** 1.0.4 (Bug fixes) → 1.1.0 (LLM context) → 1.2.0 (Audit/security)
