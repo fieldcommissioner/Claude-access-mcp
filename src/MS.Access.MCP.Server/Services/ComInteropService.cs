@@ -1520,16 +1520,61 @@ public class ComInteropService : IComInteropService, IDisposable
             // Get Access Application
             app = GetOrCreateApplication(databasePath);
             dynamic currentDb = app.CurrentDb();
-            dynamic currentProject = app.CurrentProject;
+            dynamic? currentProject = null;
 
             try
             {
-                // Count objects
-                result.TableCount = currentProject.AllTables.Count;
-                result.FormCount = currentProject.AllForms.Count;
-                result.ReportCount = currentProject.AllReports.Count;
-                result.ModuleCount = currentProject.AllModules.Count;
-                result.QueryCount = currentDb.QueryDefs.Count;
+                currentProject = app.CurrentProject;
+                // Count objects (with individual error handling for each property)
+                try
+                {
+                    result.TableCount = currentProject.AllTables.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllTables.Count property");
+                    result.TableCount = 0;
+                }
+
+                try
+                {
+                    result.FormCount = currentProject.AllForms.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllForms.Count property");
+                    result.FormCount = 0;
+                }
+
+                try
+                {
+                    result.ReportCount = currentProject.AllReports.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllReports.Count property");
+                    result.ReportCount = 0;
+                }
+
+                try
+                {
+                    result.ModuleCount = currentProject.AllModules.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read AllModules.Count property");
+                    result.ModuleCount = 0;
+                }
+
+                try
+                {
+                    result.QueryCount = currentDb.QueryDefs.Count;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not read QueryDefs.Count property");
+                    result.QueryCount = 0;
+                }
 
                 // Estimate data size vs free space
                 // This is approximate - actual calculation would require querying system tables
@@ -1573,6 +1618,16 @@ public class ComInteropService : IComInteropService, IDisposable
 
                 _logger.LogInformation("Database analysis complete. File size: {Size}MB, Tables: {Tables}, Forms: {Forms}",
                     result.FileSize / 1024 / 1024, result.TableCount, result.FormCount);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not access CurrentProject properties");
+                // Set defaults if CurrentProject access failed
+                result.TableCount = 0;
+                result.FormCount = 0;
+                result.ReportCount = 0;
+                result.ModuleCount = 0;
+                result.QueryCount = 0;
             }
             finally
             {
@@ -1807,21 +1862,29 @@ public class ComInteropService : IComInteropService, IDisposable
                 bool isForm = false;
                 bool isReport = false;
 
-                // Check if it's a table
-                dynamic allTables = currentProject.AllTables;
-                for (int i = 0; i < allTables.Count; i++)
+                // Check if it's a table (with error handling for AllTables property)
+                try
                 {
-                    dynamic tableObj = allTables[i];
-                    if (tableObj.Name == objectName)
+                    dynamic allTables = currentProject.AllTables;
+                    for (int i = 0; i < allTables.Count; i++)
                     {
-                        isTable = true;
-                        result.ObjectType = "Table";
+                        dynamic tableObj = allTables[i];
+                        if (tableObj.Name == objectName)
+                        {
+                            isTable = true;
+                            result.ObjectType = "Table";
+                            Marshal.ReleaseComObject(tableObj);
+                            break;
+                        }
                         Marshal.ReleaseComObject(tableObj);
-                        break;
                     }
-                    Marshal.ReleaseComObject(tableObj);
+                    if (allTables != null) Marshal.ReleaseComObject(allTables);
                 }
-                if (allTables != null) Marshal.ReleaseComObject(allTables);
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not access AllTables collection");
+                    // Continue checking other object types
+                }
 
                 // Check if it's a query
                 if (!isTable)
@@ -1847,42 +1910,58 @@ public class ComInteropService : IComInteropService, IDisposable
                     if (queryDefs != null) Marshal.ReleaseComObject(queryDefs);
                 }
 
-                // Check if it's a form
+                // Check if it's a form (with error handling for AllForms property)
                 if (!isTable && !isQuery)
                 {
-                    dynamic allForms = currentProject.AllForms;
-                    for (int i = 0; i < allForms.Count; i++)
+                    try
                     {
-                        dynamic formObj = allForms[i];
-                        if (formObj.Name == objectName)
+                        dynamic allForms = currentProject.AllForms;
+                        for (int i = 0; i < allForms.Count; i++)
                         {
-                            isForm = true;
-                            result.ObjectType = "Form";
+                            dynamic formObj = allForms[i];
+                            if (formObj.Name == objectName)
+                            {
+                                isForm = true;
+                                result.ObjectType = "Form";
+                                Marshal.ReleaseComObject(formObj);
+                                break;
+                            }
                             Marshal.ReleaseComObject(formObj);
-                            break;
                         }
-                        Marshal.ReleaseComObject(formObj);
+                        if (allForms != null) Marshal.ReleaseComObject(allForms);
                     }
-                    if (allForms != null) Marshal.ReleaseComObject(allForms);
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not access AllForms collection");
+                        // Continue checking other object types
+                    }
                 }
 
-                // Check if it's a report
+                // Check if it's a report (with error handling for AllReports property)
                 if (!isTable && !isQuery && !isForm)
                 {
-                    dynamic allReports = currentProject.AllReports;
-                    for (int i = 0; i < allReports.Count; i++)
+                    try
                     {
-                        dynamic reportObj = allReports[i];
-                        if (reportObj.Name == objectName)
+                        dynamic allReports = currentProject.AllReports;
+                        for (int i = 0; i < allReports.Count; i++)
                         {
-                            isReport = true;
-                            result.ObjectType = "Report";
+                            dynamic reportObj = allReports[i];
+                            if (reportObj.Name == objectName)
+                            {
+                                isReport = true;
+                                result.ObjectType = "Report";
+                                Marshal.ReleaseComObject(reportObj);
+                                break;
+                            }
                             Marshal.ReleaseComObject(reportObj);
-                            break;
                         }
-                        Marshal.ReleaseComObject(reportObj);
+                        if (allReports != null) Marshal.ReleaseComObject(allReports);
                     }
-                    if (allReports != null) Marshal.ReleaseComObject(allReports);
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not access AllReports collection");
+                        // Continue to failure handling
+                    }
                 }
 
                 // If it's a table, find what depends on it

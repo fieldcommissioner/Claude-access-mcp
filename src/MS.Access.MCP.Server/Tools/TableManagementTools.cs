@@ -46,16 +46,33 @@ public static class TableManagementTools
                     helpText: "Provide column definitions as JSON array");
             }
 
-            // Parse columns JSON
+            // Parse columns JSON (with case-insensitive property names and PropertyNameCaseInsensitive)
             List<ColumnDefinition>? columns;
             try
             {
-                columns = JsonSerializer.Deserialize<List<ColumnDefinition>>(columnsJson);
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    AllowTrailingCommas = true
+                };
+
+                columns = JsonSerializer.Deserialize<List<ColumnDefinition>>(columnsJson, options);
                 if (columns == null || columns.Count == 0)
                 {
                     return CallToolResultFactory.Error(
                         "InvalidSchema",
                         "At least one column definition is required");
+                }
+
+                // Handle "maxLength" alias for "Size" property
+                var jsonDoc = JsonDocument.Parse(columnsJson);
+                var jsonArray = jsonDoc.RootElement.EnumerateArray().ToList();
+                for (int i = 0; i < columns.Count && i < jsonArray.Count; i++)
+                {
+                    if (jsonArray[i].TryGetProperty("maxLength", out var maxLengthElement))
+                    {
+                        columns[i].Size = maxLengthElement.GetInt32();
+                    }
                 }
             }
             catch (JsonException ex)
