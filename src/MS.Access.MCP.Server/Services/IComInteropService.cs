@@ -206,4 +206,13 @@ public interface IComInteropService
     /// <param name="objectName">Object name to analyze</param>
     /// <returns>Dependency information</returns>
     ObjectDependencyInfo GetObjectDependencies(string databasePath, string objectName);
+
+    // ========== PROCESS MANAGEMENT ==========
+
+    /// <summary>
+    /// Kill all orphaned MSACCESS.EXE processes that are not actively tracked.
+    /// Useful for cleanup after abnormal termination or file lock issues.
+    /// </summary>
+    /// <returns>Number of processes killed</returns>
+    int KillOrphanedProcesses();
 }

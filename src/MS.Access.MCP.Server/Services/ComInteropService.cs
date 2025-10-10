@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using MS.Access.MCP.Server.Models;
 
@@ -13,6 +14,7 @@ public class ComInteropService : IComInteropService, IDisposable
 {
     private readonly ILogger<ComInteropService> _logger;
     private readonly Dictionary<string, dynamic> _openApplications = new();
+    private readonly Dictionary<string, int> _processIds = new();
     private bool _disposed;
 
     public ComInteropService(ILogger<ComInteropService> logger)
@@ -2076,6 +2078,11 @@ public class ComInteropService : IComInteropService, IDisposable
             return existingApp;
         }
 
+        // Get existing MSACCESS.EXE process IDs before creating new instance
+        var existingProcessIds = Process.GetProcessesByName("MSACCESS")
+            .Select(p => p.Id)
+            .ToHashSet();
+
         // Create new Access Application instance
         _logger.LogDebug("Creating new Access.Application instance");
 
@@ -2094,6 +2101,32 @@ public class ComInteropService : IComInteropService, IDisposable
         app.OpenCurrentDatabase(databasePath, false); // false = shared mode
         app.Visible = false; // Keep Access hidden
 
+        // Find the new MSACCESS.EXE process that was just created
+        // Wait briefly for the process to appear
+        Thread.Sleep(500);
+
+        var newProcesses = Process.GetProcessesByName("MSACCESS")
+            .Where(p => !existingProcessIds.Contains(p.Id))
+            .ToList();
+
+        if (newProcesses.Count > 0)
+        {
+            int processId = newProcesses[0].Id;
+            _processIds[key] = processId;
+            _logger.LogDebug("Tracked MSACCESS.EXE process ID {ProcessId} for database {Path}",
+                processId, databasePath);
+
+            // Dispose the Process objects
+            foreach (var proc in newProcesses)
+            {
+                proc.Dispose();
+            }
+        }
+        else
+        {
+            _logger.LogWarning("Could not identify MSACCESS.EXE process for database {Path}", databasePath);
+        }
+
         _openApplications[key] = app;
         return app;
     }
@@ -2106,20 +2139,89 @@ public class ComInteropService : IComInteropService, IDisposable
         string key = databasePath.ToLowerInvariant();
         if (_openApplications.TryGetValue(key, out dynamic? app))
         {
+            int? processId = null;
+            if (_processIds.TryGetValue(key, out int pid))
+            {
+                processId = pid;
+            }
+
             try
             {
                 _logger.LogDebug("Closing database: {Path}", databasePath);
                 app.CloseCurrentDatabase();
                 app.Quit();
                 Marshal.ReleaseComObject(app);
+
+                // If we have a process ID, verify the process terminates
+                if (processId.HasValue)
+                {
+                    _logger.LogDebug("Waiting for MSACCESS.EXE process {ProcessId} to exit", processId.Value);
+
+                    try
+                    {
+                        var process = Process.GetProcessById(processId.Value);
+
+                        // Wait up to 5 seconds for graceful exit
+                        if (!process.WaitForExit(5000))
+                        {
+                            _logger.LogWarning("MSACCESS.EXE process {ProcessId} did not exit gracefully. Force killing...",
+                                processId.Value);
+
+                            // Force kill the process
+                            process.Kill();
+                            process.WaitForExit(2000); // Wait for kill to complete
+
+                            _logger.LogInformation("Force killed MSACCESS.EXE process {ProcessId}", processId.Value);
+                        }
+                        else
+                        {
+                            _logger.LogDebug("MSACCESS.EXE process {ProcessId} exited gracefully", processId.Value);
+                        }
+
+                        process.Dispose();
+                    }
+                    catch (ArgumentException)
+                    {
+                        // Process already exited - this is good
+                        _logger.LogDebug("MSACCESS.EXE process {ProcessId} already exited", processId.Value);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // Process already exited - this is good
+                        _logger.LogDebug("MSACCESS.EXE process {ProcessId} already exited", processId.Value);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Error verifying process {ProcessId} termination", processId.Value);
+                    }
+                }
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Error closing Access application for {Path}", databasePath);
+
+                // If we have a process ID and closing failed, try to kill the process anyway
+                if (processId.HasValue)
+                {
+                    try
+                    {
+                        var process = Process.GetProcessById(processId.Value);
+                        _logger.LogWarning("Force killing MSACCESS.EXE process {ProcessId} due to close error",
+                            processId.Value);
+                        process.Kill();
+                        process.WaitForExit(2000);
+                        process.Dispose();
+                    }
+                    catch
+                    {
+                        // Process might already be gone
+                    }
+                }
             }
             finally
             {
                 _openApplications.Remove(key);
+                _processIds.Remove(key);
             }
         }
     }
@@ -2133,10 +2235,10 @@ public class ComInteropService : IComInteropService, IDisposable
         {
             try
             {
-                dynamic app = kvp.Value;
-                app.CloseCurrentDatabase();
-                app.Quit();
-                Marshal.ReleaseComObject(app);
+                // Use CloseApplication to get the enhanced termination logic
+                // Extract database path from the key
+                string databasePath = kvp.Key;
+                CloseApplication(databasePath);
             }
             catch (Exception ex)
             {
@@ -2145,6 +2247,52 @@ public class ComInteropService : IComInteropService, IDisposable
         }
 
         _openApplications.Clear();
+        _processIds.Clear();
+    }
+
+    /// <summary>
+    /// Kill all orphaned MSACCESS.EXE processes that are not tracked by this service.
+    /// This is a cleanup method for cases where processes were left behind.
+    /// </summary>
+    public int KillOrphanedProcesses()
+    {
+        _logger.LogInformation("Scanning for orphaned MSACCESS.EXE processes");
+
+        var trackedProcessIds = new HashSet<int>(_processIds.Values);
+        var allAccessProcesses = Process.GetProcessesByName("MSACCESS");
+        int killedCount = 0;
+
+        foreach (var process in allAccessProcesses)
+        {
+            try
+            {
+                // If this process is not tracked by us, it's an orphan
+                if (!trackedProcessIds.Contains(process.Id))
+                {
+                    _logger.LogWarning("Killing orphaned MSACCESS.EXE process {ProcessId}", process.Id);
+                    process.Kill();
+                    process.WaitForExit(2000);
+                    killedCount++;
+                }
+
+                process.Dispose();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Error killing orphaned process {ProcessId}", process.Id);
+            }
+        }
+
+        if (killedCount > 0)
+        {
+            _logger.LogInformation("Killed {Count} orphaned MSACCESS.EXE processes", killedCount);
+        }
+        else
+        {
+            _logger.LogInformation("No orphaned MSACCESS.EXE processes found");
+        }
+
+        return killedCount;
     }
 
     // ========== DISPOSE PATTERN ==========

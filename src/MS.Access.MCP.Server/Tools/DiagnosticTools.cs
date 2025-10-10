@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Reflection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using MS.Access.MCP.Server.Services;
 
 namespace MS.Access.MCP.Server.Tools;
 
@@ -158,6 +159,59 @@ public static class DiagnosticTools
         catch (Exception ex)
         {
             return (false, $"Error checking binary mismatch: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Kill all orphaned MSACCESS.EXE processes. Useful for cleaning up file locks after abnormal termination.
+    /// This tool kills all MSACCESS.EXE processes that are not actively managed by the MCP server.
+    /// </summary>
+    [McpServerTool]
+    [Description("Kill all orphaned MSACCESS.EXE processes to release file locks. Use this when database files are locked after abnormal termination.")]
+    public static CallToolResult KillOrphanedAccessProcesses(IComInteropService comInteropService)
+    {
+        try
+        {
+            int killedCount = comInteropService.KillOrphanedProcesses();
+
+            var result = new
+            {
+                ProcessesKilled = killedCount,
+                Message = killedCount > 0
+                    ? $"Successfully killed {killedCount} orphaned MSACCESS.EXE process(es). Database file locks should now be released."
+                    : "No orphaned MSACCESS.EXE processes found. All processes are either managed by the MCP server or not related to this session.",
+                Timestamp = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss UTC")
+            };
+
+            return new CallToolResult
+            {
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = System.Text.Json.JsonSerializer.Serialize(result, new System.Text.Json.JsonSerializerOptions
+                        {
+                            WriteIndented = true
+                        }),
+                        Type = "text"
+                    }
+                ]
+            };
+        }
+        catch (Exception ex)
+        {
+            return new CallToolResult
+            {
+                IsError = true,
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error killing orphaned processes: {ex.Message}\n\nStack Trace:\n{ex.StackTrace}",
+                        Type = "text"
+                    }
+                ]
+            };
         }
     }
 }

@@ -170,8 +170,8 @@ try {
 if (-not $SkipValidation) {
     Write-Header "Step 4: Validating Build"
 
-    # Check binary exists
-    $binaryPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0\MS.Access.MCP.Server.exe"
+    # Check binary exists (platform-specific build with RID)
+    $binaryPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0-windows\win-x64\access-mcp-server.exe"
     if (Test-Path $binaryPath) {
         Write-Log "Binary found: $binaryPath" "SUCCESS"
 
@@ -184,7 +184,7 @@ if (-not $SkipValidation) {
     }
 
     # Check dependencies
-    $depsPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0\MS.Access.MCP.Server.deps.json"
+    $depsPath = Join-Path $solutionDir "src\MS.Access.MCP.Server\bin\$Configuration\net8.0-windows\win-x64\access-mcp-server.deps.json"
     if (Test-Path $depsPath) {
         Write-Log "Dependencies manifest found" "SUCCESS"
     } else {
