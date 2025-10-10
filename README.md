@@ -3,7 +3,7 @@
 **Model Context Protocol server for Microsoft Access database automation**
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 [![Phase](https://img.shields.io/badge/phase-5%20complete-blue)]()
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
@@ -27,7 +27,7 @@ Access MCP Server enables AI assistants (like Claude) to directly interact with 
 ### Quick Stats
 
 - **Tools Implemented:** 52/52 (100%)
-- **Version:** 1.0.5 (Sprint 2 Complete - Production Ready)
+- **Version:** 1.1.0 (Production Ready)
 - **Build Status:** ✅ Passing (0 errors, 1 warning)
 - **Test Coverage:** 100% (492/492 active tests passing, 9 skipped)
 - **Current Phase:** ✅ All 5 Phases Complete + Sprints 1 & 2!
@@ -474,6 +474,6 @@ This project uses several open-source libraries and components. See the [NOTICE]
 ---
 
 **Last Updated:** 2025-10-10
-**Version:** 1.0.5 (Sprints 1 & 2 Complete - Production Ready)
+**Version:** 1.1.0 (Production Ready)
 **Status:** ✅ All Critical Bugs Fixed - 100% Test Pass Rate
 **Next:** Phase 6.2 - LLM Context Document

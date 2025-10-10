@@ -132,7 +132,7 @@ If you must manually update versions, update ALL of these locations:
 6. **Update VERSION_MANAGEMENT.md** (footer):
    ```markdown
    **Last Updated:** 2025-10-10
-   **Current Version:** 1.0.5
+   **Current Version:** 1.1.0
    ```
 
 7. **Update CHANGELOG.md** (comparison links):
@@ -266,7 +266,7 @@ The `Update-Version.ps1` script automatically updates the following files:
 
 ### 6. docs/developer/VERSION_MANAGEMENT.md (2 updates)
 - **Footer:** `**Last Updated:** 2025-10-10`
-- **Footer:** `**Current Version:** 1.0.5`
+- **Footer:** `**Current Version:** 1.1.0`
 
 ### 7. CHANGELOG.md (1 update)
 - **Comparison links:** Adds new version link when previous version is known
@@ -346,4 +346,4 @@ git push origin master --tags
 ---
 
 **Last Updated:** 2025-10-10
-**Current Version:** 1.0.5
+**Current Version:** 1.1.0
