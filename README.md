@@ -214,9 +214,9 @@ dotnet test
 └─────────────────────────────────────────────────────┘
                          ↕
 ┌─────────────────────────────────────────────────────┐
-│              MCP Tools (50 total)                   │
+│              MCP Tools (52 total)                   │
 │  Connection(4) | Schema(6) | Data(5) | DDL(10)     │
-│  VBA(10) | Forms(8) | Admin(7)                      │
+│  VBA(10) | Forms(8) | Admin(7) | Diagnostic(2)     │
 └─────────────────────────────────────────────────────┘
                          ↕
 ┌─────────────────────────────────────────────────────┐
@@ -431,9 +431,10 @@ This is a work-in-progress project. Contributions welcome!
 | Phase 3: VBA | ✅ Complete | 10/10 | 100% |
 | Phase 4: Forms | ✅ Complete | 8/8 | 100% |
 | Phase 5: Admin | ✅ Complete | 7/7 | 100% |
-| **TOTAL** | **✅ 100%** | **50/50** | **100%** |
+| Diagnostic | ✅ Complete | 2/2 | 100% |
+| **TOTAL** | **✅ 100%** | **52/52** | **100%** |
 
-🎉 **All 5 phases complete!** Full-featured Microsoft Access automation via MCP.
+🎉 **All 5 phases complete + diagnostic tools!** Full-featured Microsoft Access automation via MCP.
 
 See [ROADMAP.md](ROADMAP.md) for detailed progress tracking.
 
