@@ -1,6 +1,7 @@
 // Copyright (c) 2025 Access MCP Server Contributors
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
+using System.Reflection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,7 +50,8 @@ public class Program
         var host = builder.Build();
 
         var logger = host.Services.GetRequiredService<ILogger<Program>>();
-        logger.LogInformation("Access MCP Server v1.0.2 starting...");
+        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Unknown";
+        logger.LogInformation("Access MCP Server v{Version} starting...", version);
 
         // Perform startup diagnostics
         PerformStartupDiagnostics(logger);

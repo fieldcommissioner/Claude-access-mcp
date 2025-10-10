@@ -10,12 +10,14 @@
 
     <!-- Assembly metadata -->
     <AssemblyName>access-mcp-server</AssemblyName>
-    <Version>1.0.1</Version>
-    <Authors>Your Name</Authors>
-    <Company>Your Organization</Company>
+    <Version>1.0.3</Version>
+    <FileVersion>1.0.3.0</FileVersion>
+    <InformationalVersion>1.0.3+$(MSBuildThisFileDirectory)$(MSBuildThisFileName)</InformationalVersion>
+    <Authors>Benjamin Toledo</Authors>
+    <Company>Access MCP Server Contributors</Company>
     <Product>Access MCP Server</Product>
     <Description>Model Context Protocol server for Microsoft Access database automation</Description>
-    <Copyright>Copyright © 2025</Copyright>
+    <Copyright>Copyright © 2025 Access MCP Server Contributors</Copyright>
 
     <!-- Publishing configuration for MCPB packaging -->
     <SelfContained>true</SelfContained>
