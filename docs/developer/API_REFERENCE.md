@@ -1,7 +1,7 @@
 # Access MCP Server - API Reference
 
-**Version:** 1.0.2
-**Last Updated:** 2025-10-09
+**Version:** 1.2.0
+**Last Updated:** 2025-10-10
 **Audience:** Developers
 
 ---
@@ -33,13 +33,14 @@ This document provides a technical reference for developers working with or exte
 └─────────────────────────────────────────┘
                   ↓
 ┌─────────────────────────────────────────┐
-│     Tool Layer (50 MCP tools)           │
+│     Tool Layer (68 MCP tools)           │
 │     [McpServerTool] attributes          │
 └─────────────────────────────────────────┘
                   ↓
 ┌─────────────────────────────────────────┐
 │     Service Layer (Business Logic)      │
 │  IOleDbService | IComInteropService     │
+│  IAuditSecurityService                  │
 │  IConnectionRegistry                    │
 └─────────────────────────────────────────┘
                   ↓
@@ -377,6 +378,236 @@ public interface IConnectionRegistry
 
 ---
 
+### IAuditSecurityService
+
+Service for audit trails, security management, and database health validation.
+
+**Location:** `src/MS.Access.MCP.Server/Services/IAuditSecurityService.cs`
+
+**Lifetime:** Singleton
+
+**Key Methods:**
+
+#### Audit Trail Operations
+
+```csharp
+/// <summary>
+/// Creates comprehensive audit table (Allen Browne method)
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="sourceTableName">Table to audit</param>
+/// <param name="auditTableName">Name for audit table (default: [source]_Audit)</param>
+/// <param name="auditMethod">"comprehensive" or "simplified"</param>
+/// <returns>Audit table structure information</returns>
+Task<AuditTableInfo> CreateAuditTableAsync(
+    string key,
+    string sourceTableName,
+    string? auditTableName = null,
+    string auditMethod = "comprehensive");
+
+/// <summary>
+/// Adds simplified audit fields to existing table
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="tableName">Table to modify</param>
+/// <param name="includeCreate">Add CreateBy/CreateDate</param>
+/// <param name="includeModify">Add ModBy/ModDate</param>
+/// <returns>List of fields added</returns>
+Task<List<string>> AddAuditFieldsAsync(
+    string key,
+    string tableName,
+    bool includeCreate = true,
+    bool includeModify = true);
+
+/// <summary>
+/// Creates standardized error logging table
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="tableName">Name for error table</param>
+/// <returns>Error log table structure</returns>
+Task<ErrorLogInfo> CreateErrorLogTableAsync(
+    string key,
+    string tableName = "tblErrorLog");
+
+/// <summary>
+/// Manually logs an audit event
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="auditTableName">Audit table name</param>
+/// <param name="auditType">Insert/EditFrom/EditTo/Delete</param>
+/// <param name="userName">User performing action</param>
+/// <param name="recordData">Field/value pairs</param>
+/// <returns>Audit record ID</returns>
+Task<int> LogAuditEventAsync(
+    string key,
+    string auditTableName,
+    string auditType,
+    string userName,
+    Dictionary<string, object?> recordData);
+
+/// <summary>
+/// Queries audit trail with filters
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="auditTableName">Audit table name</param>
+/// <param name="filters">Field filters</param>
+/// <param name="startDate">Start date filter</param>
+/// <param name="endDate">End date filter</param>
+/// <param name="auditType">Audit type filter</param>
+/// <returns>Audit records matching criteria</returns>
+Task<List<AuditRecord>> QueryAuditTrailAsync(
+    string key,
+    string auditTableName,
+    Dictionary<string, object?>? filters = null,
+    DateTime? startDate = null,
+    DateTime? endDate = null,
+    string? auditType = null);
+
+/// <summary>
+/// Validates audit trail integrity
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="auditTableName">Audit table to validate</param>
+/// <returns>Validation result with integrity issues</returns>
+Task<AuditValidationResult> ValidateAuditTrailAsync(
+    string key,
+    string auditTableName);
+```
+
+#### Security Management Operations
+
+```csharp
+/// <summary>
+/// Creates RBAC security schema (5 tables)
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="includeLoginHistory">Include login tracking table</param>
+/// <returns>Security schema creation result</returns>
+Task<SecuritySchemaInfo> CreateSecuritySchemaAsync(
+    string key,
+    bool includeLoginHistory = true);
+
+/// <summary>
+/// Creates user account
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="userName">Username (unique)</param>
+/// <param name="fullName">Display name</param>
+/// <param name="email">Email address</param>
+/// <param name="roles">Roles to assign</param>
+/// <returns>User ID</returns>
+Task<int> CreateUserAsync(
+    string key,
+    string userName,
+    string? fullName = null,
+    string? email = null,
+    string[]? roles = null);
+
+/// <summary>
+/// Assigns role to user
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="userName">Username</param>
+/// <param name="roleName">Role name</param>
+/// <returns>Success status</returns>
+Task<bool> AssignRoleAsync(
+    string key,
+    string userName,
+    string roleName);
+
+/// <summary>
+/// Sets object-level permissions for role
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="roleName">Role name</param>
+/// <param name="objectName">Object name</param>
+/// <param name="objectType">Table/Query/Form/Report</param>
+/// <param name="canRead">Read permission</param>
+/// <param name="canCreate">Create permission</param>
+/// <param name="canUpdate">Update permission</param>
+/// <param name="canDelete">Delete permission</param>
+/// <returns>Permission ID</returns>
+Task<int> SetPermissionAsync(
+    string key,
+    string roleName,
+    string objectName,
+    string objectType,
+    bool canRead = true,
+    bool canCreate = false,
+    bool canUpdate = false,
+    bool canDelete = false);
+
+/// <summary>
+/// Checks user permission for operation
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="userName">Username</param>
+/// <param name="objectName">Object name</param>
+/// <param name="operation">Read/Create/Update/Delete</param>
+/// <returns>Permission result with reason</returns>
+Task<PermissionCheckResult> CheckUserPermissionAsync(
+    string key,
+    string userName,
+    string objectName,
+    string operation);
+```
+
+#### Database Health Operations
+
+```csharp
+/// <summary>
+/// Finds records with invalid foreign keys
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="childTableName">Child table</param>
+/// <param name="foreignKeyField">Foreign key column</param>
+/// <param name="parentTableName">Parent table</param>
+/// <param name="primaryKeyField">Parent primary key</param>
+/// <returns>List of orphaned records</returns>
+Task<List<OrphanedRecord>> FindOrphanedRecordsAsync(
+    string key,
+    string childTableName,
+    string foreignKeyField,
+    string parentTableName,
+    string primaryKeyField);
+
+/// <summary>
+/// Validates referential integrity across relationships
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="tableName">Specific table (null = all)</param>
+/// <returns>Integrity validation report</returns>
+Task<IntegrityValidationResult> ValidateReferentialIntegrityAsync(
+    string key,
+    string? tableName = null);
+
+/// <summary>
+/// Comprehensive database health assessment
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <returns>Health report with recommendations</returns>
+Task<DatabaseHealthReport> AnalyzeDatabaseHealthAsync(string key);
+
+/// <summary>
+/// Retrieves database performance metrics
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <returns>Performance metrics and statistics</returns>
+Task<DatabaseMetrics> GetDatabaseMetricsAsync(string key);
+
+/// <summary>
+/// Validates data types for misuse
+/// </summary>
+/// <param name="key">Connection key</param>
+/// <param name="tableName">Specific table (null = all)</param>
+/// <returns>Data type validation report</returns>
+Task<DataTypeValidationResult> ValidateDataTypesAsync(
+    string key,
+    string? tableName = null);
+```
+
+---
+
 ## Tool Implementation Pattern
 
 ### Standard Tool Structure
@@ -540,6 +771,177 @@ public class FormInfo
     public bool IsLoaded { get; set; }
     public DateTime? DateCreated { get; set; }
     public DateTime? DateModified { get; set; }
+}
+```
+
+### Audit & Security Models
+
+Located in: `src/MS.Access.MCP.Server/Models/AuditSecurityModels.cs`
+
+#### Audit Trail Models
+
+```csharp
+public class AuditTableInfo
+{
+    public string AuditTableName { get; set; }
+    public string SourceTableName { get; set; }
+    public string AuditMethod { get; set; }
+    public List<string> AuditFields { get; set; }
+    public List<string> SourceFields { get; set; }
+    public DateTime CreatedDate { get; set; }
+}
+
+public class AuditRecord
+{
+    public int AudID { get; set; }
+    public string AudType { get; set; }
+    public DateTime AudDate { get; set; }
+    public string AudUser { get; set; }
+    public Dictionary<string, object?> FieldValues { get; set; }
+}
+
+public class AuditValidationResult
+{
+    public bool IsValid { get; set; }
+    public int TotalRecords { get; set; }
+    public List<string> Issues { get; set; }
+    public List<int> MissingSequenceNumbers { get; set; }
+    public bool HasDateGaps { get; set; }
+}
+
+public class ErrorLogInfo
+{
+    public string TableName { get; set; }
+    public List<string> Fields { get; set; }
+    public DateTime CreatedDate { get; set; }
+}
+```
+
+#### Security Models
+
+```csharp
+public class SecuritySchemaInfo
+{
+    public List<string> TablesCreated { get; set; }
+    public List<string> DefaultRoles { get; set; }
+    public bool LoginHistoryIncluded { get; set; }
+    public DateTime CreatedDate { get; set; }
+}
+
+public class UserInfo
+{
+    public int UserID { get; set; }
+    public string UserName { get; set; }
+    public string? FullName { get; set; }
+    public string? Email { get; set; }
+    public bool IsActive { get; set; }
+    public DateTime CreatedDate { get; set; }
+    public DateTime? ModifiedDate { get; set; }
+}
+
+public class RoleInfo
+{
+    public int RoleID { get; set; }
+    public string RoleName { get; set; }
+    public string? Description { get; set; }
+}
+
+public class PermissionInfo
+{
+    public int PermissionID { get; set; }
+    public int RoleID { get; set; }
+    public string ObjectName { get; set; }
+    public string ObjectType { get; set; }
+    public bool CanRead { get; set; }
+    public bool CanCreate { get; set; }
+    public bool CanUpdate { get; set; }
+    public bool CanDelete { get; set; }
+}
+
+public class PermissionCheckResult
+{
+    public bool HasPermission { get; set; }
+    public string Reason { get; set; }
+    public List<string> GrantingRoles { get; set; }
+}
+```
+
+#### Database Health Models
+
+```csharp
+public class OrphanedRecord
+{
+    public string ChildTable { get; set; }
+    public object ChildRecordId { get; set; }
+    public string ForeignKeyField { get; set; }
+    public object InvalidForeignKey { get; set; }
+    public string ParentTable { get; set; }
+    public string PrimaryKeyField { get; set; }
+}
+
+public class IntegrityValidationResult
+{
+    public bool IsValid { get; set; }
+    public int TotalRelationships { get; set; }
+    public int ViolationsFound { get; set; }
+    public List<IntegrityViolation> Violations { get; set; }
+}
+
+public class IntegrityViolation
+{
+    public string RelationshipName { get; set; }
+    public string ChildTable { get; set; }
+    public string ParentTable { get; set; }
+    public int OrphanedCount { get; set; }
+    public List<OrphanedRecord> SampleRecords { get; set; }
+}
+
+public class DatabaseHealthReport
+{
+    public long DatabaseSizeBytes { get; set; }
+    public int TableCount { get; set; }
+    public List<TableHealthInfo> TableHealth { get; set; }
+    public List<string> Warnings { get; set; }
+    public List<string> Recommendations { get; set; }
+    public DateTime AnalysisDate { get; set; }
+}
+
+public class TableHealthInfo
+{
+    public string TableName { get; set; }
+    public long RecordCount { get; set; }
+    public bool HasPrimaryKey { get; set; }
+    public bool HasIndexes { get; set; }
+    public List<string> Issues { get; set; }
+}
+
+public class DatabaseMetrics
+{
+    public long DatabaseSizeBytes { get; set; }
+    public int TableCount { get; set; }
+    public int QueryCount { get; set; }
+    public int FormCount { get; set; }
+    public int ReportCount { get; set; }
+    public int ModuleCount { get; set; }
+    public int VbaLinesOfCode { get; set; }
+    public DateTime? LastCompactDate { get; set; }
+    public double EstimatedFragmentation { get; set; }
+}
+
+public class DataTypeValidationResult
+{
+    public int IssuesFound { get; set; }
+    public List<DataTypeIssue> Issues { get; set; }
+}
+
+public class DataTypeIssue
+{
+    public string TableName { get; set; }
+    public string ColumnName { get; set; }
+    public string CurrentDataType { get; set; }
+    public string Issue { get; set; }
+    public string RecommendedDataType { get; set; }
+    public int AffectedRecords { get; set; }
 }
 ```
 
@@ -824,6 +1226,6 @@ public class MyToolsTests
 
 ---
 
-**Last Updated:** 2025-10-09
-**Version:** 1.0.2
+**Last Updated:** 2025-10-10
+**Version:** 1.2.0
 **For:** Developers extending the server

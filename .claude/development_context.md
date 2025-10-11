@@ -1,6 +1,6 @@
 # Access MCP Server - Development Context
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Last Updated:** 2025-10-10
 **Purpose:** Guide developers using Claude Code to contribute to the Access MCP Server project
 
@@ -25,7 +25,7 @@
 
 ### What is this project?
 
-The **Access MCP Server** is a Model Context Protocol (MCP) server that enables AI assistants (like Claude) to directly interact with Microsoft Access databases. It provides 52 comprehensive tools for database operations, schema management, VBA code manipulation, forms/reports automation, and database administration.
+The **Access MCP Server** is a Model Context Protocol (MCP) server that enables AI assistants (like Claude) to directly interact with Microsoft Access databases. It provides 68 comprehensive tools for database operations, schema management, VBA code manipulation, forms/reports automation, database administration, audit trails, security management, and database health monitoring.
 
 ### Key Technologies
 
@@ -39,11 +39,11 @@ The **Access MCP Server** is a Model Context Protocol (MCP) server that enables 
 
 ### Project Statistics
 
-- **52 tools** across 5 phases + 2 diagnostic tools
-- **500+ tests** (492 passing, 9 intentionally skipped, 100% pass rate)
-- **~15,000 lines of C# code**
+- **68 tools** across 6 phases + 2 diagnostic tools
+- **667 tests** (658 passing, 9 intentionally skipped, 100% pass rate)
+- **~18,000 lines of C# code**
 - **100% specification compliance**
-- **Production ready** (v1.0.5)
+- **Production ready** (v1.2.0)
 
 ---
 
@@ -62,10 +62,12 @@ The **Access MCP Server** is a Model Context Protocol (MCP) server that enables 
                          ↓
 ┌──────────────────────────────────────────────────────┐
 │              Service Layer                           │
-│  (IOleDbService, IAdoxService, IComInteropService)   │
+│  (IOleDbService, IAdoxService, IComInteropService,   │
+│   IAuditSecurityService)                             │
 │  - Business logic                                    │
 │  - Data access                                       │
 │  - COM Interop                                       │
+│  - Audit & Security                                  │
 └──────────────────────────────────────────────────────┘
                          ↓
 ┌──────────────────────────────────────────────────────┐
@@ -90,7 +92,9 @@ Claude-Access-MCP/
 │       │   ├── IAdoxService.cs
 │       │   ├── AdoxService.cs         # DDL operations (COM)
 │       │   ├── IComInteropService.cs
-│       │   └── ComInteropService.cs   # VBA/Forms/Admin (COM)
+│       │   ├── ComInteropService.cs   # VBA/Forms/Admin (COM)
+│       │   ├── IAuditSecurityService.cs
+│       │   └── AuditSecurityService.cs # Audit/Security/Health
 │       ├── Tools/                      # MCP tool wrappers
 │       │   ├── ConnectionTools.cs
 │       │   ├── SchemaDiscoveryTools.cs
@@ -101,13 +105,15 @@ Claude-Access-MCP/
 │       │   ├── VbaTools.cs
 │       │   ├── FormReportTools.cs
 │       │   ├── DatabaseAdminTools.cs
+│       │   ├── AuditSecurityTools.cs   # Audit/Security/Health
 │       │   └── DiagnosticTools.cs
 │       ├── Models/                     # Data models
 │       │   ├── ConnectionInfo.cs
 │       │   ├── TableInfo.cs
 │       │   ├── ColumnDefinition.cs
 │       │   ├── VbaModels.cs
-│       │   └── ... (15+ models)
+│       │   ├── AuditSecurityModels.cs  # 18 audit/security models
+│       │   └── ... (30+ models)
 │       └── Utilities/                  # Helper classes
 │           ├── CallToolResultFactory.cs
 │           ├── ValidationHelper.cs

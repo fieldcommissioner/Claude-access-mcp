@@ -1,6 +1,6 @@
 # Access MCP Server - LLM Context Guide
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Last Updated:** 2025-10-10
 **Purpose:** Guide AI assistants in effectively using the Microsoft Access MCP Server
 
@@ -22,12 +22,13 @@
 
 ### Server Overview
 
-The Access MCP Server provides **52 tools** across 5 phases:
+The Access MCP Server provides **68 tools** across 6 phases:
 - **Phase 1: Core Data Operations** (15 tools) - Connection, schema discovery, data operations
 - **Phase 2: Schema Management** (10 tools) - DDL operations (tables, indexes, relationships)
 - **Phase 3: VBA Code Manipulation** (10 tools) - VBA module management
 - **Phase 4: Forms and Reports** (8 tools) - UI automation and version control
 - **Phase 5: Advanced Administration** (7 tools) - Database maintenance and analysis
+- **Phase 6.3: Audit & Security** (16 tools) - Audit trails, RBAC security, database health
 - **Diagnostic Tools** (2 tools) - Server status and process management
 
 ### Key Principles
@@ -249,6 +250,162 @@ The Access MCP Server provides **52 tools** across 5 phases:
 - When git operations are blocked by file locks
 - Debugging server version mismatches
 - Verifying server is running
+
+---
+
+### 11. Audit Trail Tools (6 tools)
+
+**Purpose:** Track data changes for compliance (GDPR, HIPAA, SOX, PCI DSS) and debugging
+
+| Tool | Use When | Returns |
+|------|----------|---------|
+| `create_audit_table` | Setting up audit trail for a table | Audit table structure info |
+| `add_audit_fields` | Adding simplified audit fields (CreateBy/ModBy) | List of fields added |
+| `create_error_log_table` | Creating error tracking table | Error log table structure |
+| `log_audit_event` | Manually logging data changes | Audit record ID |
+| `query_audit_trail` | Retrieving audit history with filters | List of audit records |
+| `validate_audit_trail` | Checking for tampering/gaps | Validation result with issues |
+
+**Two Audit Methods:**
+
+1. **Comprehensive (Allen Browne method):**
+   - Creates separate `[TableName]_Audit` table
+   - Fields: audID (PK), audType, audDate, audUser + all source fields
+   - Audit types: "Insert", "EditFrom", "EditTo", "Delete"
+   - Best for: Compliance, critical tables, before/after tracking
+   - Storage: More (mirrored table)
+
+2. **Simplified:**
+   - Adds CreateBy, CreateDate, ModBy, ModDate to existing table
+   - Best for: Non-critical tables, lightweight tracking
+   - Storage: Minimal (4 fields)
+   - Limitation: No delete tracking, no before/after values
+
+**Important Notes:**
+- Audit events must be logged manually via `log_audit_event` (VBA not accessible via MCP)
+- `validate_audit_trail` detects sequence gaps and tampering attempts
+- Query audit trail with date ranges, user filters, audit type filters
+- Comprehensive method provides continuous sequence (audID) for integrity
+
+**Common Workflow:**
+1. `create_audit_table` → Create audit infrastructure
+2. After each data change → `log_audit_event` to record change
+3. Periodically → `validate_audit_trail` to check integrity
+4. As needed → `query_audit_trail` to view history
+
+---
+
+### 12. Security Management Tools (5 tools)
+
+**Purpose:** Role-Based Access Control (RBAC) and permission management
+
+| Tool | Use When | Returns |
+|------|----------|---------|
+| `create_security_schema` | Setting up RBAC infrastructure | Security schema info (5 tables) |
+| `create_user` | Adding user accounts | User ID |
+| `assign_role` | Giving users roles | Success confirmation |
+| `set_permission` | Configuring object-level permissions | Permission ID |
+| `check_user_permission` | Verifying user has permission | Permission result with reason |
+
+**Security Schema (5 tables):**
+- `tblUsers` - User accounts (UserName, FullName, Email, IsActive)
+- `tblRoles` - Security roles (RoleID, RoleName, Description)
+- `tblUserRoles` - User-role assignments (many-to-many)
+- `tblPermissions` - Object permissions (RoleID, ObjectName, ObjectType, canRead/Create/Update/Delete)
+- `tblLoginHistory` - Optional login tracking
+
+**Default Roles Created:**
+- **Administrator** - Full access to all objects
+- **Editor** - Read, create, update (no delete)
+- **Viewer** - Read-only access
+- **Guest** - Limited read access
+
+**Permission Model:**
+- Users can have multiple roles
+- If ANY role grants permission, user has that permission (permissive model)
+- Inactive users (IsActive=False) are denied all permissions
+- Permissions are object-level (Table, Query, Form, Report)
+- Four permission types: Read, Create, Update, Delete
+
+**Important Notes:**
+- Permissions must be enforced by application logic (not database engine)
+- Use `check_user_permission` before data operations
+- Security schema works with both .accdb and .mdb (unlike built-in Access security)
+- Supports custom roles beyond the 4 defaults
+
+**Common Workflow:**
+1. `create_security_schema` → Create RBAC infrastructure
+2. `create_user` → Add user accounts
+3. `assign_role` → Give users appropriate roles
+4. `set_permission` → Configure what each role can do
+5. Before operations → `check_user_permission` to verify access
+
+---
+
+### 13. Database Health & Validation Tools (5 tools)
+
+**Purpose:** Detect integrity issues, optimize performance, validate data quality
+
+| Tool | Use When | Returns |
+|------|----------|---------|
+| `find_orphaned_records` | Detecting invalid foreign keys | List of orphaned records |
+| `validate_referential_integrity` | Checking all relationships for violations | Integrity validation report |
+| `analyze_database_health` | Comprehensive health assessment | Health report with recommendations |
+| `get_database_metrics` | Quick performance/size metrics | Database metrics and statistics |
+| `validate_data_types` | Finding data type misuse | Data type validation result |
+
+**What Each Tool Checks:**
+
+**`find_orphaned_records`:**
+- Records in child table with FK values that don't exist in parent table
+- Requires manual specification of child table, FK field, parent table, PK field
+- Returns list of specific orphaned records
+
+**`validate_referential_integrity`:**
+- All defined relationships in database (or specific table)
+- Orphaned child records across all relationships
+- Missing parent records
+- Circular reference detection
+- Cascade delete safety
+- Returns comprehensive violations report
+
+**`analyze_database_health`:**
+- Database size and growth trends
+- Tables without primary keys
+- Missing foreign key indexes (join performance)
+- Large text/memo fields (normalization opportunities)
+- Tables approaching 2GB limit (Access maximum)
+- Estimated fragmentation percentage
+- Returns actionable recommendations
+
+**`get_database_metrics`:**
+- Total database size (bytes)
+- Object counts (tables, queries, forms, reports, modules)
+- VBA lines of code
+- Last compact date
+- Estimated fragmentation percentage
+- Fast overview for monitoring
+
+**`validate_data_types`:**
+- Numeric data stored in text fields
+- Date data stored as text
+- Boolean data stored as text (Y/N, Yes/No, True/False)
+- Field names suggesting wrong types (e.g., "Price" as text)
+- Returns specific recommendations for each issue
+
+**Important Notes:**
+- Run `analyze_database_health` before major changes
+- Performance impact: Can be slow on large databases (1GB+)
+- Use table filtering to focus validation (faster)
+- `compact_database` reduces fragmentation
+- Create indexes on FK columns if missing
+
+**Common Workflow:**
+1. Weekly → `analyze_database_health` for proactive monitoring
+2. Monthly → `validate_referential_integrity` to catch issues
+3. Before schema changes → `find_orphaned_records` to clean up data
+4. After data imports → `validate_data_types` to verify quality
+5. After finding issues → Fix data or schema, then re-validate
 
 ---
 

@@ -1,10 +1,10 @@
 # MS Access MCP Server - Complete Tools Reference
 
-**Version:** 1.0.0
-**Total Tools:** 50
-**Last Updated:** 2025-10-08
+**Version:** 1.2.0
+**Total Tools:** 68
+**Last Updated:** 2025-10-10
 
-This document provides a comprehensive reference for all 50 MCP tools available in the MS Access MCP Server.
+This document provides a comprehensive reference for all 68 MCP tools available in the MS Access MCP Server.
 
 ---
 
@@ -23,6 +23,9 @@ This document provides a comprehensive reference for all 50 MCP tools available 
 - [Reports Management](#reports-management) (4 tools)
 - [Database Maintenance](#database-maintenance) (3 tools)
 - [Database Management](#database-management) (4 tools)
+- [Audit Trail Tools](#audit-trail-tools) (6 tools)
+- [Security Management Tools](#security-management-tools) (5 tools)
+- [Database Health & Validation Tools](#database-health--validation-tools) (5 tools)
 
 ---
 
@@ -1167,6 +1170,496 @@ This document provides a comprehensive reference for all 50 MCP tools available 
 
 ---
 
+## Audit Trail Tools
+
+### 51. create_audit_table
+
+**Description:** Create comprehensive audit table using Allen Browne method
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `sourceTableName` (string, required) - Table to audit
+- `auditTableName` (string, optional) - Name for audit table (default: [sourceName]_Audit)
+- `auditMethod` (string, optional) - "comprehensive" or "simplified" (default: "comprehensive")
+
+**Returns:** Audit table structure with metadata fields
+
+**Example:**
+```json
+{
+  "tool": "create_audit_table",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "sourceTableName": "Customers",
+    "auditTableName": "Customers_Audit",
+    "auditMethod": "comprehensive"
+  }
+}
+```
+
+**Related Tools:** add_audit_fields, log_audit_event, query_audit_trail
+
+---
+
+### 52. add_audit_fields
+
+**Description:** Add simplified audit fields to existing table
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `tableName` (string, required) - Table to add fields to
+- `includeCreate` (boolean, optional) - Add CreateBy/CreateDate (default: true)
+- `includeModify` (boolean, optional) - Add ModBy/ModDate (default: true)
+
+**Returns:** Fields added confirmation
+
+**Example:**
+```json
+{
+  "tool": "add_audit_fields",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "tableName": "Products",
+    "includeCreate": true,
+    "includeModify": true
+  }
+}
+```
+
+**Related Tools:** create_audit_table
+
+---
+
+### 53. create_error_log_table
+
+**Description:** Create standardized error logging table
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `tableName` (string, optional) - Name for error table (default: "tblErrorLog")
+
+**Returns:** Error log table structure
+
+**Example:**
+```json
+{
+  "tool": "create_error_log_table",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "tableName": "tblErrorLog"
+  }
+}
+```
+
+---
+
+### 54. log_audit_event
+
+**Description:** Manually log audit event to audit table
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `auditTableName` (string, required) - Audit table name
+- `auditType` (string, required) - "Insert", "EditFrom", "EditTo", or "Delete"
+- `userName` (string, required) - User performing action
+- `recordData` (object, required) - Field/value pairs for the record
+
+**Returns:** Audit record ID
+
+**Example:**
+```json
+{
+  "tool": "log_audit_event",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "auditTableName": "Customers_Audit",
+    "auditType": "Insert",
+    "userName": "jsmith",
+    "recordData": {
+      "CustomerID": 123,
+      "CompanyName": "Acme Corp",
+      "City": "Boston"
+    }
+  }
+}
+```
+
+**Related Tools:** create_audit_table, query_audit_trail
+
+---
+
+### 55. query_audit_trail
+
+**Description:** Query audit history with filters
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `auditTableName` (string, required) - Audit table name
+- `filters` (object, optional) - Field filters (e.g., {"CustomerID": 123})
+- `startDate` (string, optional) - Start date (ISO 8601)
+- `endDate` (string, optional) - End date (ISO 8601)
+- `auditType` (string, optional) - Filter by audit type
+
+**Returns:** Audit trail records
+
+**Example:**
+```json
+{
+  "tool": "query_audit_trail",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "auditTableName": "Customers_Audit",
+    "filters": {"CustomerID": 123},
+    "startDate": "2025-01-01T00:00:00Z",
+    "endDate": "2025-12-31T23:59:59Z",
+    "auditType": "EditFrom"
+  }
+}
+```
+
+**Related Tools:** log_audit_event, validate_audit_trail
+
+---
+
+### 56. validate_audit_trail
+
+**Description:** Verify audit trail integrity (check for gaps, tampering)
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `auditTableName` (string, required) - Audit table name
+
+**Returns:** Validation report with any integrity issues
+
+**Example:**
+```json
+{
+  "tool": "validate_audit_trail",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "auditTableName": "Customers_Audit"
+  }
+}
+```
+
+**Related Tools:** query_audit_trail
+
+---
+
+## Security Management Tools
+
+### 57. create_security_schema
+
+**Description:** Create RBAC security tables (users, roles, permissions)
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `includeLoginHistory` (boolean, optional) - Create login history table (default: true)
+
+**Returns:** Security schema structure (5 tables)
+
+**Example:**
+```json
+{
+  "tool": "create_security_schema",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "includeLoginHistory": true
+  }
+}
+```
+
+**Tables Created:**
+- tblUsers (user accounts)
+- tblRoles (security roles: Administrator, Editor, Viewer, Guest)
+- tblUserRoles (user-role assignments)
+- tblPermissions (object-level permissions)
+- tblLoginHistory (optional login tracking)
+
+**Related Tools:** create_user, assign_role, set_permission
+
+---
+
+### 58. create_user
+
+**Description:** Create user account in security schema
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `userName` (string, required) - Login username (unique)
+- `fullName` (string, optional) - Display name
+- `email` (string, optional) - Email address
+- `roles` (array, optional) - Role names to assign (e.g., ["Editor", "Viewer"])
+
+**Returns:** User ID
+
+**Example:**
+```json
+{
+  "tool": "create_user",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "userName": "jsmith",
+    "fullName": "John Smith",
+    "email": "jsmith@example.com",
+    "roles": ["Editor"]
+  }
+}
+```
+
+**Related Tools:** create_security_schema, assign_role
+
+---
+
+### 59. assign_role
+
+**Description:** Assign security role to user
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `userName` (string, required) - Username
+- `roleName` (string, required) - Role name (Administrator, Editor, Viewer, Guest, or custom)
+
+**Returns:** Assignment confirmation
+
+**Example:**
+```json
+{
+  "tool": "assign_role",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "userName": "jsmith",
+    "roleName": "Administrator"
+  }
+}
+```
+
+**Related Tools:** create_user, check_user_permission
+
+---
+
+### 60. set_permission
+
+**Description:** Set object-level permissions for role
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `roleName` (string, required) - Role name
+- `objectName` (string, required) - Table/query/form/report name
+- `objectType` (string, required) - "Table", "Query", "Form", or "Report"
+- `canRead` (boolean, optional) - Read permission (default: true)
+- `canCreate` (boolean, optional) - Create permission (default: false)
+- `canUpdate` (boolean, optional) - Update permission (default: false)
+- `canDelete` (boolean, optional) - Delete permission (default: false)
+
+**Returns:** Permission ID
+
+**Example:**
+```json
+{
+  "tool": "set_permission",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "roleName": "Editor",
+    "objectName": "Customers",
+    "objectType": "Table",
+    "canRead": true,
+    "canCreate": true,
+    "canUpdate": true,
+    "canDelete": false
+  }
+}
+```
+
+**Related Tools:** assign_role, check_user_permission
+
+---
+
+### 61. check_user_permission
+
+**Description:** Verify user has permission for operation
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `userName` (string, required) - Username to check
+- `objectName` (string, required) - Object name
+- `operation` (string, required) - "Read", "Create", "Update", or "Delete"
+
+**Returns:** Permission result with detailed reason
+
+**Example:**
+```json
+{
+  "tool": "check_user_permission",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "userName": "jsmith",
+    "objectName": "Customers",
+    "operation": "Update"
+  }
+}
+```
+
+**Related Tools:** set_permission, assign_role
+
+---
+
+## Database Health & Validation Tools
+
+### 62. find_orphaned_records
+
+**Description:** Detect records with invalid foreign keys
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `childTableName` (string, required) - Child table name
+- `foreignKeyField` (string, required) - Foreign key column
+- `parentTableName` (string, required) - Parent table name
+- `primaryKeyField` (string, required) - Parent primary key column
+
+**Returns:** List of orphaned records
+
+**Example:**
+```json
+{
+  "tool": "find_orphaned_records",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "childTableName": "Orders",
+    "foreignKeyField": "CustomerID",
+    "parentTableName": "Customers",
+    "primaryKeyField": "ID"
+  }
+}
+```
+
+**Related Tools:** validate_referential_integrity
+
+---
+
+### 63. validate_referential_integrity
+
+**Description:** Check all relationships for integrity violations
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `tableName` (string, optional) - Check specific table (default: all tables)
+
+**Returns:** Comprehensive integrity validation report
+
+**Example:**
+```json
+{
+  "tool": "validate_referential_integrity",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "tableName": "Orders"
+  }
+}
+```
+
+**Checks:**
+- Orphaned child records
+- Missing parent records
+- Circular reference detection
+- Cascade delete safety
+
+**Related Tools:** find_orphaned_records, analyze_database_health
+
+---
+
+### 64. analyze_database_health
+
+**Description:** Comprehensive database health assessment
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+
+**Returns:** Health report with metrics and recommendations
+
+**Example:**
+```json
+{
+  "tool": "analyze_database_health",
+  "arguments": {
+    "connectionKey": "myapp-conn-1"
+  }
+}
+```
+
+**Metrics Analyzed:**
+- Database size and growth
+- Missing primary keys
+- Missing foreign key indexes
+- Large text/memo fields
+- Tables approaching 2GB limit
+- Fragmentation estimate
+
+**Related Tools:** get_database_metrics, validate_referential_integrity
+
+---
+
+### 65. get_database_metrics
+
+**Description:** Retrieve database performance metrics
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+
+**Returns:** Performance metrics and statistics
+
+**Example:**
+```json
+{
+  "tool": "get_database_metrics",
+  "arguments": {
+    "connectionKey": "myapp-conn-1"
+  }
+}
+```
+
+**Metrics Returned:**
+- Total database size (bytes)
+- Table/query/form/report/module counts
+- VBA lines of code
+- Last compact date
+- Estimated fragmentation percentage
+
+**Related Tools:** analyze_database_health, compact_database
+
+---
+
+### 66. validate_data_types
+
+**Description:** Check for data type misuse in tables
+
+**Parameters:**
+- `connectionKey` (string, required) - Active connection key
+- `tableName` (string, optional) - Check specific table (default: all tables)
+
+**Returns:** Data type issues report
+
+**Example:**
+```json
+{
+  "tool": "validate_data_types",
+  "arguments": {
+    "connectionKey": "myapp-conn-1",
+    "tableName": "Customers"
+  }
+}
+```
+
+**Checks:**
+- Numeric data stored in text fields
+- Date data stored in text fields
+- Boolean data stored as text (Y/N)
+- Field names suggesting wrong types
+
+**Related Tools:** get_table_schema, analyze_database_health
+
+---
+
 ## Common Patterns
 
 ### Error Handling
@@ -1238,6 +1731,21 @@ All tools return standardized success responses:
 ### Dependency Analysis
 - `get_object_dependencies` for impact analysis before changes
 
+### Audit Trail Setup
+- `connect_database` → `create_audit_table` → `log_audit_event` → `query_audit_trail`
+
+### Security Management
+- `connect_database` → `create_security_schema` → `create_user` → `assign_role` → `set_permission`
+
+### Permission Verification
+- `check_user_permission` before data operations
+
+### Database Health Monitoring
+- `connect_database` → `analyze_database_health` → `validate_referential_integrity` → `find_orphaned_records`
+
+### Data Quality Checks
+- `validate_data_types` → `validate_referential_integrity` → review recommendations
+
 ---
 
 ## Notes
@@ -1247,12 +1755,20 @@ All tools return standardized success responses:
 - **Compact/Split** operations require exclusive access (close all connections first)
 - **Form/Report** operations open objects hidden to prevent UI flicker
 - **Transaction** operations support ACID guarantees
+- **Audit Trail** tools support GDPR, HIPAA, SOX, and PCI DSS compliance
+- **Security Management** implements Role-Based Access Control (RBAC)
+- **Database Health** tools provide automated health monitoring and recommendations
 - **All tools** follow MCP SDK v0.3.0-preview.3 patterns
 
 ---
 
-**Version:** 1.0.0
-**Last Updated:** 2025-10-08
-**Total Tools:** 50
+**Version:** 1.2.0
+**Last Updated:** 2025-10-10
+**Total Tools:** 68
 
-For detailed implementation information, see [PROJECT_COMPLETE.md](PROJECT_COMPLETE.md)
+For detailed implementation information, see [PROJECT_COMPLETE.md](../project/PROJECT_COMPLETE.md)
+
+For user guides on new features:
+- [AUDIT_TRAIL_GUIDE.md](../user/AUDIT_TRAIL_GUIDE.md) - Complete audit trail setup and usage
+- [SECURITY_MANAGEMENT_GUIDE.md](../guides/SECURITY_MANAGEMENT_GUIDE.md) - RBAC configuration
+- [DATABASE_HEALTH_GUIDE.md](../guides/DATABASE_HEALTH_GUIDE.md) - Health monitoring and validation
