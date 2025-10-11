@@ -1,9 +1,9 @@
 # Access MCP Server - Tutorial: Managing an Inventory Database
 
-**Version:** 1.0.2
-**Last Updated:** 2025-10-09
-**Duration:** 30-45 minutes
-**Level:** Beginner
+**Version:** 1.2.0
+**Last Updated:** 2025-10-10
+**Duration:** 55-70 minutes
+**Level:** Beginner to Intermediate
 
 ---
 
@@ -19,6 +19,9 @@ This hands-on tutorial will walk you through using the Access MCP Server with Cl
 - Adding and updating records
 - Creating new tables and relationships
 - Database maintenance tasks
+- Setting up audit trails for compliance
+- Configuring role-based security
+- Monitoring database health
 - Best practices for working with Access databases
 
 ### Prerequisites
@@ -464,7 +467,323 @@ Can you export the Products table data to show me in a readable format?
 
 ---
 
-## Part 8: Best Practices Learned
+## Part 8: Setting Up Audit Trails (10 minutes)
+
+Track changes to critical data for compliance and debugging.
+
+### Step 29: Create an Audit Table for Products
+
+Ask Claude:
+```
+Create a comprehensive audit table for my Products table
+```
+
+**Expected result:**
+```
+✓ Audit table created successfully
+Table: Products_Audit
+Fields: audID, audType, audDate, audUser + all Products fields
+```
+
+Verify it was created:
+```
+Show me the schema for the Products_Audit table
+```
+
+**What you'll see:**
+- Audit metadata fields (audID, audType, audDate, audUser)
+- All fields from Products table (as nullable)
+- Primary key on audID
+
+### Step 30: Log an Audit Event
+
+Manually log a product addition:
+
+```
+Log an audit event to Products_Audit:
+- Type: Insert
+- User: admin
+- Product data: ProductID=26, ProductName="USB Cable", UnitPrice=9.99, UnitsInStock=100
+```
+
+**Expected result:**
+```
+✓ Audit event logged
+Audit ID: 1
+```
+
+### Step 31: Query the Audit History
+
+See what changed:
+
+```
+Show me all audit records from the Products_Audit table
+```
+
+```
+Show me all changes to product ID 26
+```
+
+**Expected result:**
+You'll see the audit trail showing who changed what and when.
+
+### Step 32: Add Simple Audit Fields
+
+For less critical tables, use simplified auditing:
+
+```
+Add audit fields to the Categories table
+```
+
+**Expected result:**
+```
+✓ Audit fields added
+Fields: CreateBy, CreateDate, ModBy, ModDate
+```
+
+### Step 33: Validate Audit Integrity
+
+Check for tampering:
+
+```
+Validate the integrity of the Products_Audit table
+```
+
+**Expected result:**
+```
+✓ Audit trail valid
+Total records: 1
+No gaps in sequence
+No date inconsistencies
+```
+
+**Checkpoint:** You now have a working audit trail!
+
+---
+
+## Part 9: Configuring Security (10 minutes)
+
+Set up role-based access control for your database.
+
+### Step 34: Create the Security Schema
+
+Ask Claude:
+```
+Create a security schema in my database with login history tracking
+```
+
+**Expected result:**
+```
+✓ Security schema created
+Tables created: tblUsers, tblRoles, tblUserRoles, tblPermissions, tblLoginHistory
+Default roles: Administrator, Editor, Viewer, Guest
+```
+
+Verify:
+```
+What tables were just created?
+```
+
+### Step 35: Create User Accounts
+
+Add some users:
+
+```
+Create a user account:
+- Username: john.manager
+- Full name: John Manager
+- Email: john@example.com
+- Roles: Editor
+```
+
+```
+Create another user:
+- Username: mary.viewer
+- Full name: Mary Viewer
+- Email: mary@example.com
+- Roles: Viewer
+```
+
+**Expected result:**
+```
+✓ User created successfully
+User ID: 1
+Roles assigned: Editor
+```
+
+### Step 36: Configure Permissions
+
+Set up permissions for roles:
+
+```
+Set permissions for the Editor role on the Products table:
+- Can read: Yes
+- Can create: Yes
+- Can update: Yes
+- Can delete: No
+```
+
+```
+Set permissions for the Viewer role on the Products table:
+- Can read: Yes
+- Can create: No
+- Can update: No
+- Can delete: No
+```
+
+**Expected result:**
+```
+✓ Permissions set
+Role: Editor
+Object: Products (Table)
+Permissions: Read, Create, Update
+```
+
+### Step 37: Check User Permissions
+
+Verify permissions work:
+
+```
+Can user john.manager update the Products table?
+```
+
+**Expected result:**
+```
+✓ Permission granted
+User: john.manager
+Operation: Update
+Object: Products
+Granted by role: Editor
+```
+
+```
+Can user mary.viewer delete records from the Products table?
+```
+
+**Expected result:**
+```
+✗ Permission denied
+User: mary.viewer
+Operation: Delete
+Object: Products
+Reason: No roles grant delete permission
+```
+
+### Step 38: Assign Additional Roles
+
+Give a user multiple roles:
+
+```
+Assign the Administrator role to john.manager
+```
+
+**Expected result:**
+```
+✓ Role assigned
+User: john.manager now has roles: Editor, Administrator
+```
+
+**Checkpoint:** You have a functioning security system!
+
+---
+
+## Part 10: Monitoring Database Health (5 minutes)
+
+Detect issues and optimize your database.
+
+### Step 39: Find Orphaned Records
+
+Check for data integrity issues:
+
+```
+Find orphaned records in ProductReviews where ProductID doesn't exist in Products
+```
+
+**Expected result:**
+```
+Checking for orphaned records...
+✓ No orphaned records found
+All ProductReviews have valid ProductIDs
+```
+
+(Or if orphans exist, you'll see a list)
+
+### Step 40: Validate All Relationships
+
+Check all foreign keys:
+
+```
+Validate referential integrity for my entire database
+```
+
+**Expected result:**
+```
+✓ Referential integrity validated
+Total relationships checked: 3
+Violations found: 0
+Status: All relationships intact
+```
+
+### Step 41: Analyze Database Health
+
+Get comprehensive health assessment:
+
+```
+Analyze my database health and give me recommendations
+```
+
+**Expected result:**
+A detailed report showing:
+- Database size: 2.1 MB
+- Tables: 8
+- Tables without primary keys: 0
+- Recommendations:
+  - "Consider adding index on Products.CategoryID for better join performance"
+  - "Database health: Good"
+
+### Step 42: Check for Data Type Issues
+
+Find misused data types:
+
+```
+Validate data types in my database
+```
+
+**Expected result:**
+```
+✓ Data type validation complete
+Issues found: 0
+All data types appear appropriate
+```
+
+(Or you'll see specific recommendations if issues exist)
+
+### Step 43: Get Database Metrics
+
+Quick metrics overview:
+
+```
+Show me database metrics and statistics
+```
+
+**Expected result:**
+```
+Database Metrics:
+- Size: 2,150,400 bytes (2.1 MB)
+- Tables: 8
+- Queries: 0
+- Forms: 0
+- Reports: 0
+- Modules: 0
+- Last compacted: 2025-10-10 10:30 AM
+- Estimated fragmentation: 15%
+```
+
+**Checkpoint:** You can now monitor database health!
+
+---
+
+## Part 11: Best Practices Learned
 
 Throughout this tutorial, you've learned several best practices:
 
@@ -517,8 +836,11 @@ Reconnect to my database at C:\Path\To\Inventory.accdb
 ### Continue Learning
 
 1. **[User Guide](USER_GUIDE.md)** - Reference for all common tasks
-2. **[Tools Reference](TOOLS_REFERENCE.md)** - Complete tool documentation
-3. **[FAQ](FAQ.md)** - Common questions and answers *(coming soon)*
+2. **[Tools Reference](../reference/TOOLS_REFERENCE.md)** - Complete tool documentation for all 68 tools
+3. **[Audit Trail Guide](AUDIT_TRAIL_GUIDE.md)** - In-depth audit trail implementation
+4. **[Security Management Guide](../guides/SECURITY_MANAGEMENT_GUIDE.md)** - Detailed RBAC configuration
+5. **[Database Health Guide](../guides/DATABASE_HEALTH_GUIDE.md)** - Comprehensive health monitoring
+6. **[FAQ](FAQ.md)** - Common questions and answers *(coming soon)*
 
 ### Try These Exercises
 
@@ -556,6 +878,7 @@ When you're ready to go deeper:
 
 Did you complete all the core steps?
 
+**Basic Operations:**
 - [ ] Connected to a database
 - [ ] Explored tables and relationships
 - [ ] Queried data with filters and sorting
@@ -565,6 +888,15 @@ Did you complete all the core steps?
 - [ ] Established a relationship
 - [ ] Created a backup
 - [ ] Compacted the database
+
+**Advanced Features (New in v1.2.0):**
+- [ ] Created an audit table
+- [ ] Logged audit events
+- [ ] Set up security schema
+- [ ] Created users and assigned roles
+- [ ] Configured permissions
+- [ ] Validated database health
+- [ ] Checked for orphaned records
 
 **Congratulations!** You now know the essentials of working with Access databases through Claude!
 
@@ -578,6 +910,6 @@ Have suggestions for improving this tutorial?
 
 ---
 
-**Last Updated:** 2025-10-09
-**Version:** 1.0.2
-**Tutorial Length:** 30-45 minutes
+**Last Updated:** 2025-10-10
+**Version:** 1.2.0
+**Tutorial Length:** 55-70 minutes

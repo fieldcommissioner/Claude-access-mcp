@@ -100,6 +100,16 @@ public interface IOleDbService
     int ExecuteNonQuery(string key, string sql, Dictionary<string, object>? parameters = null);
 
     /// <summary>
+    /// Execute INSERT/UPDATE/DELETE statement with positional parameters.
+    /// For Access databases, parameters are matched by position, not name.
+    /// </summary>
+    /// <param name="key">Connection identifier</param>
+    /// <param name="sql">SQL DML statement with ? placeholders</param>
+    /// <param name="parameterValues">Positional parameter values</param>
+    /// <returns>Number of rows affected</returns>
+    int ExecuteNonQuery(string key, string sql, List<object?>? parameterValues);
+
+    /// <summary>
     /// Execute multiple SQL statements in an atomic transaction.
     /// </summary>
     /// <param name="key">Connection identifier</param>

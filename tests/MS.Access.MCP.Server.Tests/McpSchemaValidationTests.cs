@@ -140,10 +140,17 @@ public class McpSchemaValidationTests
 
             foreach (var method in toolMethods)
             {
-                if (method.ReturnType != typeof(ModelContextProtocol.Protocol.CallToolResult))
+                var returnType = method.ReturnType;
+                var isValidReturnType =
+                    returnType == typeof(ModelContextProtocol.Protocol.CallToolResult) ||
+                    (returnType.IsGenericType &&
+                     returnType.GetGenericTypeDefinition() == typeof(Task<>) &&
+                     returnType.GetGenericArguments()[0] == typeof(ModelContextProtocol.Protocol.CallToolResult));
+
+                if (!isValidReturnType)
                 {
                     invalidReturnTypes.Add(
-                        $"{toolType.Name}.{method.Name} returns {method.ReturnType.Name} instead of CallToolResult");
+                        $"{toolType.Name}.{method.Name} returns {method.ReturnType.Name} instead of CallToolResult or Task<CallToolResult>");
                 }
             }
         }
@@ -171,8 +178,10 @@ public class McpSchemaValidationTests
             totalToolCount += toolMethods.Count();
         }
 
-        // Assert - 52 tools total (added get_server_info and kill_orphaned_access_processes in Sprint 1)
-        Assert.Equal(52, totalToolCount);
+        // Assert - 68 tools total
+        // - 52 tools from Phases 1-5 + diagnostic tools (Sprint 1)
+        // - 16 tools from Phase 6.3 (audit/security features)
+        Assert.Equal(68, totalToolCount);
     }
 
     [Fact]

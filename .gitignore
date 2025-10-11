@@ -37,7 +37,7 @@ publish/
 !.vscode/extensions.json
 
 ## Claude Code (exclude local settings, but track spec files)
-.claude/
+.claude/*
 !.claude/*.md
 
 ## Test Results
@@ -92,7 +92,8 @@ secrets.json
 
 ## MCPB Packaging Outputs
 packaging/server/
-dist/
+dist/*
+!dist/release-notes-*.md
 *.mcpb
 # Troubleshooting scripts
 scripts/test-*.ps1

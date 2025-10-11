@@ -1,7 +1,7 @@
 # Access MCP Server - User Guide
 
-**Version:** 1.0.2
-**Last Updated:** 2025-10-09
+**Version:** 1.2.0
+**Last Updated:** 2025-10-10
 **Audience:** End Users (non-developers)
 
 ---
@@ -19,6 +19,9 @@ This guide will help you install and use the Access MCP Server to enable Claude 
 5. [Common Tasks](#common-tasks)
 6. [Tips and Best Practices](#tips-and-best-practices)
 7. [Troubleshooting](#troubleshooting)
+8. [Implementing Audit Trails](#implementing-audit-trails)
+9. [Managing Security](#managing-security)
+10. [Database Health Monitoring](#database-health-monitoring)
 
 ---
 
@@ -32,6 +35,9 @@ Access MCP Server allows Claude (your AI assistant) to directly interact with Mi
 - **Work with VBA code** - View, edit, or export Visual Basic code
 - **Manage forms and reports** - Inspect and export your Access forms and reports
 - **Maintain your database** - Compact, repair, backup, and analyze your database
+- **Track changes** - Implement audit trails to track who changed what and when
+- **Manage security** - Set up role-based access control for users and permissions
+- **Monitor health** - Detect orphaned records, validate integrity, and optimize performance
 
 Think of it as giving Claude the ability to use Microsoft Access on your behalf, through conversation.
 
@@ -279,6 +285,318 @@ Export the CustomerEntry form to a text file
 
 ---
 
+## Implementing Audit Trails
+
+Audit trails track who changed what and when in your database - essential for compliance (GDPR, HIPAA, SOX) and debugging.
+
+### Creating a Comprehensive Audit Table
+
+The **Allen Browne method** creates a separate audit table that mirrors your source table:
+
+```
+Create an audit table for my Customers table using the comprehensive method
+```
+
+This creates:
+- `Customers_Audit` table with all customer fields
+- Special audit fields: `audID`, `audType`, `audDate`, `audUser`
+- Audit types: "Insert", "EditFrom", "EditTo", "Delete"
+
+**What you get:**
+- Complete before/after snapshots for updates
+- Continuous sequence (detects tampering)
+- Full change history
+
+### Adding Simple Audit Fields
+
+For less critical tables, add audit fields directly to the table:
+
+```
+Add audit fields to my Products table
+```
+
+This adds:
+- `CreateBy` - Who created the record
+- `CreateDate` - When it was created
+- `ModBy` - Who last modified it
+- `ModDate` - When it was modified
+
+**Simpler but:**
+- Doesn't track deletions
+- Doesn't show before/after values
+- Less suitable for compliance
+
+### Logging Audit Events
+
+After setting up audit tables, manually log changes:
+
+```
+Log an audit event:
+- Audit table: Customers_Audit
+- Type: Insert
+- User: john.smith
+- Customer data: ID=123, Name="Acme Corp", City="Boston"
+```
+
+### Querying Audit History
+
+See what changed:
+
+```
+Show me all changes to customer ID 123 from last month
+```
+
+```
+Show me all deletions from the Orders table in 2024
+```
+
+### Validating Audit Integrity
+
+Check for tampering:
+
+```
+Validate the integrity of the Customers_Audit table
+```
+
+This checks for:
+- Gaps in the sequence (missing audID values)
+- Date inconsistencies
+- Potential tampering
+
+### Creating Error Log Tables
+
+Track application errors:
+
+```
+Create an error log table called tblErrors
+```
+
+**For detailed guidance:** See [AUDIT_TRAIL_GUIDE.md](AUDIT_TRAIL_GUIDE.md)
+
+---
+
+## Managing Security
+
+Set up role-based access control (RBAC) to manage who can do what in your database.
+
+### Creating the Security Schema
+
+First, create the security tables:
+
+```
+Create a security schema in my database with login history tracking
+```
+
+This creates 5 tables:
+- `tblUsers` - User accounts
+- `tblRoles` - Security roles (Administrator, Editor, Viewer, Guest)
+- `tblUserRoles` - User-role assignments
+- `tblPermissions` - Object-level permissions
+- `tblLoginHistory` - Login tracking (optional)
+
+### Creating User Accounts
+
+Add users to your database:
+
+```
+Create a user:
+- Username: john.smith
+- Full name: John Smith
+- Email: john@example.com
+- Roles: Editor
+```
+
+### Assigning Roles
+
+Give users multiple roles:
+
+```
+Assign the Administrator role to user john.smith
+```
+
+**Default Roles:**
+- **Administrator** - Full access to everything
+- **Editor** - Can read, create, and update
+- **Viewer** - Read-only access
+- **Guest** - Limited read access
+
+You can also create custom roles.
+
+### Setting Permissions
+
+Configure what each role can do:
+
+```
+Set permissions for the Editor role on the Customers table:
+- Can read: Yes
+- Can create: Yes
+- Can update: Yes
+- Can delete: No
+```
+
+```
+Set read-only permissions for Viewer role on all tables
+```
+
+### Checking Permissions
+
+Before allowing an operation, check permissions:
+
+```
+Check if user john.smith can update the Orders table
+```
+
+```
+Can user mary.jones delete records from the Customers table?
+```
+
+**Response will show:**
+- Whether permission is granted
+- Which role(s) granted it
+- Why it was denied (if denied)
+
+### Permission Model
+
+**Multi-role users:**
+- Users can have multiple roles
+- If ANY role grants permission, user has that permission
+- Inactive users are denied all permissions
+
+**Best Practices:**
+- Use the principle of least privilege
+- Assign multiple roles for flexibility
+- Regular audit user permissions
+
+**For detailed guidance:** See [SECURITY_MANAGEMENT_GUIDE.md](../guides/SECURITY_MANAGEMENT_GUIDE.md)
+
+---
+
+## Database Health Monitoring
+
+Monitor your database health, detect issues, and get optimization recommendations.
+
+### Finding Orphaned Records
+
+Detect records with invalid foreign keys:
+
+```
+Find orphaned records in the Orders table where CustomerID doesn't exist in Customers
+```
+
+**Example:**
+- Child table: Orders
+- Foreign key: CustomerID
+- Parent table: Customers
+- Primary key: CustomerID
+
+**Results show:**
+- Which orders have invalid customer IDs
+- What those invalid IDs are
+- How many orphaned records exist
+
+### Validating Referential Integrity
+
+Check all relationships at once:
+
+```
+Validate referential integrity for my entire database
+```
+
+Or for a specific table:
+
+```
+Check integrity for the Orders table and its relationships
+```
+
+**This checks:**
+- Orphaned child records
+- Missing parent records
+- Circular reference issues
+- Cascade delete safety
+
+### Analyzing Database Health
+
+Get a comprehensive health assessment:
+
+```
+Analyze my database health and give me recommendations
+```
+
+**Analysis includes:**
+- Database size and growth trends
+- Tables without primary keys
+- Missing foreign key indexes
+- Large text/memo fields that should be normalized
+- Tables approaching 2GB limit
+- Estimated fragmentation
+
+**Example recommendations:**
+- "Add primary key to table XYZ"
+- "Create index on Orders.CustomerID for better join performance"
+- "Consider compacting - estimated 45% fragmentation"
+
+### Getting Database Metrics
+
+Quick metrics overview:
+
+```
+Show me database metrics and statistics
+```
+
+**Returns:**
+- Total database size (bytes)
+- Table/query/form/report/module counts
+- VBA lines of code
+- Last compact date
+- Estimated fragmentation percentage
+
+### Validating Data Types
+
+Find data type misuse:
+
+```
+Validate data types in my database
+```
+
+```
+Check for data type issues in the Customers table
+```
+
+**Detects:**
+- Numeric data stored in text fields
+- Dates stored as text
+- Boolean data stored as text (Y/N, Yes/No, True/False)
+- Field names suggesting wrong types
+
+**Example issues found:**
+- Table: Products, Column: Price (Text) → Should be Currency
+- Table: Orders, Column: OrderDate (Text) → Should be Date/Time
+- Table: Customers, Column: IsActive (Text) → Should be Yes/No
+
+### Regular Health Checks
+
+**Weekly:**
+```
+Analyze database health
+```
+
+**Monthly:**
+```
+Validate referential integrity
+Check for orphaned records
+```
+
+**Before major changes:**
+```
+Create a backup
+Analyze database health
+Validate data types
+```
+
+**For detailed guidance:** See [DATABASE_HEALTH_GUIDE.md](../guides/DATABASE_HEALTH_GUIDE.md)
+
+---
+
 ## Tips and Best Practices
 
 ### Safety First
@@ -414,15 +732,18 @@ Show me which databases I'm connected to
 
 ### Learn More
 
-- **[Tutorial](TUTORIAL.md)** - Step-by-step walkthrough with a sample database *(coming soon)*
-- **[Tools Reference](TOOLS_REFERENCE.md)** - Complete list of all 50 available tools
+- **[Tutorial](TUTORIAL.md)** - Step-by-step walkthrough with a sample database
+- **[Tools Reference](../reference/TOOLS_REFERENCE.md)** - Complete list of all 68 available tools
 - **[FAQ](FAQ.md)** - Frequently asked questions *(coming soon)*
 
 ### Advanced Topics
 
+- **[Audit Trail Guide](AUDIT_TRAIL_GUIDE.md)** - Comprehensive audit trail implementation
+- **[Security Management Guide](../guides/SECURITY_MANAGEMENT_GUIDE.md)** - Role-based access control setup
+- **[Database Health Guide](../guides/DATABASE_HEALTH_GUIDE.md)** - Health monitoring and validation
 - **[VBA Code Manipulation](ENABLING_VBA_TESTS.md)** - Working with Visual Basic code
-- **[Database Administration](PROJECT_COMPLETE.md)** - Advanced database management
-- **[Forms and Reports](TOOLS_REFERENCE.md#forms-management)** - Working with UI objects
+- **[Database Administration](../project/PROJECT_COMPLETE.md)** - Advanced database management
+- **[Forms and Reports](../reference/TOOLS_REFERENCE.md#forms-management)** - Working with UI objects
 
 ---
 
@@ -440,6 +761,10 @@ Show me which databases I'm connected to
 | Create table | "Create a table called Products with columns..." |
 | Backup | "Create a backup to C:\Backups\Database.accdb" |
 | Compact | "Compact my database" |
+| Create audit table | "Create an audit table for my Customers table" |
+| Create security schema | "Create a security schema in my database" |
+| Check database health | "Analyze my database health and give recommendations" |
+| Find orphaned records | "Find orphaned records in Orders table" |
 | Disconnect | "Disconnect from the database" |
 
 ---
@@ -452,8 +777,9 @@ Show me which databases I'm connected to
 - Open an [issue on GitHub](https://github.com/fieldcommissioner/Claude-access-mcp/issues)
 
 **Want to learn more?**
-- See [TOOLS_REFERENCE.md](TOOLS_REFERENCE.md) for all available tools
-- Read [PROJECT_COMPLETE.md](PROJECT_COMPLETE.md) for technical details
+- See [TOOLS_REFERENCE.md](../reference/TOOLS_REFERENCE.md) for all 68 available tools
+- Read [AUDIT_TRAIL_GUIDE.md](AUDIT_TRAIL_GUIDE.md) for compliance features
+- Read [PROJECT_COMPLETE.md](../project/PROJECT_COMPLETE.md) for technical details
 
 ---
 
@@ -461,6 +787,6 @@ Show me which databases I'm connected to
 
 ---
 
-**Last Updated:** 2025-10-09
-**Version:** 1.0.2
+**Last Updated:** 2025-10-10
+**Version:** 1.2.0
 **For:** End Users

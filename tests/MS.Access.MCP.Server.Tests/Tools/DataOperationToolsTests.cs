@@ -332,7 +332,7 @@ public class DataOperationToolsTests
         var sql = "INSERT INTO TestTable (Name) VALUES (?)";
 
         _mockOleDbService
-            .Setup(x => x.ExecuteNonQuery(key, sql, null))
+            .Setup(x => x.ExecuteNonQuery(key, sql, (Dictionary<string, object>?)null))
             .Throws(new InvalidOperationException("Connection key not found"));
 
         // Act

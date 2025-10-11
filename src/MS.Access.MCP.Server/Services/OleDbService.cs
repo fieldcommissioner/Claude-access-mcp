@@ -185,6 +185,29 @@ public class OleDbService : IOleDbService, IDisposable
         return rowsAffected;
     }
 
+    /// <summary>
+    /// Execute a non-query SQL statement (INSERT, UPDATE, DELETE) with positional parameters.
+    /// For Access databases, parameters are matched by position in the SQL statement.
+    /// </summary>
+    public int ExecuteNonQuery(string key, string sql, List<object?>? parameterValues)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+            throw new ArgumentException("SQL statement cannot be null or empty", nameof(sql));
+
+        var connection = GetConnection(key);
+
+        using var command = new OleDbCommand(sql, connection);
+        AddParameters(command, parameterValues);
+
+        var rowsAffected = command.ExecuteNonQuery();
+
+        _logger.LogDebug(
+            "Non-query executed on {Key}: {Sql}, Rows affected: {Count}",
+            key, sql, rowsAffected);
+
+        return rowsAffected;
+    }
+
     /// <inheritdoc/>
     public int[] ExecuteTransaction(string key, string[] sqlStatements, Dictionary<string, object>[]? parameters = null)
     {
@@ -584,6 +607,22 @@ public class OleDbService : IOleDbService, IDisposable
         }
     }
 
+    /// <summary>
+    /// Add positional parameters to an OleDb command.
+    /// For Access databases, parameters are matched by position, not name.
+    /// </summary>
+    private void AddParameters(OleDbCommand command, List<object?>? parameterValues)
+    {
+        if (parameterValues == null)
+            return;
+
+        foreach (var value in parameterValues)
+        {
+            // Access uses positional parameters - parameter name doesn't matter
+            command.Parameters.AddWithValue("", value ?? DBNull.Value);
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -661,6 +700,9 @@ public class OleDbService : IOleDbService, IDisposable
         using var command = connection.CreateCommand();
         command.CommandText = sql.ToString();
         command.ExecuteNonQuery();
+
+        // Refresh connection to clear schema cache after DDL operation
+        RefreshConnectionAfterAdoxOperation(key);
 
         _logger.LogInformation("Table {TableName} created successfully", definition.TableName);
     }
@@ -938,14 +980,27 @@ public class OleDbService : IOleDbService, IDisposable
         return column.DataType.ToLower() switch
         {
             "text" => column.Size.HasValue ? $"TEXT({column.Size})" : "TEXT(255)",
+            "varchar" => column.Size.HasValue ? $"TEXT({column.Size})" : "TEXT(255)",
+            "char" => column.Size.HasValue ? $"TEXT({column.Size})" : "TEXT(255)",
+            "varwchar" => column.Size.HasValue ? $"TEXT({column.Size})" : "TEXT(255)",
+            "longtext" => "MEMO",
             "memo" => "MEMO",
             "integer" => "INTEGER",
             "long" => "LONG",
+            "bigint" => "LONG",
+            "smallint" => "INTEGER",
             "byte" => "BYTE",
+            "single" => "SINGLE",
             "double" => "DOUBLE",
             "currency" => "CURRENCY",
+            "decimal" => "DECIMAL",
+            "date" => "DATETIME",
             "datetime" => "DATETIME",
+            "boolean" => "YESNO",
             "yesno" => "YESNO",
+            "guid" => "GUID",
+            "binary" => "BINARY",
+            "longbinary" => "LONGBINARY",
             "autonumber" => "AUTOINCREMENT",
             _ => "TEXT(255)" // Default fallback
         };

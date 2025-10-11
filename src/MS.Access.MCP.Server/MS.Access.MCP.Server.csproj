@@ -10,9 +10,9 @@
 
     <!-- Assembly metadata -->
     <AssemblyName>access-mcp-server</AssemblyName>
-    <Version>1.1.0</Version>
-    <FileVersion>1.1.0.0</FileVersion>
-    <InformationalVersion>1.0.3+$(MSBuildThisFileDirectory)$(MSBuildThisFileName)</InformationalVersion>
+    <Version>1.2.0</Version>
+    <FileVersion>1.2.0.0</FileVersion>
+    <InformationalVersion>1.2.0+$(MSBuildThisFileDirectory)$(MSBuildThisFileName)</InformationalVersion>
     <Authors>Benjamin Toledo</Authors>
     <Company>Access MCP Server Contributors</Company>
     <Product>Access MCP Server</Product>
