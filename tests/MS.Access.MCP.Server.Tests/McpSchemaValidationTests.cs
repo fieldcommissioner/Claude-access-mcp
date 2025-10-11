@@ -160,7 +160,7 @@ public class McpSchemaValidationTests
     }
 
     [Fact]
-    public void ToolCount_ShouldBe52()
+    public void ToolCount_ShouldBe68()
     {
         // Arrange
         var toolTypes = Assembly.GetAssembly(typeof(ConnectionTools))!
@@ -182,6 +182,51 @@ public class McpSchemaValidationTests
         // - 52 tools from Phases 1-5 + diagnostic tools (Sprint 1)
         // - 16 tools from Phase 6.3 (audit/security features)
         Assert.Equal(68, totalToolCount);
+    }
+
+    [Fact]
+    public void ToolCount_ShouldMatchRoadmap()
+    {
+        // Arrange - Get actual tool count from implementation
+        var toolTypes = Assembly.GetAssembly(typeof(ConnectionTools))!
+            .GetTypes()
+            .Where(t => t.GetCustomAttribute<McpServerToolTypeAttribute>() != null);
+
+        var actualToolCount = 0;
+        foreach (var toolType in toolTypes)
+        {
+            var toolMethods = toolType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null);
+
+            actualToolCount += toolMethods.Count();
+        }
+
+        // Act - Parse tool count from ROADMAP.md
+        var projectRoot = Path.GetFullPath(
+            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")
+        );
+        var roadmapPath = Path.Combine(projectRoot, "ROADMAP.md");
+
+        Assert.True(File.Exists(roadmapPath), $"ROADMAP.md not found at: {roadmapPath}");
+
+        var roadmapContent = File.ReadAllText(roadmapPath);
+
+        // Parse the tool count from the "| **TOTAL** | **✅ 100%** | **68/68** |" line
+        var totalLinePattern = @"\|\s*\*\*TOTAL\*\*\s*\|\s*\*\*✅ 100%\*\*\s*\|\s*\*\*(\d+)/(\d+)\*\*\s*\|";
+        var match = System.Text.RegularExpressions.Regex.Match(roadmapContent, totalLinePattern);
+
+        Assert.True(match.Success,
+            "Could not find TOTAL tool count line in ROADMAP.md. " +
+            "Expected format: | **TOTAL** | **✅ 100%** | **68/68** | ...");
+
+        var roadmapToolCount = int.Parse(match.Groups[1].Value);
+        var roadmapToolCountVerification = int.Parse(match.Groups[2].Value);
+
+        // Verify both counts in the roadmap match
+        Assert.Equal(roadmapToolCount, roadmapToolCountVerification);
+
+        // Assert - Roadmap should match actual implementation
+        Assert.Equal(actualToolCount, roadmapToolCount);
     }
 
     [Fact]
