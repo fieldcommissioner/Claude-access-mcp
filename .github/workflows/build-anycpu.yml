@@ -1,0 +1,39 @@
+name: Build AnyCPU (32-bit Office support)
+
+on:
+  workflow_dispatch:  # 手動実行ボタン
+  push:
+    branches:
+      - feat/x86-32bit-office-support
+
+jobs:
+  build:
+    name: Build AnyCPU exe
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj
+
+      - name: Build
+        run: |
+          dotnet publish src/MS.Access.MCP.Server/MS.Access.MCP.Server.csproj `
+            --configuration Release `
+            --output ./publish `
+            -p:NuGetAudit=false
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: access-mcp-server-anycpu
+          path: ./publish/
+          retention-days: 30

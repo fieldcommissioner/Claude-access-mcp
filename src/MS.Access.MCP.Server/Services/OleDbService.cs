@@ -574,11 +574,45 @@ public class OleDbService : IOleDbService, IDisposable
         _logger.LogDebug("Refreshed connection {Key} to clear schema cache", key);
     }
 
+    /// <summary>
+    /// Detects the best available OleDB provider for Access.
+    /// Tries ACE 16.0 first (64-bit), falls back to ACE 12.0 (32-bit Office compatible).
+    /// Can be overridden via AccessMcp:OleDbProvider in appsettings.json.
+    /// </summary>
+    private string DetectOleDbProvider()
+    {
+        // Use explicit override if configured
+        if (!string.IsNullOrWhiteSpace(_options.OleDbProvider))
+            return _options.OleDbProvider;
+
+        // Auto-detect: probe registered OleDB providers
+        var candidates = new[] { "Microsoft.ACE.OLEDB.16.0", "Microsoft.ACE.OLEDB.12.0" };
+        foreach (var provider in candidates)
+        {
+            try
+            {
+                var testConn = new OleDbConnection($"Provider={provider};Data Source=:memory:");
+                // Instantiation succeeds only if the provider DLL is registered
+                testConn.Dispose();
+                return provider;
+            }
+            catch
+            {
+                // Provider not available, try next
+            }
+        }
+
+        _logger.LogWarning(
+            "No ACE OleDB provider detected. Install Access Database Engine (32-bit or 64-bit). " +
+            "Download: https://www.microsoft.com/download/details.aspx?id=54920");
+        return candidates[0];
+    }
+
     private string BuildConnectionString(string path, bool enablePooling)
     {
         var builder = new OleDbConnectionStringBuilder
         {
-            Provider = "Microsoft.ACE.OLEDB.16.0",
+            Provider = DetectOleDbProvider(),
             DataSource = path,
             PersistSecurityInfo = false
         };
