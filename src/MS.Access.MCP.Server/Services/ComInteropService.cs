@@ -1453,7 +1453,7 @@ public class ComInteropService : IComInteropService, IDisposable
         try
         {
             // Use OleDb to query system tables
-            string connString = $"Provider=Microsoft.ACE.OLEDB.16.0;Data Source={databasePath}";
+            string connString = ResolveOleDbConnectionString(databasePath);
 
             using var conn = new System.Data.OleDb.OleDbConnection(connString);
             conn.Open();
@@ -2331,4 +2331,32 @@ public class ComInteropService : IComInteropService, IDisposable
     {
         Dispose(false);
     }
+
+    /// <summary>
+    /// Builds an OleDB connection string using the best available ACE provider.
+    /// Tries ACE 16.0 first, falls back to ACE 12.0 for 32-bit Office environments.
+    /// </summary>
+    private static string ResolveOleDbConnectionString(string databasePath)
+    {
+        var candidates = new[] { "Microsoft.ACE.OLEDB.16.0", "Microsoft.ACE.OLEDB.12.0" };
+        foreach (var provider in candidates)
+        {
+            try
+            {
+                var b = new System.Data.OleDb.OleDbConnectionStringBuilder
+                {
+                    Provider = provider,
+                    DataSource = databasePath
+                };
+                using var probe = new System.Data.OleDb.OleDbConnection(b.ConnectionString);
+                return b.ConnectionString;
+            }
+            catch
+            {
+                // Provider not installed; try next
+            }
+        }
+        return $"Provider=Microsoft.ACE.OLEDB.16.0;Data Source={databasePath}";
+    }
+
 }
